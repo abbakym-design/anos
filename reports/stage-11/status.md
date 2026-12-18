@@ -4,7 +4,7 @@
 |---|---|---|
 | 2 | Облачные изменения v5–v9 | принято кумулятивно; в исходниках; 35/35 |
 | 1 | Убрать «Пробную вкладку» | код/тесты готовы (catalog-removal.md); cloud-патч `catalog-fix.tar.gz` готов; **не применён** (manifest v9) |
-| 3 | Обновление базового образа | v60 мост systemd-boot; v64: min 10 GiB guard, ANOS первым в BootOrder, grub-editenv необязателен; arm v63 в QEMU прошёл, но подтверждение не проверено (vault цели повреждён нехваткой места) |
+| 3 | Обновление базового образа | v64: в QEMU подтверждены arm v65 → candidate boot → PIN → chat-ready → confirm (default стал v65), и откат: v66 без PIN → следующий reset вернул v65. Открыто: автоудаление старого слота, lsblk-fstype fallback, Acer |
 | 4 | UEFI-установщик | v59 QEMU/OVMF: English-мастер → GPT → systemd-boot + ANOS в NVRAM → PIN-гейт → AI Shell; системная locale C.UTF-8. Windows/Secure Boot и UI-переключатель RU/EN не сделаны |
 | 5 | GitHub | публичный репозиторий https://github.com/abbakym-design/anos; Apache-2.0; README/docs/CI; тег и pre-release v0.1.0-alpha.1; CI зелёный |
 

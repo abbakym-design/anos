@@ -48,6 +48,9 @@ signed update path.
 - v64 requires at least 10 GiB for an ANOS partition (two slots + 2 GiB
   vault), sets ANOS first in UEFI BootOrder after efibootmgr, and no
   longer requires grub-editenv on systemd-boot installations.
+- Verified in QEMU: candidate boot → PIN → chat-ready → confirm promotes the
+  new generation; an unconfirmed candidate is abandoned on the next boot
+  (one-shot rollback).
 
 ### Not yet verified / known gaps
 
