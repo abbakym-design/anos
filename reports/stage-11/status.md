@@ -39,3 +39,5 @@ systemd-boot → vault → complete. gen 297992ff…, root 1492f85c….
 18.12: v70 install→arm v71→candidate→PIN→AI Shell; entries после confirm = v71, candidate удалён (v70 fix подтверждён). Повторный BootOrder в UEFI Shell — проверка автоудаления слота не завершена.
 
 18.12: подтверждено: после confirm v71 в slots остался только 6f0c… (v70 удалён), свободно 5.1G. Повторный boot без NvVars → UEFI Shell; след. арм v72 не выполнен.
+
+18.12: после auto-cleanup v71 свободно 5.1G → v72 кандидат подготовлен без ручного удаления слота (0da2…, candidate entry в ESP).
