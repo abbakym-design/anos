@@ -359,9 +359,9 @@ def _cmdline_value(name):
     return None
 
 
-def _bootctl(*args):
+def _bootctl(esp, *args):
     result = subprocess.run(
-        ["bootctl", "--esp-path", str(SYSTEMD_BOOT_ESP), *args],
+        ["bootctl", "--esp-path", str(esp), *args],
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False,
     )
     if result.returncode:
@@ -369,46 +369,79 @@ def _bootctl(*args):
             " ".join(args), (result.stdout or "unknown error").strip()[-500:]))
 
 
+def _vfat_partitions():
+    try:
+        raw = subprocess.check_output(
+            ["lsblk", "-J", "-b", "-o", "NAME,PATH,FSTYPE"], text=True)
+        data = json.loads(raw)
+    except (OSError, subprocess.CalledProcessError, ValueError):
+        return []
+    found = []
+    for disk in data.get("blockdevices", []) or []:
+        for part in disk.get("children", []) or []:
+            if (part.get("fstype") or "").lower() in ("vfat", "fat", "fat32"):
+                found.append(part.get("path") or ("/dev/" + part.get("name", "")))
+    return found
+
+
+def _find_esp():
+    """Find the ESP holding loader/entries/anos.conf (mount it if needed)."""
+    if (SYSTEMD_BOOT_ESP / "loader/entries/anos.conf").is_file():
+        return SYSTEMD_BOOT_ESP, False
+    for device in _vfat_partitions():
+        place = Path(tempfile.mkdtemp(
+            prefix="anos-esp-", dir="/run" if os.access("/run", os.W_OK) else None))
+        if subprocess.run(["mount", device, str(place)],
+                          stdout=subprocess.DEVNULL,
+                          stderr=subprocess.DEVNULL).returncode:
+            place.rmdir()
+            continue
+        if (place / "loader/entries/anos.conf").is_file():
+            return place, True
+        subprocess.run(["umount", str(place)], stdout=subprocess.DEVNULL,
+                       stderr=subprocess.DEVNULL)
+        place.rmdir()
+    return None, False
+
+
 def systemd_boot_sync(active, candidate=None, active_root=None, candidate_root=None):
-    """Keep systemd-boot entries in step with the signed A/B slot state.
-
-    The UEFI installer uses systemd-boot (not GRUB), so the GRUB boot.cfg
-    trial logic alone cannot switch to a candidate.  Default ("anos.conf")
-    stays on the confirmed active section; the candidate gets a one-shot
-    systemd-boot entry.  If it never reaches confirmation, the one-shot is
-    consumed and the next boot falls back to the active entry.
-    """
-    entries = SYSTEMD_BOOT_ESP / "loader" / "entries"
-    if not (entries / "anos.conf").is_file():
+    """Keep systemd-boot entries in step with the signed A/B slot state."""
+    esp, temporary = _find_esp()
+    if esp is None:
         return
-    carrier = _cmdline_value("anos.carrier")
-    if not carrier or not active_root:
-        return
+    try:
+        entries = esp / "loader" / "entries"
+        carrier = _cmdline_value("anos.carrier")
+        if not carrier or not active_root:
+            return
 
-    def write_entry(name, generation, root_hash, title):
-        options = (
-            "ro systemd.volatile=state root=/dev/mapper/anos-root "
-            "anos.generation=%s anos.firmware=1 anos.carrier=%s "
-            "anos.root_sha256=%s console=tty0 console=ttyS0,115200"
-            % (generation, carrier, root_hash)
-        )
-        (entries / name).write_text(
-            "title %s\nlinux /ANOS/vmlinuz\ninitrd /ANOS/initrd.img\noptions %s\n"
-            % (title, options), encoding="utf-8")
+        def write_entry(name, generation, root_hash, title):
+            options = (
+                "ro systemd.volatile=state root=/dev/mapper/anos-root "
+                "anos.generation=%s anos.firmware=1 anos.carrier=%s "
+                "anos.root_sha256=%s console=tty0 console=ttyS0,115200"
+                % (generation, carrier, root_hash)
+            )
+            (entries / name).write_text(
+                "title %s\nlinux /ANOS/vmlinuz\ninitrd /ANOS/initrd.img\noptions %s\n"
+                % (title, options), encoding="utf-8")
 
-    write_entry("anos.conf", active, active_root, "ANOS")
-    candidate_entry = entries / "anos-candidate.conf"
-    if candidate and candidate_root:
-        write_entry("anos-candidate.conf", candidate, candidate_root, "ANOS candidate")
-        _bootctl("set-oneshot", "anos-candidate")
-    else:
-        try:
-            candidate_entry.unlink()
-        except FileNotFoundError:
-            pass
-        _bootctl("set-oneshot")
-    os.sync()
-
+        write_entry("anos.conf", active, active_root, "ANOS")
+        candidate_entry = entries / "anos-candidate.conf"
+        if candidate and candidate_root:
+            write_entry("anos-candidate.conf", candidate, candidate_root, "ANOS candidate")
+            _bootctl(esp, "set-oneshot", "anos-candidate")
+        else:
+            try:
+                candidate_entry.unlink()
+            except FileNotFoundError:
+                pass
+            _bootctl(esp, "set-oneshot")
+        os.sync()
+    finally:
+        if temporary:
+            subprocess.run(["umount", str(esp)], stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL)
 
 
 def prepare_trial(path):

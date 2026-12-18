@@ -29,3 +29,5 @@ systemd-boot → vault → complete. gen 297992ff…, root 1492f85c….
 18.12: добавлены unit-тесты confirm/cancel A/B (`tests/scenarios/test_firmware_confirm.py`) и CI-шаг; local 3/3. Реальный reboot-цикл не проверен.
 
 18.12: обнаружен разрыв A/B (boot.cfg GRUB) ↔ systemd-boot установщика; подробности update-systemd-boot-gap.md.
+
+18.12: A/B QEMU trial — BootOrder OVMF починен bcfg mv 3 2; init=/bin/sh дал root-shell через serial; arm v63 выполнен после обходов (TMPDIR=/run, network ioctl, grub-editenv-заглушка); из-за нехватки места vault был перенесён в tmpfs и повредился при возврате → target требует переустановки. Детали: reports/stage-11/ab-update-qemu-trial.md.
