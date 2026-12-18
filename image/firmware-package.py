@@ -340,6 +340,75 @@ def publish_config(base, active, candidate=None, active_root=None, candidate_roo
             os.fsync(output.fileno())
         temporary.replace(base / "boot.cfg")
         sync_directory(base)
+    systemd_boot_sync(active, candidate, active_root, candidate_root)
+
+
+
+SYSTEMD_BOOT_ESP = Path("/boot/efi")
+
+
+def _cmdline_value(name):
+    try:
+        parts = Path("/proc/cmdline").read_text().split()
+    except OSError:
+        return None
+    prefix = name + "="
+    for part in parts:
+        if part.startswith(prefix):
+            return part[len(prefix):]
+    return None
+
+
+def _bootctl(*args):
+    result = subprocess.run(
+        ["bootctl", "--esp-path", str(SYSTEMD_BOOT_ESP), *args],
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False,
+    )
+    if result.returncode:
+        raise ValueError("bootctl %s failed: %s" % (
+            " ".join(args), (result.stdout or "unknown error").strip()[-500:]))
+
+
+def systemd_boot_sync(active, candidate=None, active_root=None, candidate_root=None):
+    """Keep systemd-boot entries in step with the signed A/B slot state.
+
+    The UEFI installer uses systemd-boot (not GRUB), so the GRUB boot.cfg
+    trial logic alone cannot switch to a candidate.  Default ("anos.conf")
+    stays on the confirmed active section; the candidate gets a one-shot
+    systemd-boot entry.  If it never reaches confirmation, the one-shot is
+    consumed and the next boot falls back to the active entry.
+    """
+    entries = SYSTEMD_BOOT_ESP / "loader" / "entries"
+    if not (entries / "anos.conf").is_file():
+        return
+    carrier = _cmdline_value("anos.carrier")
+    if not carrier or not active_root:
+        return
+
+    def write_entry(name, generation, root_hash, title):
+        options = (
+            "ro systemd.volatile=state root=/dev/mapper/anos-root "
+            "anos.generation=%s anos.firmware=1 anos.carrier=%s "
+            "anos.root_sha256=%s console=tty0 console=ttyS0,115200"
+            % (generation, carrier, root_hash)
+        )
+        (entries / name).write_text(
+            "title %s\nlinux /ANOS/vmlinuz\ninitrd /ANOS/initrd.img\noptions %s\n"
+            % (title, options), encoding="utf-8")
+
+    write_entry("anos.conf", active, active_root, "ANOS")
+    candidate_entry = entries / "anos-candidate.conf"
+    if candidate and candidate_root:
+        write_entry("anos-candidate.conf", candidate, candidate_root, "ANOS candidate")
+        _bootctl("set-oneshot", "anos-candidate")
+    else:
+        try:
+            candidate_entry.unlink()
+        except FileNotFoundError:
+            pass
+        _bootctl("set-oneshot")
+    os.sync()
+
 
 
 def prepare_trial(path):

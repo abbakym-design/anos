@@ -61,3 +61,13 @@ The roll-out on real Acer hardware is still pending.
   (not `manifest.json.sig`).  See `reports/stage-11/update-design.md`.
 - Bump `version`; the generation is derived from the signed manifest bytes.
 - Never modify an existing generation in place — publish a new one.
+
+## systemd-boot installations (v60+)
+
+The UEFI installer uses systemd-boot and mounts the ESP at `/boot/efi`.
+For these installations `firmware-package` writes both the GRUB `boot.cfg`
+and systemd-boot entries: `arm` adds `anos-candidate.conf` and sets
+`LoaderEntryOneShot`, `confirm` promotes the candidate to `anos.conf`, and
+`cancel` (or an unconsumed one-shot after a failed boot) leaves the default
+on the previous generation.  A unit test covers this state machine;
+a real reboot cycle is still to be exercised.

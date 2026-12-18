@@ -42,6 +42,9 @@ signed update path.
   (reported success in OVMF); the `EFI/BOOT/BOOTX64.EFI` fallback also works.
 - v59 sets the system locale to `C.UTF-8` (English) and was installed via the
   OVMF wizard to completion.
+- v60 adds a systemd-boot A/B bridge: a candidate entry is armed as a
+  one-shot and promoted on confirmation (fixes the gap between the GRUB
+  boot.cfg and the UEFI installer).
 
 ### Not yet verified / known gaps
 

@@ -124,5 +124,31 @@ class FirmwareConfirmTest(unittest.TestCase):
         self.assertIn((self.base / candidate / "trial.env").read_bytes(), (b"anos_trial=ready\n",))
 
 
+class SystemdBootBridgeTest(unittest.TestCase):
+    def test_arm_one_shot_and_confirm_promote(self):
+        firmware_globals = firmware["update_slots"].__globals__
+        with tempfile.TemporaryDirectory() as temporary:
+            esp = Path(temporary) / "esp"
+            entries = esp / "loader" / "entries"
+            entries.mkdir(parents=True)
+            (entries / "anos.conf").write_text("old")
+            calls = []
+            old = "a" * 64
+            new = "b" * 64
+            with mock.patch.dict(firmware_globals, {
+                "SYSTEMD_BOOT_ESP": esp,
+                "_cmdline_value": lambda name: "11111111-2222-4333-8444-555555555555",
+                "_bootctl": lambda *args: calls.append(args),
+            }):
+                firmware_globals["systemd_boot_sync"](old, new, "1" * 64, "2" * 64)
+                self.assertIn("anos.generation=" + old, (entries / "anos.conf").read_text())
+                self.assertIn("anos.generation=" + new, (entries / "anos-candidate.conf").read_text())
+                self.assertEqual(calls[-1], ("set-oneshot", "anos-candidate"))
+                firmware_globals["systemd_boot_sync"](new, None, "2" * 64, None)
+                self.assertFalse((entries / "anos-candidate.conf").exists())
+                self.assertIn("anos.generation=" + new, (entries / "anos.conf").read_text())
+                self.assertEqual(calls[-1], ("set-oneshot",))
+
+
 if __name__ == "__main__":
     unittest.main()

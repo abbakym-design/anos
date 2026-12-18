@@ -266,6 +266,27 @@ def create_vault(carrier_root, pin, key):
     os.chmod(vault, 0o600)
     say("Vault created; the PIN will be required on first boot.")
 
+
+def configure_esp_mount(root, esp_path):
+    """Make the ESP available at /boot/efi after boot for A/B boot entries."""
+    try:
+        partuuid = out("blkid", "-p", "-s", "PARTUUID", "-o", "value", esp_path)
+    except subprocess.CalledProcessError:
+        return
+    if not partuuid:
+        return
+    (root / "boot/efi").mkdir(parents=True, exist_ok=True)
+    fstab = root / "etc/fstab"
+    text = fstab.read_text(encoding="utf-8") if fstab.exists() else ""
+    line = "PARTUUID=%s /boot/efi vfat umask=0077 0 0\n" % partuuid
+    if line in text:
+        return
+    if text and not text.endswith("\n"):
+        text += "\n"
+    fstab.write_text(text + line, encoding="utf-8")
+    say("ESP will be mounted at /boot/efi for signed A/B updates.")
+
+
 def install(target, pin, key):
     """Perform a minimal UEFI install onto a selected, unmounted partition."""
     say("Formatting %s ..." % target["path"])
@@ -302,6 +323,7 @@ def install(target, pin, key):
                     entry = write_loader(esp_dir, carrier_uuid, generation, root_sha)
                     say("UEFI boot entry files: %s" % entry)
                     register_uefi_boot_entry(parent, esp_path, entry)
+                    configure_esp_mount(mount, esp_path)
                 finally:
                     run("umount", str(esp_dir))
             create_vault(mount, pin, key)

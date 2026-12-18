@@ -4,7 +4,7 @@
 |---|---|---|
 | 2 | Облачные изменения v5–v9 | принято кумулятивно; в исходниках; 35/35 |
 | 1 | Убрать «Пробную вкладку» | код/тесты готовы (catalog-removal.md); cloud-патч `catalog-fix.tar.gz` готов; **не применён** (manifest v9) |
-| 3 | Обновление базового образа | `anos-update` + unit-тесты confirm/cancel 3/3, delta 3/3; **разрыв: arm пишет GRUB boot.cfg, а UEFI-установщик грузит systemd-boot со статическим entry** → кандидат не загрузится; нужен мост (v60) |
+| 3 | Обновление базового образа | v60: мост firmware-package → systemd-boot (candidate entry + bootctl one-shot; confirm/cancel синхронизирует entry) + fstab /boot/efi; unit-тесты 4/4; реальный reboot-цикл ещё не прогнан |
 | 4 | UEFI-установщик | v59 QEMU/OVMF: English-мастер → GPT → systemd-boot + ANOS в NVRAM → PIN-гейт → AI Shell; системная locale C.UTF-8. Windows/Secure Boot и UI-переключатель RU/EN не сделаны |
 | 5 | GitHub | публичный репозиторий https://github.com/abbakym-design/anos; Apache-2.0; README/docs/CI; тег и pre-release v0.1.0-alpha.1; CI зелёный |
 
