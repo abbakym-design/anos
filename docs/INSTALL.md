@@ -44,8 +44,10 @@ settings page (network, Hiddify/VPN, OpenCode key).
 
 If the firmware does not pick up `EFI/BOOT/BOOTX64.EFI` from the ESP
 automatically, add a UEFI boot entry for it in the firmware boot menu.
-Automatic `efibootmgr` NVRAM registration and Windows boot-manager
-integration are not implemented yet.
+The installer (v58+) also calls `efibootmgr` to register an `ANOS` NVRAM
+boot entry when running on UEFI; if that fails it continues, and the
+`EFI/BOOT/BOOTX64.EFI` fallback still works.  Windows boot-manager
+integration is not implemented yet.
 
 ## Verified configurations so far
 

@@ -195,6 +195,32 @@ def write_loader(esp, carrier_uuid, generation, root_sha):
 
 
 
+def register_uefi_boot_entry(parent, esp_path, entry):
+    """Add an NVRAM boot entry (best effort; EFI/BOOT fallback still works)."""
+    if not Path("/sys/firmware/efi").exists():
+        return
+    tool = shutil.which("efibootmgr")
+    if not tool:
+        say("efibootmgr is unavailable; the EFI fallback path will be used.")
+        return
+    match = re.search(r"(\d+)$", esp_path)
+    disk = parent.get("path") or ("/dev/" + parent.get("name", "")) if parent else ""
+    if not match or not disk:
+        say("Cannot determine the ESP disk for an NVRAM boot entry.")
+        return
+    result = subprocess.run(
+        [tool, "--create", "--disk", disk, "--part", match.group(1),
+         "--label", "ANOS", "--loader", "\\EFI\\ANOS\\BOOTX64.EFI"],
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False,
+    )
+    if result.returncode == 0:
+        say("UEFI boot entry 'ANOS' registered in NVRAM.")
+    else:
+        text = (result.stdout or "").strip().splitlines()
+        say("Could not add the NVRAM boot entry: %s" % (text[-1] if text else "unknown error"))
+
+
+
 def _kiosk_ids():
     import pwd
     try:
@@ -275,6 +301,7 @@ def install(target, pin, key):
                 try:
                     entry = write_loader(esp_dir, carrier_uuid, generation, root_sha)
                     say("UEFI boot entry files: %s" % entry)
+                    register_uefi_boot_entry(parent, esp_path, entry)
                 finally:
                     run("umount", str(esp_dir))
             create_vault(mount, pin, key)

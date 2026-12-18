@@ -82,7 +82,9 @@ command line contains `anos.installer=1`.  It:
 4. copies the current signed slot, creates the vault and writes
    `provider.json` when a key was supplied;
 5. finds the ESP on the target disk, writes systemd-boot, `/ANOS/vmlinuz`,
-   `/ANOS/initrd.img` and the loader entry pointing to the carrier UUID.
+   `/ANOS/initrd.img` and the loader entry pointing to the carrier UUID,
+   then asks `efibootmgr` to register an `ANOS` NVRAM boot entry (the
+   `EFI/BOOT/BOOTX64.EFI` fallback works even without it).
 
 The installer prototype was built and run through QEMU/OVMF; see
 `reports/stage-11/uefi-install-test.md` and `reports/stage-11/installer-image.md`.

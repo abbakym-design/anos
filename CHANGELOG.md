@@ -37,12 +37,12 @@ signed update path.
   AI Shell first-run screen.
 - Booted the self-built installer image in OVMF and completed an install
   through its English wizard.
+- The v58 installer registers an `ANOS` UEFI boot entry via `efibootmgr`
+  (reported success in OVMF); the `EFI/BOOT/BOOTX64.EFI` fallback also works.
 
 ### Not yet verified / known gaps
 
 - Real Acer Aspire S5 hardware, Windows partition preservation and Secure Boot.
-- `efibootmgr` / NVRAM boot entry; current image relies on
-  `EFI/BOOT/BOOTX64.EFI` fallback.
 - Roll-out of the update mechanism and the catalog removal to the
   production Acer device.
 - System English defaults outside the installer and chat UI.
