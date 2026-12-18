@@ -4,7 +4,7 @@
 |---|---|---|
 | 2 | Облачные изменения v5–v9 | принято кумулятивно; в исходниках; 35/35 |
 | 1 | Убрать «Пробную вкладку» | код/тесты готовы (catalog-removal.md); cloud-патч `catalog-fix.tar.gz` готов; **не применён** (manifest v9) |
-| 3 | Обновление базового образа | v64: в QEMU подтверждены arm v65 → candidate boot → PIN → chat-ready → confirm (default стал v65), и откат: v66 без PIN → следующий reset вернул v65. Открыто: автоудаление старого слота, lsblk-fstype fallback, Acer |
+| 3 | Обновление базового образа | В QEMU подтверждены confirm (v65) и откат (v66 без PIN); v67 добавляет автоудаление старого слота после confirm и blkid-fallback. QEMU-прогон v67 — дальше |
 | 4 | UEFI-установщик | v59 QEMU/OVMF: English-мастер → GPT → systemd-boot + ANOS в NVRAM → PIN-гейт → AI Shell; системная locale C.UTF-8. Windows/Secure Boot и UI-переключатель RU/EN не сделаны |
 | 5 | GitHub | публичный репозиторий https://github.com/abbakym-design/anos; Apache-2.0; README/docs/CI; тег и pre-release v0.1.0-alpha.1; CI зелёный |
 

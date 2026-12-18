@@ -344,6 +344,16 @@ def publish_config(base, active, candidate=None, active_root=None, candidate_roo
 
 
 
+def _remove_slot(base, generation):
+    if not generation or not re.fullmatch(r"[a-f0-9]{64}", generation):
+        return
+    path = base / generation
+    if path.is_symlink() or not path.is_dir():
+        return
+    shutil.rmtree(path)
+    sync_directory(base)
+
+
 SYSTEMD_BOOT_ESP = Path("/boot/efi")
 
 
@@ -379,8 +389,17 @@ def _vfat_partitions():
     found = []
     for disk in data.get("blockdevices", []) or []:
         for part in disk.get("children", []) or []:
-            if (part.get("fstype") or "").lower() in ("vfat", "fat", "fat32"):
-                found.append(part.get("path") or ("/dev/" + part.get("name", "")))
+            path = part.get("path") or ("/dev/" + part.get("name", ""))
+            kind = (part.get("fstype") or "").lower()
+            if not kind:
+                try:
+                    kind = subprocess.check_output(
+                        ["blkid", "-o", "value", "-s", "TYPE", path],
+                        stderr=subprocess.DEVNULL, text=True).strip().lower()
+                except (OSError, subprocess.CalledProcessError):
+                    kind = ""
+            if kind in ("vfat", "fat", "fat32"):
+                found.append(path)
     return found
 
 
@@ -501,9 +520,16 @@ def update_slots(args):
             manifest = slot_metadata(base, candidate, args.public_key)
             if candidate_root != manifest["files"]["root.ext4"]["sha256"]:
                 raise ValueError("Boot configuration does not match the candidate root image")
+            previous = active
             active = candidate
             active_root = candidate_root
+        else:
+            previous = None
         publish_config(base, active, active_root=active_root)
+        if args.command == "confirm" and previous != active:
+            _remove_slot(base, previous)
+        elif args.command == "cancel":
+            _remove_slot(base, candidate)
         return active
 
 
