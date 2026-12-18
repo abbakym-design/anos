@@ -1,0 +1,7 @@
+[Unit]
+Description=ANOS state layer (persistent overlayfs after vault unlock)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B /opt/anos/bin/anos-state.py apply
+TimeoutStartSec=180

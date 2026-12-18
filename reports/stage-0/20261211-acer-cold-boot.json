@@ -1,0 +1,21 @@
+{
+  "timeUTC": "2026-12-11T10:43:29.415192+00:00",
+  "operatorColdPowerOnToFirstRunSeconds": 22.68,
+  "networkAtPowerOn": "Ethernet disconnected; reconnected after first-run screen",
+  "source": "User stopwatch report: 22,68",
+  "criterion": "NF-1",
+  "targetSeconds": 15,
+  "passed": false,
+  "excessSeconds": 7.68,
+  "hardwareReport": "reports/stage-0/20261211T103657Z-acer-hardware.json",
+  "shellStartup": {
+    "version": 1,
+    "clock": "kernel uptime; excludes firmware before kernel",
+    "mainStartBootSeconds": 18.61,
+    "firstContentfulPaintBootSeconds": 20.4395,
+    "inputReadyBootSeconds": 20.2502,
+    "chatEnabled": false,
+    "scope": "Renderer first contentful paint and installed input handlers; physical scanout not measured"
+  },
+  "clockNote": "Operator timer includes firmware/bootloader; program timings start at kernel. Different clocks are not directly subtracted as a precise firmware measurement."
+}

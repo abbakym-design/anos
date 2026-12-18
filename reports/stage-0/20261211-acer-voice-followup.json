@@ -1,0 +1,28 @@
+{
+  "savedUTC": "2026-12-11T16:22:39.722637+00:00",
+  "hardwareRegression": "reports/stage-0/20261211-acer-voice-ui-language-regression-v2.json",
+  "passed": true,
+  "rendererRegressionTests": {
+    "passed": 3,
+    "testFile": "tests/scenarios/voice-renderer.test.cjs"
+  },
+  "sourceSHA256": {
+    "lab/voice-check.cjs": "e3c9c3dd2c89731312943727165a61d4f59977f5f68dc85de8970744054408a2",
+    "lab/voice-check.html": "1c017721569f2b8ef1c1136c5b27dbce8367c46fbc7c9545c8446dcc9ab2adfa",
+    "lab/voice-check-renderer.js": "a8c14a100cde1667eb78710269fe6f15b95c1e844245198e926fcb19f31f55dc",
+    "lab/voice-check.css": "bfa45e2290118bc5b8075a1b32dd734e567dd57d35ad9491a2a5bae990d59240",
+    "lab/voice-check-preload.cjs": "93ca92a28b750cfb8e7a4df4e6362deb465742a5e1ab01bcfcb0b6aae57ece21",
+    "lab/acer-voice-runner.py": "2b0f209390bd6217a6a61339beb784736acf1a70fff540c6a7fa746cdc67205c",
+    "lab/Run-Acer-voice-check.command": "7dbeeb629f012ce59be4e5cdbdc9faf67560c9c528f1da49be78c6d7b1640e89"
+  },
+  "historicalEmptyFieldsRootCause": "Unresolved; old backend lengths did not prove renderer/physical presentation. Added assignment acknowledgements and regression coverage, not a claim that the historical physical display failure was reproduced.",
+  "newDefault": "auto, explicit transcription without translation",
+  "observedAutoInferenceSeconds": [
+    35.658356943,
+    44.666631181999996
+  ],
+  "performanceLimitation": "Automatic language detection 35.66-44.67 seconds on this CPU. Previous fixed-language live run 13.97-17.63 seconds.",
+  "cleanupVerified": true,
+  "microphoneUsedInRegression": false,
+  "newPaidModelRequests": 0
+}

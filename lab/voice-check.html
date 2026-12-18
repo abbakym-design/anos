@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src 'self'">
+<link rel="stylesheet" href="voice-check.css"><title>ANOS — проверка голоса</title>
+<main>
+<h1>Проверка голоса</h1>
+<p>Распознавание выполняется на Acer. Текст остаётся на экране до вашей проверки.</p>
+<p id="modules" role="status">Подготовка OpenCode и локального распознавания…</p>
+<video id="video" muted loop preload="auto" src="h264-smoke.mp4"></video>
+<label for="language">Язык</label>
+<select id="language"><option value="auto">Определить автоматически · RU / EN</option><option value="ru">Русская речь</option><option value="en">English speech</option></select>
+<p class="hint">В режиме «Автоматически» сохраняется язык речи. Для английской фразы можно также выбрать English.</p>
+<p>Нажмите «Записать», затем произнесите одну фразу. Запись длится 6 секунд.</p>
+<div class="actions"><button id="record" disabled>Записать · 6 секунд</button><button id="cancel" disabled>Отмена · Esc</button></div>
+<p id="status" role="status">Микрофон выключен</p><meter id="level" min="0" max="100" value="0" aria-label="Уровень микрофона"></meter>
+<label for="text">Распознанный текст — можно исправить</label><textarea id="text" rows="3"></textarea>
+<p id="result-state" role="status">Расшифровка появится здесь после записи.</p>
+<div class="actions"><button id="good" disabled>Верно</button><button id="bad" disabled>Есть ошибки</button><button id="finish">Завершить проверку</button></div>
+<p id="memory"></p>
+<p class="hint">Тестовый каталог справа нужен для проверки загруженного OpenCode. Обращения к платной модели не выполняются. Аудио и текст вашей речи в отчёт не записываются.</p>
+</main><script src="voice-check-renderer.js"></script></html>

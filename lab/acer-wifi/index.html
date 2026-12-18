@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; form-action 'none'">
+<title>ANOS Lab · Wi-Fi</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#101921;color:#f5f8ff;font:19px system-ui;display:grid;place-items:center;min-height:100vh}
+main{width:min(580px,94vw);padding:24px} h1{font-size:30px;margin:6px 0 14px} p{line-height:1.45;color:#bfd0de}
+input,button{display:block;width:100%;border:1px solid #6c8499;border-radius:10px;padding:12px;margin:6px 0 16px;font:inherit;color:inherit;background:#182837}
+input:focus{outline:2px solid #68d6e0} button{cursor:pointer;background:#76e3ca;color:#0b2531;font-weight:600} button:disabled{opacity:.5} #status{min-height:55px;color:#84e4cf}
+</style>
+<main><div>ANOS Lab · Acer</div>
+<h1>Автоподключение к Wi-Fi</h1>
+<p>Сеть <strong id="name"></strong>. Введите пароль Wi-Fi дважды. На SSD сохранится ключ этой сети. Доступ без PIN.</p>
+<form autocomplete="off">
+<label>Пароль Wi-Fi<input id="first" type="password" maxlength="64" autocomplete="new-password" autofocus></label>
+<label>Повторите пароль<input id="second" type="password" maxlength="64" autocomplete="new-password"></label>
+<button disabled>Сохранить на Acer</button>
+</form>
+<div id="status" role="status">Введите пароль в английской раскладке.</div></main>
+<script src="form.js"></script></html>

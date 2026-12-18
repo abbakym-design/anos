@@ -1,0 +1,10 @@
+[Unit]
+Description=ANOS vault control socket
+
+[Socket]
+ListenStream=/run/anos-vault-control.sock
+SocketMode=0660
+SocketGroup=anos-kiosk
+
+[Install]
+WantedBy=sockets.target

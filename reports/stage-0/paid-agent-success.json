@@ -1,0 +1,19 @@
+{
+  "catalogCalls": 1,
+  "keyReceived": true,
+  "message": "Успех: модель выбрала Луну в настоящей вкладке. ANOS_AGENT_SMOKE_OK",
+  "passed": true,
+  "phase": "finished",
+  "selectCalls": 1,
+  "time": "2026-12-10T18:00:13Z",
+  "toolErrors": 0,
+  "model": "opencode/deepseek-v4.1-flash",
+  "environment": "Debian 13 amd64, OpenCode 2.2.7, Electron 45.6.2",
+  "costMeasured": false,
+  "scope": "Live paid provider, real OpenCode/MCP/WebContentsView, synthetic catalog",
+  "costRecorded": true,
+  "userReportedTotalUSD": 4.9e-05,
+  "costSource": "User reported total test expenditure in chat; not independently retrieved from provider.",
+  "approvedBudgetUSD": 3,
+  "hardwareChecks": "Resumed on 2026-12-11. Acer verified as anos-acer UID 0 at 192.168.50.55. See hardware-acer.md for remaining criteria."
+}

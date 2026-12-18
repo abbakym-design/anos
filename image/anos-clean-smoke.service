@@ -1,0 +1,11 @@
+[Unit]
+Description=ANOS clean-image smoke fallback (auto-reboot if chat never becomes ready)
+After=anos-kiosk.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'sleep 180; test -f /run/anos-kiosk/chat-ready.json || systemctl reboot --no-block'
+TimeoutStartSec=240
+
+[Install]
+WantedBy=multi-user.target

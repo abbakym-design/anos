@@ -1,0 +1,18 @@
+{
+  "timeUTC": "2026-12-11T11:12:37.907318+00:00",
+  "image": "image/out/anos-stage0-acer-fast-r3.iso",
+  "imageSHA256": "81f9ff3b46869e8fb2536a66393137d45594a2826b4bed4929f2304f19c58a5e",
+  "sizeBytes": 2790182912,
+  "purpose": "Cold-boot latency candidate; no NF-1 pass claimed before physical measurement",
+  "normalInitrd": "host-only sloppy, 17.91 MiB before firmware append",
+  "fallbackInitrd": "original generic initrd retained as rescue label",
+  "kernel": "6.12.121+deb13-amd64",
+  "panelFixIncluded": true,
+  "vmBootPassed": true,
+  "vmHardwareReport": "reports/stage-0/20261211-acer-fast-r3-vm-hardware.json",
+  "vmUsesVirtioAtIntelPCISlotForProfileValidation": true,
+  "physicalColdBootValidated": false,
+  "stage0Complete": false,
+  "modelRequestsDuringBuild": 0,
+  "concurrencyNote": "Initial VM was externally terminated; occupied port 2222 was not trusted or modified. Retest used loopback port 22069 with original pinned SSH host key."
+}

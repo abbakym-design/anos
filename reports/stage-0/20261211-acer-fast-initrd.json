@@ -1,0 +1,20 @@
+{
+  "initrdSHA256": "f6eafbb53b180412e3cbc4d34988cae0c54c6d42af531eccb1c34776f0997fc6",
+  "kernel": "6.12.121+deb13-amd64",
+  "builtOn": "Acer",
+  "hostOnlyMode": "sloppy",
+  "requiredMembers": {
+    "systemd-volatile-root": true,
+    "systemd-udevd": true,
+    "ext4.ko": true,
+    "xhci-pci.ko": true,
+    "usb-storage.ko": true,
+    "virtio_blk.ko": true,
+    "virtio-gpu.ko": true
+  },
+  "unexpectedCredentialPaths": [],
+  "scope": "Member-name inspection only; no credential contents read",
+  "fastBytes": 18779396,
+  "originalBytes": 162860672,
+  "hardwareColdBootValidated": false
+}

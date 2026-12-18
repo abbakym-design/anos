@@ -1,0 +1,7 @@
+{
+  "targetMappedRAMBytes": 4294967296,
+  "memoryCapKiB": 5916814,
+  "kernelArgument": "mem=5916814K",
+  "mappedRAMBytesBeforeKernelReservations": 4294967296,
+  "scope": "For this machine RAM map only; verify MemTotal after boot; excludes later kernel reservations"
+}

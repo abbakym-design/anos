@@ -1,0 +1,41 @@
+BUILD_SHARED_LIBS:BOOL=OFF
+GGML_AVX:BOOL=OFF
+GGML_AVX2:BOOL=OFF
+GGML_AVX512:BOOL=OFF
+GGML_BMI2:BOOL=OFF
+GGML_F16C:BOOL=OFF
+GGML_FMA:BOOL=OFF
+GGML_NATIVE:BOOL=OFF
+GGML_OPENMP:BOOL=OFF
+GGML_SSE42:BOOL=ON
+WHISPER_BUILD_IS_DEV:BOOL=OFF
+[100%] Linking CXX executable ../../bin/whisper-server
+[100%] Built target whisper-server
+[ 25%] Built target ggml-base
+[ 67%] Built target ggml-cpu
+[ 75%] Built target ggml
+[ 82%] Built target whisper
+[ 95%] Built target common
+[ 97%] Building CXX object examples/cli/CMakeFiles/whisper-cli.dir/cli.cpp.o
+[100%] Linking CXX executable ../../bin/whisper-cli
+[100%] Built target whisper-cli
+anos-voice-build/bundle/bin/whisper-server:
+	linux-vdso.so.1 (0x00007fab04356000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007fab03c00000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007fab03efb000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007fab03ece000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fab03a0c000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007fab04358000)
+anos-voice-build/bundle/bin/arecord:
+	linux-vdso.so.1 (0x00007f67a9a4b000)
+	libasound.so.2 => /lib/x86_64-linux-gnu/libasound.so.2 (0x00007f67a98fa000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f67a9706000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f67a9616000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f67a9a4d000)
+anos-voice-build/bundle/bin/amixer:
+	linux-vdso.so.1 (0x00007ff786798000)
+	libasound.so.2 => /lib/x86_64-linux-gnu/libasound.so.2 (0x00007ff78664d000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007ff78655d000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007ff786369000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007ff78679a000)
+ANOS_VOICE_BUILD_OK

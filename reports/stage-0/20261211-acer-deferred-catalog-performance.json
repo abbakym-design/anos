@@ -1,0 +1,57 @@
+{
+  "scope": "Real AI Shell synthetic input to two animation frames; excludes physical keyboard/display latency; no model request",
+  "memoryBefore": {
+    "totalKiB": 4012784,
+    "usedKiB": 896928
+  },
+  "videoCheck": {
+    "status": "hardware",
+    "decoder": "VaapiVideoDecoder",
+    "platform": true,
+    "frames": 51
+  },
+  "inputToPaintMs": [
+    16.79999999998836,
+    29.099999999976717,
+    29.199999999953434,
+    29.29999999998836,
+    29.20000000001164,
+    29.20000000001164,
+    29.400000000023283,
+    29.5,
+    29.400000000023283,
+    29.29999999998836,
+    29.29999999998836,
+    29.400000000023283,
+    29.300000000046566,
+    29.5,
+    29.29999999998836,
+    29.600000000034925,
+    29.400000000023283,
+    29.400000000023283,
+    29.300000000046566,
+    29.399999999965075,
+    29.400000000023283,
+    29.5,
+    29.29999999998836,
+    29.29999999998836,
+    29.29999999998836,
+    29.599999999976717,
+    29.29999999998836,
+    29.5,
+    29.5,
+    29.400000000023283
+  ],
+  "memoryAfter": {
+    "totalKiB": 4012784,
+    "usedKiB": 870616
+  },
+  "characters": 30,
+  "gpu": {
+    "glRenderer": null,
+    "glVendor": null,
+    "glVersion": null,
+    "driverVendor": null,
+    "driverVersion": null
+  }
+}

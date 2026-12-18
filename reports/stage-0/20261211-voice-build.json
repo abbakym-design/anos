@@ -1,0 +1,27 @@
+{
+  "whisperVersion": "v1.9.6",
+  "sourceURL": "https://api.github.com/repos/ggml-org/whisper.cpp/tarball/refs/tags/v1.9.6",
+  "modelURL": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.bin",
+  "modelSHA256": "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe",
+  "sourceSHA256": "2b352da87690f96d7e8bc025350b3e7b170a2ac1891922d38ba09cacd56449b5",
+  "runtimeSHA256": "749c988d4b6d8a024ac94adeefde69834c36250cd3f08f4eb01afa77b6a7f28f",
+  "binarySHA256": {
+    "./bin/whisper-cli": "501ccb125303d14435bce82a8ab83b43eef701f743a2e6faf3e9b9640b8bf1cb",
+    "./bin/amixer": "14c8f0f1b95b905bcd21a9a61df2d4f3ec01be8b97cfba6a16740199dfea1eb9",
+    "./bin/whisper-server": "5c650209db5fd4554494ceada0812150df11a9b6cd263ba561a0825b342ae1b0",
+    "./bin/arecord": "b4087becfd4ed2e3d220e959779c5351e6654a1dc60af5c5d222ba667108f2c3"
+  },
+  "CPUProfile": "SSE4.2; AVX/AVX2/FMA/F16C/BMI2 off; no native CPU flags",
+  "linking": "Static Whisper/GGML; dynamic system libc/libstdc++/libasound",
+  "buildScript": "lab/build-whisper.sh",
+  "savedUTC": "2026-12-11T14:59:33.895171+00:00",
+  "sourceFilesSHA256": {
+    "lab/voice-check.cjs": "dfcbeae34c93832b8297451680d551922e1ef042f88b1d1036023cf66c7d2f05",
+    "lab/voice-check.html": "56bb150b01f9a2bdeb4de4295810ba82555d3bdc43832ea7a741f00d50201897",
+    "lab/voice-check-renderer.js": "9940cf53f32523eb7fa7e721438ec51f22b51ce0438aa329d62ae0f2eb07e8f7",
+    "lab/voice-check.css": "bfa45e2290118bc5b8075a1b32dd734e567dd57d35ad9491a2a5bae990d59240",
+    "lab/voice-check-preload.cjs": "a956a054cfa41ad56934d9b377906ac29949a959e9bd3960683903ac44c6daa6",
+    "lab/acer-voice-runner.py": "e7890593f5aaaa37b0df391e1c2ded713b02cb875091f4d51232a4c984ba557e",
+    "lab/build-whisper.sh": "be23aaf4fbca9d0c855fbae23d90c091fbabba33989efa2c536d41941730d280"
+  }
+}

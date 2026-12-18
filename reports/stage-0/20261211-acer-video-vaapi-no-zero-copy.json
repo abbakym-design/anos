@@ -1,0 +1,90 @@
+{
+  "scope": "Separate local Electron window alongside AI Shell; not full NF-3 or minimum-RAM acceptance",
+  "decoder": {
+    "kVideoDecoderName": "FFmpegVideoDecoder",
+    "kVideoTracks": "[{\"alpha mode\":\"is_opaque\",\"codec\":\"h264\",\"coded size\":\"1280x720\",\"color space\":{\"matrix\":\"BT709\",\"primaries\":\"BT709\",\"range\":\"LIMITED\",\"transfer\":\"BT709\"},\"encryption scheme\":\"Unencrypted\",\"has extra data\":true,\"hdr metadata\":{},\"natural size\":\"1280x720\",\"orientation\":\"0°\",\"profile\":\"h264 main\",\"visible rect\":\"0,0 1280x720\"}]",
+    "kIsPlatformVideoDecoder": "false",
+    "kResolution": "1280x720"
+  },
+  "phase": "sample",
+  "memoryBeforeVideo": {
+    "totalKiB": 16233000,
+    "availableKiB": 15395756,
+    "usedKiB": 837244
+  },
+  "inputRoundTripMs": [
+    108.35364000000004,
+    33.85856899999999,
+    32.55803800000001,
+    33.603792999999996,
+    33.25380999999993,
+    33.413092000000006,
+    33.29067199999997,
+    33.31496299999992,
+    33.74015099999997,
+    33.338386000000014
+  ],
+  "video": {
+    "readyState": 4,
+    "currentTime": 2.3951,
+    "paused": false,
+    "error": null,
+    "totalFrames": 257,
+    "droppedFrames": 1,
+    "width": 1280,
+    "height": 720
+  },
+  "memoryVideo": {
+    "totalKiB": 16233000,
+    "availableKiB": 15284508,
+    "usedKiB": 948492
+  },
+  "gpuFeatures": {
+    "2d_canvas": "enabled",
+    "direct_rendering_display_compositor": "disabled_off_ok",
+    "gpu_compositing": "enabled",
+    "multiple_raster_threads": "enabled_on",
+    "opengl": "enabled_on",
+    "rasterization": "enabled",
+    "raw_draw": "disabled_off_ok",
+    "skia_graphite": "disabled_off",
+    "trees_in_viz": "disabled_off",
+    "video_decode": "enabled",
+    "video_encode": "disabled_software",
+    "vulkan": "disabled_off",
+    "webgl": "enabled",
+    "webgpu": "enabled",
+    "webgpu_on_vk_via_gl_interop": "disabled_off",
+    "webnn": "disabled_off"
+  },
+  "gpuInfo": {
+    "auxAttributes": {
+      "amdSwitchable": false,
+      "canSupportThreadedTextureMailbox": false,
+      "glImplementationParts": "(gl=none,angle=none)",
+      "glResetNotificationStrategy": 0,
+      "hardwareSupportsVulkan": false,
+      "inProcessGpu": true,
+      "initializationTime": 0,
+      "isAsan": false,
+      "isClangCoverage": false,
+      "jpegDecodeAcceleratorSupported": false,
+      "optimus": false,
+      "passthroughCmdDecoder": false,
+      "sandboxed": false,
+      "skiaBackendType": "None",
+      "subpixelFontRendering": true,
+      "targetCpuBits": 64,
+      "visibilityCallbackCallCount": 0
+    },
+    "gpuDevice": [
+      {
+        "active": false,
+        "deviceId": 0,
+        "gpuPreference": 0,
+        "vendorId": 0
+      }
+    ]
+  },
+  "hardwareDecoderObserved": false
+}

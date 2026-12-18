@@ -1,0 +1,16 @@
+[Unit]
+Description=Warm ANOS application file cache
+DefaultDependencies=no
+After=local-fs.target
+Before=shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=simple
+ExecStart=/opt/anos/bin/anos-prefetch-shell
+Nice=10
+IOSchedulingClass=idle
+StandardOutput=journal
+
+[Install]
+WantedBy=sysinit.target

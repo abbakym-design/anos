@@ -1,0 +1,12 @@
+[Unit]
+Description=Restore ANOS audio mixer settings
+After=sound.target
+Before=anos-kiosk.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/anos/voice/bin/amixer -c PCH sset Master 100% unmute
+
+[Install]
+WantedBy=multi-user.target

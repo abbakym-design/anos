@@ -1,0 +1,10 @@
+[Unit]
+Description=Confirm firmware after AI Shell chat is ready
+After=anos-kiosk.service
+ConditionKernelCommandLine=anos.firmware=1
+
+[Service]
+Type=oneshot
+Environment=TMPDIR=/run
+ExecStart=/usr/bin/python3 -B /opt/anos/bin/firmware-package confirm-ready /etc/anos/firmware-release.pem
+RemainAfterExit=yes

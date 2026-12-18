@@ -1,0 +1,9 @@
+[Unit]
+Description=Load the Acer lab Wi-Fi profile from the slot carrier
+ConditionKernelCommandLine=anos.firmware=1
+Before=NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B /opt/anos/bin/anos-acer-slot-lab profile
+RemainAfterExit=yes

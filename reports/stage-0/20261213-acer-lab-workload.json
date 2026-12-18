@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "scope": "OS plus one laboratory Electron shell replacing the normal kiosk temporarily; real resident multilingual base STT, real OpenCode/MCP, local H264. No cloud model request. Not integrated product voice acceptance.",
+  "synthetic": [
+    {
+      "file": "ru-open",
+      "language": "ru",
+      "expected": "Открой браузер и найди прогноз погоды.",
+      "recognized": "Открой браузерей найди прогноз погоды.",
+      "inferenceSeconds": 13.383054728
+    },
+    {
+      "file": "en-open",
+      "language": "en",
+      "expected": "Open the browser and find the weather forecast.",
+      "recognized": "Open the browser and find the weather forecast.",
+      "inferenceSeconds": 14.594750627999998
+    },
+    {
+      "file": "mixed-open",
+      "language": "ru",
+      "expected": "Открой YouTube и найди музыку.",
+      "recognized": "Открой Ютубеной Димуазику.",
+      "inferenceSeconds": 16.155291489000003
+    }
+  ],
+  "live": [],
+  "decoder": {
+    "kVideoDecoderName": "VaapiVideoDecoder",
+    "kIsPlatformVideoDecoder": "true"
+  },
+  "newPaidModelRequests": 0,
+  "mode": "automated-only",
+  "mcpReady": true,
+  "sttReady": true,
+  "peakSystemUsedKiB": 1504368,
+  "idleSamples": [
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1262424,
+      "swapUsedKiB": 0
+    },
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1262424,
+      "swapUsedKiB": 0
+    },
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1262424,
+      "swapUsedKiB": 0
+    },
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1262424,
+      "swapUsedKiB": 0
+    },
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1262424,
+      "swapUsedKiB": 0
+    },
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1262424,
+      "swapUsedKiB": 0
+    },
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1262424,
+      "swapUsedKiB": 0
+    },
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1262648,
+      "swapUsedKiB": 0
+    },
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1262648,
+      "swapUsedKiB": 0
+    },
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1262648,
+      "swapUsedKiB": 0
+    },
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1258444,
+      "swapUsedKiB": 0
+    },
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1258444,
+      "swapUsedKiB": 0
+    },
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1258696,
+      "swapUsedKiB": 0
+    },
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1258696,
+      "swapUsedKiB": 0
+    },
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1258696,
+      "swapUsedKiB": 0
+    },
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1258696,
+      "swapUsedKiB": 0
+    },
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1258696,
+      "swapUsedKiB": 0
+    },
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1257648,
+      "swapUsedKiB": 0
+    },
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1257648,
+      "swapUsedKiB": 0
+    },
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1255656,
+      "swapUsedKiB": 0
+    },
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1256892,
+      "swapUsedKiB": 0
+    },
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1255828,
+      "swapUsedKiB": 0
+    },
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1255828,
+      "swapUsedKiB": 0
+    },
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1255828,
+      "swapUsedKiB": 0
+    },
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1255828,
+      "swapUsedKiB": 0
+    },
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1254888,
+      "swapUsedKiB": 0
+    },
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1254380,
+      "swapUsedKiB": 0
+    },
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1254380,
+      "swapUsedKiB": 0
+    },
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1254604,
+      "swapUsedKiB": 0
+    },
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1254056,
+      "swapUsedKiB": 0
+    },
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1253892,
+      "swapUsedKiB": 0
+    },
+    {
+      "totalKiB": 4012772,
+      "usedKiB": 1253892,
+      "swapUsedKiB": 0
+    }
+  ],
+  "idlePeakUsedKiB": 1262648,
+  "idleLimitBytes": 1600000000,
+  "idleWithinLimit": true,
+  "loadPeakUsedKiB": 1318576,
+  "videoBeforeVoice": {
+    "frames": 53,
+    "dropped": 0,
+    "width": 1280,
+    "height": 720,
+    "paused": false
+  },
+  "voiceDuringVideoSeconds": 17.047485003999995,
+  "videoAfterVoice": {
+    "frames": 624,
+    "dropped": 0,
+    "width": 1280,
+    "height": 720,
+    "paused": false
+  },
+  "videoAdvancedDuringVoice": true,
+  "hardwareVideo": true,
+  "loadLimitBytes": 3600000000,
+  "loadWithinLimit": true,
+  "localCdpSelection": true,
+  "controlRevoked": true,
+  "automatedPassed": true,
+  "finishedUTC": "2026-12-13T10:59:43.163Z"
+}

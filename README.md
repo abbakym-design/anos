@@ -1,0 +1,72 @@
+# ANOS — AI Terminal OS
+
+ANOS is an open-source, appliance-style Linux image that boots into a single
+AI workspace.  The prototype is built around an immutable, verified root,
+encrypted session state and a small Electron-based `AI Shell`.
+
+> **Pre-release.** The installer wizard and the signed A/B update path have
+> been exercised in QEMU/OVMF. Real-hardware verification is still in
+> progress. Do not use it for important data yet. Current state:
+> [reports/stage-11/status.md](reports/stage-11/status.md).
+
+## What is in the box
+
+- **AI Shell** (`apps/ai-shell`) — chat, a live canvas, documents/workbench,
+  web tabs, voice input and provider settings. The UI is available in Russian
+  and English.
+- **Session vault** — a LUKS2 container opened by a 10–32 digit PIN.  The
+  unlocked era state lives on an encrypted partition of the ANOS carrier.
+  `anos-vault` brokers PIN enrolment, locking and state application.
+- **Agent and tools** — a local OpenCode server with canvas, workbench, web
+  tab and peripheral tooling (`services/`, `agent/`).
+- **Signed A/B system image updates** — `anos-update` checks a signed
+  manifest, stages a candidate system image and lets the operator confirm or
+  roll back after a reboot.  User state stays in the vault.
+- **UEFI installer** — a text wizard for x86-64 UEFI systems.  It formats only
+  the selected partition, asks for a PIN and an optional OpenCode key, writes
+  systemd-boot to the ESP and creates the encrypted vault.
+- **Cloud state** — signed/versioned state snapshots for configuration and
+  binaries (reviewed through stage 11).
+
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| `apps/ai-shell/` | Electron renderer, preload, main process and vault gate |
+| `services/`, `agent/` | Agent tools, workbench/PDF/WebDAV helpers, prompts |
+| `image/` | Image build scripts, installer, updater, vault broker, units |
+| `tests/` | Node/Python scenario tests and fixtures |
+| `recovery/` | Reproducible image builds (`build-vNN.sh`) |
+| `lab/` | QEMU/OVMF harnesses, mocks and lab fixtures |
+| `reports/` | Stage-by-stage design notes and evidence |
+| `docs/` | Public guides: architecture, build, install, updates |
+
+## Build and test
+
+The image build pipeline targets Debian 13 (trixie) on x86-64 and expects to
+run as root.  It needs `dracut`, e2fsprogs, `zstd` and `openssl`; the exact
+steps are in [docs/BUILD.md](docs/BUILD.md) and [image/README.md](image/README.md).
+Build outputs go to `image/out/` and are not committed.
+
+The test suite runs on Node 22 and Python 3:
+
+```sh
+node --test tests/scenarios/*.test.cjs
+python3 -m compileall -q image services tests
+```
+
+## Documentation
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — boot chain, vault, AI Shell,
+  updates and the carrier layout
+- [docs/INSTALL.md](docs/INSTALL.md) — UEFI installer walk-through and warnings
+- [docs/UPDATES.md](docs/UPDATES.md) — signed base-image updates and rollback
+- [docs/BUILD.md](docs/BUILD.md) — reproducible image build and tests
+- [docs/RELEASING.md](docs/RELEASING.md) — versioning, release checklist and rollback
+- [SECURITY.md](SECURITY.md) — how to report a vulnerability
+- [CONTRIBUTING.md](CONTRIBUTING.md) — issues, pull requests and checks
+- [CHANGELOG.md](CHANGELOG.md) — current pre-release notes
+
+## License
+
+Licensed under [Apache-2.0](LICENSE).  Copyright 2026 ANOS contributors.

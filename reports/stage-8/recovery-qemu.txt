@@ -1,0 +1,14 @@
+ISOLINUX 6.04 20250413  Copyright (C) 1994-2015 H. Peter Anvin et al
+Active c9a0b935fc30c55958a396e716998608ef1201d10fd49462d8088bf6b3f089a4: vmlinuz: payload does not match signed manifest
+INSPECT_EXIT=1
+Verified firmware version 2
+Active c9a0b935fc30c55958a396e716998608ef1201d10fd49462d8088bf6b3f089a4: verified version 2
+/mnt/fixture/boot/grub/grub.cfg: OK
+/dev/vda2: OK
+RECOVERY_TEST_PROTECTED_BYTES_OK
+RESTORE_OK
+DSOS_FIXTURE_BOOT_OK
+ANOS boot c9a0b935fc30c55958a396e716998608ef1201d10fd49462d8088bf6b3f089a4
+Finished anos-slot-root.service - …ttach the selected ANOS root image.
+Started anos-kiosk.service - ANOS AI Shell.
+Reached target graphical.target - Graphical Interface.

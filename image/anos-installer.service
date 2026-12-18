@@ -1,0 +1,17 @@
+[Unit]
+Description=ANOS UEFI installer wizard
+ConditionKernelCommandLine=anos.installer=1
+After=local-fs.target
+Before=anos-kiosk.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/anos-installer
+StandardInput=tty
+StandardOutput=tty
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+
+[Install]
+WantedBy=multi-user.target

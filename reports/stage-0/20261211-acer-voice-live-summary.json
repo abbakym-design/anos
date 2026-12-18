@@ -1,0 +1,46 @@
+{
+  "savedUTC": "2026-12-11T16:13:08.885448+00:00",
+  "rawReport": "reports/stage-0/20261211-acer-voice-session-2-result.json",
+  "recordings": 5,
+  "ratedCorrect": 3,
+  "ratedIncorrect": 0,
+  "unrated": 2,
+  "selectedLanguages": [
+    "ru"
+  ],
+  "captureFailures": 0,
+  "cancelled": 0,
+  "audioSecondsPerRecording": [
+    6,
+    6,
+    6,
+    6,
+    6
+  ],
+  "inferenceSeconds": {
+    "min": 13.972804486999994,
+    "max": 17.631214846000017,
+    "median": 16.41896083099999
+  },
+  "peakSystemUsedKiB": 1423204,
+  "peakSystemUsedGB": 1.457,
+  "manualEnglishConfirmation": "Owner spoke English while ru was selected; output was a correct Russian translation, not English transcription.",
+  "accuracyScope": "First two attempts appeared blank to owner despite nonzero backend character counts (38 and 64); final three accepted by owner. English-to-Russian semantic translation accepted; original-language English transcription not demonstrated. Audio/text were not retained, so root cause of initial blank display cannot be reconstructed.",
+  "newPaidModelRequests": 0,
+  "ownerClarificationUTC": "2026-12-11T16:16:18.816070+00:00",
+  "ownerReportedBlankResultAttempts": [
+    1,
+    2
+  ],
+  "ownerAcceptedAttempts": [
+    3,
+    4,
+    5
+  ],
+  "ownerReportedDisplayedSuccesses": 3,
+  "followup": [
+    "Investigate delivery/presentation of recognized text separately from backend completion",
+    "Use automatic language detection by default and explicitly request transcription without translation"
+  ],
+  "ownerAcceptanceScope": "Owner accepted the final three live attempts. Russian speech transcribed; English speech correctly conveyed in Russian with ru selected. This records the owner's acceptance and does not infer a requirement to keep English text from the original specification."
+}

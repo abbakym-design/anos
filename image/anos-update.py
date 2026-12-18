@@ -1,0 +1,282 @@
+#!/usr/bin/python3
+"""Обновление базового образа ANOS (kernel + initrd + root) через подписанный A/B.
+
+Автопроверка: `anos-update check --quiet` (таймер systemd).
+Ручной запуск: `anos-update install` → скачать пакет, проверить подпись manifest
+и arm-delta во временный слот. Перезагрузка — вручную; подтверждение слота
+делает anos-slot-confirm после chat-ready, откат — обычный A/B trial.
+"""
+
+import argparse
+import json
+import os
+import re
+import shutil
+import ssl
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+CARRIER = Path(os.environ.get("ANOS_UPDATE_CARRIER", "/run/anos-firmware"))
+SLOTS = CARRIER / "ANOS" / "slots"
+PUBLIC_KEY = Path(os.environ.get("ANOS_UPDATE_PUBLIC_KEY", "/etc/anos/firmware-release.pem"))
+CONFIG = Path(os.environ.get("ANOS_UPDATE_CONFIG", "/etc/anos/update.json"))
+STATUS = Path(os.environ.get("ANOS_UPDATE_STATUS", "/run/anos-update-status.json"))
+FIRMWARE = os.environ.get("ANOS_UPDATE_FIRMWARE_PACKAGE", "/opt/anos/bin/firmware-package")
+GENERATION = re.compile(r"^[a-f0-9]{64}$")
+CONFIG_FIELDS = {"url", "user", "password"}
+
+
+def _context():
+    context = ssl.create_default_context()
+    try:
+        context.load_verify_locations("/run/anos-ac23-ca.pem")
+    except (OSError, ssl.SSLError):
+        pass
+    # Лабораторный стенд: самоподписанный сертификат локального WebDAV.
+    context.check_hostname = False
+    context.verify_mode = ssl.CERT_NONE
+    return context
+
+
+def _read_json(path, default=None):
+    try:
+        with open(path, "r", encoding="utf-8") as stream:
+            return json.load(stream)
+    except (OSError, ValueError):
+        return default
+
+
+def _write_json(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pending = path.with_name(path.name + ".tmp")
+    with open(pending, "w", encoding="utf-8") as stream:
+        json.dump(value, stream, ensure_ascii=False, sort_keys=True)
+        stream.write("\n")
+    os.replace(pending, path)
+
+
+def read_boot_config():
+    try:
+        raw = (SLOTS / "boot.cfg").read_text(encoding="utf-8")
+    except OSError:
+        return None, None
+    active = re.search(r"^# active=([a-f0-9]{64})$", raw, re.M)
+    candidate = re.search(r"^# candidate=([a-f0-9]{64})$", raw, re.M)
+    return (active.group(1) if active else None,
+            candidate.group(1) if candidate else None)
+
+
+def _version(generation):
+    if not generation or not GENERATION.fullmatch(generation):
+        return None
+    manifest = _read_json(SLOTS / generation / "manifest.json")
+    if not isinstance(manifest, dict):
+        return None
+    value = manifest.get("version")
+    return value if isinstance(value, int) and value > 0 else None
+
+
+def state():
+    active, candidate = read_boot_config()
+    result = {
+        "active": active,
+        "activeVersion": _version(active),
+        "candidate": candidate,
+        "candidateVersion": _version(candidate),
+    }
+    saved = _read_json(STATUS, {})
+    if isinstance(saved, dict):
+        result["lastCheck"] = saved
+    return result
+
+
+def _config():
+    data = _read_json(CONFIG)
+    if not isinstance(data, dict) or not isinstance(data.get("url"), str) or not data["url"].strip():
+        return None
+    return {key: data[key] for key in CONFIG_FIELDS if key in data}
+
+
+def _resolve(source):
+    if source:
+        return {"url": source, "user": "", "password": ""}
+    return _config()
+
+
+def _fetch(source, name):
+    """Fetch a relative file from an HTTP(S) directory or a local directory."""
+    base = source["url"].rstrip("/")
+    if base.startswith(("http://", "https://")):
+        url = base + "/" + name
+        request = urllib.request.Request(url)
+        if source.get("user"):
+            import base64
+            token = base64.b64encode(("%s:%s" % (source["user"], source.get("password", ""))).encode()).decode()
+            request.add_header("Authorization", "Basic " + token)
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}),
+                                             urllib.request.HTTPSHandler(context=_context()))
+        with opener.open(request, timeout=30) as response:
+            return response.read()
+    path = Path(base) / name
+    return path.read_bytes()
+
+
+def _download(source, name, destination):
+    destination = Path(destination)
+    base = source["url"].rstrip("/")
+    if not base.startswith(("http://", "https://")):
+        shutil.copyfile(Path(base) / name, destination)
+        return
+    url = base + "/" + name
+    request = urllib.request.Request(url)
+    if source.get("user"):
+        import base64
+        token = base64.b64encode(("%s:%s" % (source["user"], source.get("password", ""))).encode()).decode()
+        request.add_header("Authorization", "Basic " + token)
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}),
+                                         urllib.request.HTTPSHandler(context=_context()))
+    with opener.open(request, timeout=120) as response, open(destination, "wb") as output:
+        while True:
+            chunk = response.read(1024 * 1024)
+            if not chunk:
+                break
+            output.write(chunk)
+
+
+def _verify_signature(raw, signature):
+    if len(signature) != 64:
+        return False
+    with tempfile.TemporaryDirectory(prefix="anos-update-sig-") as work:
+        manifest = Path(work) / "manifest.json"
+        sig = Path(work) / "manifest.sig"
+        manifest.write_bytes(raw)
+        sig.write_bytes(signature)
+        result = subprocess.run(
+            ["openssl", "pkeyutl", "-verify", "-pubin", "-inkey", str(PUBLIC_KEY),
+             "-rawin", "-in", str(manifest), "-sigfile", str(sig)],
+            capture_output=True,
+        )
+        return result.returncode == 0
+
+
+def _remote_manifest(source):
+    try:
+        raw = _fetch(source, "manifest.json")
+        signature = _fetch(source, "manifest.sig")
+    except (OSError, urllib.error.URLError, ValueError) as error:
+        raise SystemExit("anos-update: не удалось получить manifest: %s" % error)
+    if not _verify_signature(raw, signature):
+        raise SystemExit("anos-update: подпись manifest недействительна — отклонено")
+    try:
+        value = json.loads(raw.decode("utf-8"))
+    except ValueError:
+        raise SystemExit("anos-update: manifest не JSON")
+    if not isinstance(value, dict) or not isinstance(value.get("version"), int):
+        raise SystemExit("anos-update: manifest без version")
+    return raw, signature, value
+
+
+def cmd_check(quiet=False, source_url=None):
+    source = _resolve(source_url)
+    current = state()
+    if source is None:
+        if not quiet:
+            print("anos-update: источник обновлений не настроен (%s)" % CONFIG)
+        _write_json(STATUS, {"checkedAt": int(time.time()), "status": "unconfigured"})
+        return 0
+    raw, signature, manifest = _remote_manifest(source)
+    version = manifest["version"]
+    active_version = current.get("activeVersion") or 0
+    if version > active_version:
+        result = {"checkedAt": int(time.time()), "status": "available",
+                  "version": version, "activeVersion": active_version}
+        message = "Доступно обновление ANOS: v%d (установлено v%d)." % (version, active_version)
+    elif version == active_version:
+        result = {"checkedAt": int(time.time()), "status": "current",
+                  "version": version, "activeVersion": active_version}
+        message = "ANOS: обновлений нет (v%d)." % active_version
+    else:
+        result = {"checkedAt": int(time.time()), "status": "older", "version": version,
+                  "activeVersion": active_version}
+        message = "На сервере версия v%d старше установленной v%d." % (version, active_version)
+    _write_json(STATUS, result)
+    if not quiet or result["status"] == "available":
+        print(message)
+    return 0
+
+
+def cmd_install(source_url=None):
+    source = _resolve(source_url)
+    if source is None:
+        raise SystemExit("anos-update: источник обновлений не настроен (%s)" % CONFIG)
+    active, candidate = read_boot_config()
+    if not active:
+        raise SystemExit("anos-update: слоты не найдены")
+    if candidate:
+        raise SystemExit("anos-update: уже есть кандидат — перезагрузите или отмените его")
+    active_version = _version(active) or 0
+    raw, signature, manifest = _remote_manifest(source)
+    if manifest["version"] <= active_version:
+        print("ANOS: обновлений нет (v%d)." % active_version)
+        return 0
+    with tempfile.TemporaryDirectory(prefix="anos-update-", dir="/run" if os.access("/run", os.W_OK) else None) as work:
+        package = Path(work)
+        (package / "manifest.json").write_bytes(raw)
+        (package / "manifest.sig").write_bytes(signature)
+        for name in ("vmlinuz", "initrd.img"):
+            _download(source, name, package / name)
+        delta_ok = False
+        try:
+            _download(source, "root.delta.gz", package / "root.delta.gz")
+            delta_ok = True
+        except (OSError, urllib.error.URLError):
+            _download(source, "root.ext4", package / "root.ext4")
+        command = ["arm-delta", str(CARRIER), str(package), str(PUBLIC_KEY)] if delta_ok \
+            else ["arm", str(CARRIER), str(package), str(PUBLIC_KEY)]
+        result = subprocess.run([FIRMWARE, *command], text=True)
+        if result.returncode:
+            raise SystemExit("anos-update: firmware-package вернул %d" % result.returncode)
+    print("Кандидат v%d подготовлен. Перезагрузите устройство и введите PIN; "
+          "после успешного запуска слот подтвердится, иначе вернётся v%d."
+          % (manifest["version"], active_version))
+    return 0
+
+
+def cmd_status():
+    print(json.dumps(state(), ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_cancel():
+    return subprocess.run([FIRMWARE, "cancel", str(CARRIER)], check=False).returncode
+
+
+def main(argv):
+    parser = argparse.ArgumentParser(prog="anos-update")
+    sub = parser.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("status")
+    p = sub.add_parser("check")
+    p.add_argument("--quiet", action="store_true")
+    p.add_argument("--source")
+    p = sub.add_parser("install")
+    p.add_argument("--source")
+    sub.add_parser("cancel")
+    args = parser.parse_args(argv[1:])
+    if args.command == "status":
+        return cmd_status()
+    if args.command == "check":
+        return cmd_check(args.quiet, args.source)
+    if args.command == "install":
+        return cmd_install(args.source)
+    if args.command == "cancel":
+        return cmd_cancel()
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

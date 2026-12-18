@@ -1,0 +1,37 @@
+{
+  "timeUTC": "2026-12-11T10:17:59.928491+00:00",
+  "address": "192.168.50.69",
+  "hostname": "anos-acer",
+  "uid": 0,
+  "cause": "Cage selected NVIDIA with a phantom connected VGA output; internal Intel LVDS was disabled.",
+  "fix": "Select Intel PCI 0000:00:02.0 through /run/anos-kiosk/drm-card; no cardN ordering assumption.",
+  "persistentFile": "/etc/systemd/system/anos-kiosk.service.d/20-intel-panel.conf",
+  "configSHA256": "3f6eaba6efe6083184d8d3dcc24dad47928eaa3d4f3730d813044add08e068da",
+  "configHashMatchesTarget": true,
+  "rootRestoredReadOnly": true,
+  "operatorConfirmedVisibleBeforeReboot": true,
+  "oldBootID": "e58ce792-2854-48e7-9737-6756c6a4120e",
+  "newBootID": "9dfbc782-6811-4766-838c-d60931487360",
+  "selectedCardBeforeReboot": "card1",
+  "selectedCardAfterReboot": "card0",
+  "selectedVendor": "0x8086",
+  "rebootValidation": "passed: boot ID changed; persistent drop-in loaded; Intel LVDS enabled/DPMS On; AI Shell active, zero restarts; VAAPI hardware decoder",
+  "hardwareReport": "reports/stage-0/20261211T101642Z-acer-hardware.json",
+  "startupAfterWarmReboot": {
+    "version": 1,
+    "clock": "kernel uptime; excludes firmware before kernel",
+    "mainStartBootSeconds": 16.97,
+    "firstContentfulPaintBootSeconds": 18.8291,
+    "inputReadyBootSeconds": 18.6603,
+    "chatEnabled": false,
+    "scope": "Renderer first contentful paint and installed input handlers; physical scanout not measured"
+  },
+  "videoAfterReboot": {
+    "status": "hardware",
+    "decoder": "VaapiVideoDecoder",
+    "platform": true,
+    "frames": 50
+  },
+  "stage0Complete": false,
+  "note": "USB is r2 plus this persisted panel fix; original ISO r2 is unchanged."
+}

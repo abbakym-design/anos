@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "clock": "kernel uptime; excludes firmware before kernel",
+  "mainStartBootSeconds": 16.91,
+  "firstContentfulPaintBootSeconds": 18.6645,
+  "inputReadyBootSeconds": 18.4914,
+  "chatEnabled": false,
+  "scope": "Renderer first contentful paint and installed input handlers; physical scanout not measured"
+}NRestarts=0
+ExecMainStartTimestampMonotonic=12305020
+DropInPaths=/etc/systemd/system/anos-kiosk.service.d/20-intel-panel.conf /etc/systemd/system/anos-kiosk.service.d/keyboard.conf
+The time when unit became active or started is printed after the "@" character.
+The time the unit took to start is printed after the "+" character.
+
+anos-kiosk.service +521ms
+└─systemd-user-sessions.service @3.572s +1.330s
+  └─network.target @3.568s
+    └─NetworkManager.service @2.135s +1.431s
+      └─dbus.service @2.021s +109ms
+        └─basic.target @2.019s
+          └─sockets.target @2.019s
+            └─systemd-hostnamed.socket @2.019s
+              └─sysinit.target @2.015s
+                └─systemd-backlight@backlight:acpi_video0.service @4.896s +17ms
+                  └─system-systemd\x2dbacklight.slice @4.894s
+                    └─system.slice
+                      └─-.slice
+f00b43f0-7c3a-43f0-9577-7a87293bbf61
+/dev/sdb2 ro,relatime

@@ -1,0 +1,10 @@
+[Unit]
+Description=Record Acer slot readiness after startup
+ConditionKernelCommandLine=anos.firmware=1
+
+[Timer]
+OnBootSec=90s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

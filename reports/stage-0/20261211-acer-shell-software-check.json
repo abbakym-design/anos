@@ -1,0 +1,6 @@
+{
+  "status": "software",
+  "decoder": "FFmpegVideoDecoder",
+  "platform": false,
+  "frames": 50
+}

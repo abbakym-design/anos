@@ -1,0 +1,89 @@
+{
+  "timeUTC": "2026-12-11T11:11:35.240796+00:00",
+  "kernel": "6.12.121+deb13-amd64",
+  "machine": "x86_64",
+  "virtualization": {
+    "available": true,
+    "exit": 0,
+    "output": "qemu\n"
+  },
+  "firmware": "BIOS",
+  "cpuModel": "Intel Core i7 9xx (Nehalem Class Core i7)",
+  "logicalCPUs": 2,
+  "sse42": true,
+  "memory": {
+    "MemTotalKiB": 3645400,
+    "MemFreeKiB": 2929204,
+    "MemAvailableKiB": 3084344,
+    "CachedKiB": 396856,
+    "SwapTotalKiB": 1822204,
+    "SwapFreeKiB": 1822204,
+    "SReclaimableKiB": 9960,
+    "usedExcludingAvailableKiB": 561056
+  },
+  "acceptanceMemoryLimit": "mem=5916814K",
+  "shellStartup": {
+    "version": 1,
+    "clock": "kernel uptime; excludes firmware before kernel",
+    "mainStartBootSeconds": 31.45,
+    "firstContentfulPaintBootSeconds": 37.3669,
+    "inputReadyBootSeconds": 37.1449,
+    "chatEnabled": false,
+    "scope": "Renderer first contentful paint and installed input handlers; physical scanout not measured"
+  },
+  "shellVideoCheck": {
+    "status": "software",
+    "decoder": "FFmpegVideoDecoder",
+    "platform": false,
+    "frames": 50
+  },
+  "i965PackageSHA256": "a5634ae725d00525c1fbf0995effec22ce3795f859f6cc863e1cf82ef5941456",
+  "bootTime": {
+    "available": true,
+    "exit": 0,
+    "output": "Startup finished in 2.729s (kernel) + 8.289s (initrd) + 13.951s (userspace) = 24.970s \ngraphical.target reached after 13.944s in userspace.\n"
+  },
+  "kioskUnit": {
+    "available": true,
+    "exit": 0,
+    "output": "ExecMainStartTimestampMonotonic=24940275\nActiveState=active\nSubState=running\nActiveEnterTimestampMonotonic=24942576\n"
+  },
+  "gpu": [
+    {
+      "card": "card0",
+      "vendor": "0x1af4",
+      "device": "0x1050",
+      "driver": "virtio-pci"
+    }
+  ],
+  "displayOutputs": [
+    {
+      "name": "card0-Virtual-1",
+      "status": "connected",
+      "enabled": "enabled",
+      "dpms": "On",
+      "modes": "1280x800\n5120x2160\n4096x2160\n3840x2160\n3840x2160\n3840x2160\n1920x1440\n2560x1080\n1856x1392\n1792x1344\n2048x1152\n1920x1200\n1920x1080\n1920x1080\n1600x1200\n1680x1050\n1400x1050\n1280x1024\n1440x900\n1280x960\n1360x768\n1280x768\n1024x768\n800x600\n640x480\n640x480"
+    }
+  ],
+  "backlight": [],
+  "vaapi": {
+    "available": true,
+    "exit": 3,
+    "output": "Trying display: drm\nlibva info: VA-API version 1.22.0\nlibva info: Trying to open /usr/lib/x86_64-linux-gnu/dri/virtio_gpu_drv_video.so\nlibva info: Found init function __vaDriverInit_1_22\nlibva error: /usr/lib/x86_64-linux-gnu/dri/virtio_gpu_drv_video.so init failed\nlibva info: va_openDriver() returns 2\nvaInitialize failed with error code 2 (resource allocation failed),exit\n"
+  },
+  "zram": {
+    "available": true,
+    "exit": 0,
+    "output": "NAME       ALGORITHM DISKSIZE DATA COMPR TOTAL\n/dev/zram0 zstd          1.7G   4K   64B   20K\n"
+  },
+  "processMemory": {
+    "available": true,
+    "exit": 0,
+    "output": "COMMAND           RSS\nelectron        206312\nelectron        140212\ncage            129816\nelectron        117244\nelectron        83924\nelectron        82768\nelectron        56392\nelectron        55852\nNetworkManager  19080\nsystemd-resolve 14136\nelectron        14028\nsystemd         13792\npython3         12860\nsystemd         11716\nsystemd         11656\nsshd-session    10688\nsystemd-network 10184\nsystemd-udevd    9420\nsystemd-journal  9392\nsystemd-logind   8896\nsshd             7288\nwpa_supplicant   6848\nsshd-session     6456\ndbus-daemon      4516\ndbus-daemon      4104\n(sd-pam)         3672\n(sd-pam)         3668\nps               3596\n(sd-pam)         3564\ndbus-run-sessio  2244\nseatd            1964\nkthreadd            0\npool_workqueue_     0\nkworker/R-kvfre     0\nkworker/R-rcu_g     0\nkworker/R-sync_     0\nkworker/R-slub_     0\nkworker/R-netns     0\nkworker/R-quota     0\nkworker/0:0-eve     0\nkworker/0:1-eve     0\nkworker/0:0H-kb     0\nkworker/u8:0-ev     0\nkworker/R-mm_pe     0\nrcu_tasks_kthre     0\nrcu_tasks_rude_     0\nrcu_tasks_trace     0\nksoftirqd/0         0\nrcu_preempt         0\nrcu_exp_par_gp_     0\nrcu_exp_gp_kthr     0\nmigration/0         0\nidle_inject/0       0\ncpuhp/0             0\ncpuhp/1             0\nidle_inject/1       0\nmigration/1         0\nksoftirqd/1         0\nkworker/1:0-cgr     0\nkworker/1:0H-ev     0\nkworker/u8:1-as     0\nkdevtmpfs           0\nkworker/R-inet_     0\nkauditd             0\nkhungtaskd          0\noom_reaper          0\nkworker/u8:2-as     0\nkworker/R-write     0\nkcompactd0          0\nksmd                0\nkhugepaged          0\nkworker/R-kinte     0\nkworker/R-kbloc     0\nkworker/R-blkcg     0\nirq/9-acpi          0\nkworker/1:1-mm_     0\nkworker/R-tpm_d     0\nkworker/R-edac-     0\nkworker/R-devfr     0\nkworker/0:1H-kb     0\nkswapd0             0\nkworker/R-kthro     0\nkworker/R-acpi_     0\nkworker/0:2-eve     0\nkworker/R-mld       0\nkworker/1:1H-kb     0\nkworker/R-ipv6_     0\nkworker/R-kstrp     0\nkworker/u9:0        0\nkworker/R-crypt     0\nkworker/u8:3-ev     0\nkworker/u8:4-ev     0\nkworker/1:2-eve     0\nkworker/R-cfg80     0\nkworker/R-ata_s     0\nscsi_eh_0           0\nkworker/R-scsi_     0\nscsi_eh_1           0\nkworker/R-scsi_     0\nscsi_eh_2           0\nkworker/R-scsi_     0\nscsi_eh_3           0\nkworker/R-scsi_     0\nscsi_eh_4           0\nkworker/R-scsi_     0\nscsi_eh_5           0\nkworker/R-scsi_     0\nkworker/u8:5-kv     0\nkworker/u8:6-sc     0\nkworker/u8:7-ev     0\nkworker/u8:8-sc     0\nkworker/u8:9-sc     0\nkworker/u8:10-s     0\nkworker/u8:11-s     0\nkworker/u8:12       0\nscsi_eh_6           0\nkworker/R-scsi_     0\nusb-storage         0\nkworker/R-uas       0\nkworker/0:2H-kb     0\njbd2/sda2-8         0\nkworker/R-ext4-     0\npsimon              0\nkworker/1:3-cgr     0\nwatchdogd           0\npsimon              0\npsimon              0\n"
+  },
+  "notes": [
+    "Service activation is not a measurement of the first visible frame or input readiness.",
+    "vainfo capability support is not proof of hardware decoding by Chromium.",
+    "An idle memory sample must be taken on the target ANOS kiosk with the required modules running."
+  ]
+}

@@ -1,0 +1,34 @@
+BOOT
+627.12 4970.66
+BOOT_IMAGE=/vmlinuz root=UUID=90bcd7fe-0823-4a43-880e-d889d2555942 ro rootwait systemd.volatile=state console=tty0 console=ttyS0,115200 mem=5916814K initrd=/initrd.img
+MemTotal:        4012776 kB
+MemFree:         3247768 kB
+MemAvailable:    3390680 kB
+SERVICES
+NRestarts=0
+ExecMainStartTimestampMonotonic=13691757
+ExecMainStatus=0
+ActiveState=active
+SubState=running
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+KIOSK LOG
+Started anos-kiosk.service - ANOS AI Shell.
+pam_unix(login:session): session opened for user anos-kiosk(uid=988) by (uid=0)
+GPU LOG
+REPORTS
+{
+  "version": 1,
+  "clock": "kernel uptime; excludes firmware before kernel",
+  "mainStartBootSeconds": 19.31,
+  "firstContentfulPaintBootSeconds": 21.005,
+  "inputReadyBootSeconds": 20.8372,
+  "chatEnabled": false,
+  "scope": "Renderer first contentful paint and installed input handlers; physical scanout not measured"
+}{
+  "status": "hardware",
+  "decoder": "VaapiVideoDecoder",
+  "platform": true,
+  "frames": 50
+}

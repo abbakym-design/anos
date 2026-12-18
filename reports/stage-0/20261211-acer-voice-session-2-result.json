@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "scope": "OS plus one laboratory Electron shell replacing the normal kiosk temporarily; real resident multilingual base STT, real OpenCode/MCP, local H264. No cloud model request. Not integrated product voice acceptance.",
+  "synthetic": [],
+  "live": [
+    {
+      "language": "ru",
+      "startedUTC": "2026-12-11T19:08:42.867Z",
+      "audioSeconds": 6,
+      "rms": 0.05415521824082641,
+      "peak": 0.379180908203125,
+      "inferenceSeconds": 13.972804486999994,
+      "recognizedCharacters": 38
+    },
+    {
+      "language": "ru",
+      "startedUTC": "2026-12-11T19:09:11.216Z",
+      "audioSeconds": 6,
+      "rms": 0.04580318266210153,
+      "peak": 0.34490966796875,
+      "inferenceSeconds": 15.755679354000007,
+      "recognizedCharacters": 64
+    },
+    {
+      "language": "ru",
+      "startedUTC": "2026-12-11T19:09:36.448Z",
+      "audioSeconds": 6,
+      "rms": 0.04326321691147271,
+      "peak": 0.42803955078125,
+      "inferenceSeconds": 16.41896083099999,
+      "recognizedCharacters": 28,
+      "userRatedCorrect": true
+    },
+    {
+      "language": "ru",
+      "startedUTC": "2026-12-11T19:10:24.063Z",
+      "audioSeconds": 6,
+      "rms": 0.046935591179174466,
+      "peak": 0.353515625,
+      "inferenceSeconds": 16.624010550000005,
+      "recognizedCharacters": 36,
+      "userRatedCorrect": true
+    },
+    {
+      "language": "ru",
+      "startedUTC": "2026-12-11T19:11:01.103Z",
+      "audioSeconds": 6,
+      "rms": 0.04812587973321283,
+      "peak": 0.325042724609375,
+      "inferenceSeconds": 17.631214846000017,
+      "recognizedCharacters": 40,
+      "userRatedCorrect": true
+    }
+  ],
+  "decoder": {
+    "kVideoDecoderName": "VaapiVideoDecoder",
+    "kIsPlatformVideoDecoder": "true"
+  },
+  "newPaidModelRequests": 0,
+  "mode": "manual-only",
+  "mcpReady": true,
+  "sttReady": true,
+  "peakSystemUsedKiB": 1423204,
+  "loadPeakUsedKiB": 1387088,
+  "videoBeforeVoice": {
+    "frames": 50,
+    "dropped": 0,
+    "width": 1280,
+    "height": 720,
+    "paused": false
+  },
+  "manualReady": true,
+  "finishedUTC": "2026-12-11T19:11:33.546Z"
+}

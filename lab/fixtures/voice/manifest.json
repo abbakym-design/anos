@@ -1,0 +1,20 @@
+{
+  "source": "Offline macOS say synthetic voices Milena/Samantha, rate 145; ffmpeg PCM 16kHz mono conversion",
+  "samples": [
+    {
+      "file": "ru-open.wav",
+      "seconds": 2.712,
+      "sha256": "490050b4f9b4a4a9179a5238b81792f73c2c7ff83b0031597c080699508ae93e"
+    },
+    {
+      "file": "mixed-open.wav",
+      "seconds": 2.108,
+      "sha256": "704cea5fdd3a9cb10e17f3242c9936f07ef6877457253f41efb4cdf2bc259ab8"
+    },
+    {
+      "file": "en-open.wav",
+      "seconds": 2.94,
+      "sha256": "a38a86c0745b08968509548992163d0dbe778020428bb6b20db8b32f929c6a21"
+    }
+  ]
+}

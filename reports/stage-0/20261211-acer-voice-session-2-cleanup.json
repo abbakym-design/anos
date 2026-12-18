@@ -1,0 +1,14 @@
+{
+  "timeUTC": "2026-12-11T19:13:07.756063+00:00",
+  "normalKioskActive": true,
+  "voiceOverrideRemoved": true,
+  "voiceDiagnosticProcessesRemaining": [],
+  "captureSwitchOff": true,
+  "root": "/dev/sdb2 ro,relatime",
+  "shellVideoCheck": {
+    "status": "hardware",
+    "decoder": "VaapiVideoDecoder",
+    "platform": true,
+    "frames": 50
+  }
+}

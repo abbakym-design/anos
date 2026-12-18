@@ -1,0 +1,48 @@
+# Changelog
+
+All notable changes are recorded here.  ANOS follows semantic versioning
+for its public preview releases.
+
+## [0.1.0-alpha.1] — 2026-12-18 — pre-release
+
+Stage 11 prototype milestone: the first self-contained installer and
+signed update path.
+
+### Added
+
+- UEFI x86-64 installer wizard (English text UI): partition selection,
+  typed YES confirmation, PIN (10–32 digits), optional OpenCode key.
+- Installer creates a LUKS2 session vault, stores the optional provider key
+  inside the vault, copies the signed slot and writes a systemd-boot entry
+  to the ESP.
+- `anos-update` checker and installer with Ed25519-signed manifest,
+  automatic timer check and manual operator command; A/B candidate + rollback.
+- An `anos-update-check` integration in the vault state application.
+- Cloud state snapshots v5–v9 accepted (chat tabs history and navigation,
+  light canvas theme, audio setup, renderer fixes).
+- Complete removal of the "Пробная вкладка" / test catalog feature and its
+  MCP tools, UI and tests.
+
+### Changed
+
+- Generic kiosk service unit: removed the Acer-specific DRM `by-path`
+  variables, so the same image can start on other x86-64 UEFI machines.
+- `targets()` in the installer never lists partitions of the live medium.
+- Boot messages and the installer wizard are English; the AI Shell chat UI
+  remains switchable RU/EN.
+
+### Verified in QEMU/OVMF
+
+- Installed a GPT target, booted via systemd-boot → PIN gate → PIN →
+  AI Shell first-run screen.
+- Booted the self-built installer image in OVMF and completed an install
+  through its English wizard.
+
+### Not yet verified / known gaps
+
+- Real Acer Aspire S5 hardware, Windows partition preservation and Secure Boot.
+- `efibootmgr` / NVRAM boot entry; current image relies on
+  `EFI/BOOT/BOOTX64.EFI` fallback.
+- Roll-out of the update mechanism and the catalog removal to the
+  production Acer device.
+- System English defaults outside the installer and chat UI.

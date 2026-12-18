@@ -1,0 +1,62 @@
+STARTUP
+{
+  "version": 1,
+  "clock": "kernel uptime; excludes firmware before kernel",
+  "mainStartBootSeconds": 18.61,
+  "firstContentfulPaintBootSeconds": 20.4395,
+  "inputReadyBootSeconds": 20.2502,
+  "chatEnabled": false,
+  "scope": "Renderer first contentful paint and installed input handlers; physical scanout not measured"
+}CHAIN
+The time when unit became active or started is printed after the "@" character.
+The time the unit took to start is printed after the "+" character.
+
+anos-kiosk.service +503ms
+└─systemd-user-sessions.service @3.562s +60ms
+  └─network.target @3.558s
+    └─NetworkManager.service @2.094s +1.461s
+      └─dbus.service @1.982s +107ms
+        └─basic.target @1.980s
+          └─sockets.target @1.980s
+            └─systemd-hostnamed.socket @1.980s
+              └─sysinit.target @1.976s
+                └─systemd-update-done.service @1.963s +12ms
+                  └─systemd-journal-catalog-update.service @1.931s +30ms
+                    └─systemd-tmpfiles-setup.service @1.900s +27ms
+                      └─systemd-journal-flush.service @1.873s +22ms
+                        └─var.mount @1.808s +45ms
+                          └─swap.target @1.504s
+                            └─dev-zram0.swap @1.425s +77ms
+                              └─systemd-zram-setup@zram0.service @1.167s +256ms
+                                └─dev-zram0.device @1.165s
+BLAME
+7.221s dev-ttyS2.device
+7.221s sys-devices-platform-serial8250-serial8250:0-serial8250:0.2-tty-ttyS2.device
+7.220s dev-ttyS3.device
+7.220s sys-devices-platform-serial8250-serial8250:0-serial8250:0.3-tty-ttyS3.device
+7.217s sys-devices-platform-serial8250-serial8250:0-serial8250:0.1-tty-ttyS1.device
+7.217s dev-ttyS1.device
+7.216s sys-devices-platform-serial8250-serial8250:0-serial8250:0.0-tty-ttyS0.device
+7.216s dev-ttyS0.device
+7.170s sys-devices-pci0000:00-0000:00:1c.0-0000:02:00.0-net-enp2s0.device
+7.170s sys-subsystem-net-devices-enp2s0.device
+7.149s sys-module-configfs.device
+7.147s sys-module-fuse.device
+7.049s sys-devices-virtual-misc-rfkill.device
+7.049s dev-rfkill.device
+5.708s dev-disk-by\x2did-wwn\x2d0x5e83a97e65203a4c\x2dpart4.device
+5.708s sys-devices-pci0000:00-0000:00:1f.2-ata1-host0-target0:0:0-0:0:0:0-block-sda-sda4.device
+5.708s dev-disk-by\x2dpath-pci\x2d0000:00:1f.2\x2data\x2d1\x2dpart4.device
+5.708s dev-sda4.device
+5.708s dev-disk-by\x2dpath-pci\x2d0000:00:1f.2\x2data\x2d1.0\x2dpart-by\x2dpartuuid-2bd2c32a\x2d04.device
+5.708s dev-disk-by\x2dpath-pci\x2d0000:00:1f.2\x2data\x2d1.0\x2dpart4.device
+5.708s dev-disk-by\x2ddiskseq-9\x2dpart4.device
+5.708s dev-disk-by\x2dpartuuid-2bd2c32a\x2d04.device
+5.708s dev-disk-by\x2did-ata\x2dOCZ\x2dOCTANE_OCZ\x2d428QCUH5222LXFYA\x2dpart4.device
+5.708s dev-disk-by\x2dpath-pci\x2d0000:00:1f.2\x2data\x2d1.0\x2dpart-by\x2dpartnum-4.device
+5.707s dev-disk-by\x2did-ata\x2dOCZ\x2dOCTANE_OCZ\x2d428QCUH5222LXFYA.device
+UNIT
+ExecMainStartTimestampMonotonic=14010752
+ActiveEnterTimestampMonotonic=14011209
+BOOT ID
+0a58f09d-728e-4cdf-91ff-ade2cb896540

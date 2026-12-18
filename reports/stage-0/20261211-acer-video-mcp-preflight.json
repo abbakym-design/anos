@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "preflight": true,
+  "modelRequest": false,
+  "keyReceived": false,
+  "mcpReady": true,
+  "exitCode": 0,
+  "timedOut": false,
+  "elapsedSeconds": 4.883,
+  "baseline": {
+    "totalKiB": 4012772,
+    "usedKiB": 693208
+  },
+  "peakSystemUsedKiB": 1430876,
+  "limitBytes": 3600000000,
+  "after": {
+    "totalKiB": 4012772,
+    "usedKiB": 801216
+  },
+  "video": {
+    "decoder": {
+      "kVideoDecoderName": "VaapiVideoDecoder",
+      "kIsPlatformVideoDecoder": "true"
+    },
+    "video": {
+      "frames": 130,
+      "dropped": 0,
+      "paused": false,
+      "error": null,
+      "width": 1280,
+      "height": 720
+    }
+  },
+  "videoFramesAtModelStart": null,
+  "videoModelOverlapObserved": null,
+  "tools": {},
+  "usage": {},
+  "proxyUsed": false,
+  "scope": "OS plus original AI Shell and diagnostic shell, local H264 and real OpenCode/MCP. Voice module absent; not full NF-5/NF-6 acceptance."
+}

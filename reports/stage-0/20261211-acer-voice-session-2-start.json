@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "scope": "OS plus one laboratory Electron shell replacing the normal kiosk temporarily; real resident multilingual base STT, real OpenCode/MCP, local H264. No cloud model request. Not integrated product voice acceptance.",
+  "synthetic": [],
+  "live": [],
+  "decoder": {
+    "kVideoDecoderName": "VaapiVideoDecoder",
+    "kIsPlatformVideoDecoder": "true"
+  },
+  "newPaidModelRequests": 0,
+  "mode": "manual-only",
+  "mcpReady": true,
+  "sttReady": true,
+  "peakSystemUsedKiB": 1423204,
+  "loadPeakUsedKiB": 1387088,
+  "videoBeforeVoice": {
+    "frames": 50,
+    "dropped": 0,
+    "width": 1280,
+    "height": 720,
+    "paused": false
+  },
+  "manualReady": true
+}

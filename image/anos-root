@@ -1,0 +1,67 @@
+#!/usr/bin/python3
+"""anos-root — выполнить команду на этой машине с правами root.
+
+Использование: anos-root 'команда && ещё команда'      (одна строка, как для sh -c)
+               anos-root ls -la /root                   (несколько аргументов)
+               anos-root --cwd /tmp --timeout 60 '...'
+"""
+
+import argparse
+import json
+import os
+import shlex
+import socket
+import sys
+
+SOCKET_PATH = os.environ.get("ANOS_ROOT_OPERATOR_SOCKET", "/run/anos-root-operator.sock")
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        prog="anos-root",
+        description="Выполнить команду с правами root через локальный брокер ANOS.",
+    )
+    parser.add_argument("--cwd", help="рабочий каталог команды (по умолчанию /)")
+    parser.add_argument("--timeout", type=int, default=600, help="таймаут, секунд")
+    parser.add_argument("command", nargs=argparse.REMAINDER, help="команда для /bin/sh -c")
+    args = parser.parse_args()
+    words = args.command
+    if words and words[0] == "--":
+        words = words[1:]
+    if not words:
+        parser.print_usage(sys.stderr)
+        return 2
+    command = words[0] if len(words) == 1 else " ".join(shlex.quote(word) for word in words)
+    request = {"cmd": command, "timeout": args.timeout}
+    if args.cwd:
+        request["cwd"] = args.cwd
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
+            sock.settimeout(max(60, args.timeout + 30))
+            sock.connect(SOCKET_PATH)
+            sock.sendall((json.dumps(request, ensure_ascii=False) + "\n").encode("utf-8"))
+            with sock.makefile("rb") as stream:
+                line = stream.readline()
+    except OSError as exc:
+        print("anos-root: %s" % exc, file=sys.stderr)
+        return 125
+    if not line:
+        print("anos-root: empty response from broker", file=sys.stderr)
+        return 125
+    try:
+        response = json.loads(line.decode("utf-8"))
+    except ValueError as exc:
+        print("anos-root: bad response: %s" % exc, file=sys.stderr)
+        return 125
+    sys.stdout.write(response.get("stdout", ""))
+    sys.stderr.write(response.get("stderr", ""))
+    if response.get("truncated"):
+        print("anos-root: output was clipped", file=sys.stderr)
+    rc = response.get("rc", 1)
+    if not isinstance(rc, int):
+        return 1
+    return rc if rc >= 0 else 128 - rc
+
+
+if __name__ == "__main__":
+    sys.exit(main())

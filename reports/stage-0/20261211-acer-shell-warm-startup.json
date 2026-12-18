@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "clock": "kernel uptime; excludes firmware before kernel",
+  "mainStartBootSeconds": 2759.91,
+  "firstContentfulPaintBootSeconds": 2760.2727,
+  "inputReadyBootSeconds": 2760.2056,
+  "chatEnabled": false,
+  "scope": "Renderer first contentful paint and installed input handlers; physical scanout not measured"
+}

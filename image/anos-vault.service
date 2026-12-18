@@ -1,0 +1,9 @@
+[Unit]
+Description=ANOS vault broker
+After=run-anos-firmware.mount
+
+[Service]
+ExecStart=/opt/anos/bin/anos-vault
+ExecStopPost=/opt/anos/bin/anos-vault shutdown
+UMask=0077
+LimitCORE=0

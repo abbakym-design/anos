@@ -1,0 +1,9 @@
+polkit.addRule(function(action, subject) {
+    if (subject.user === "anos-kiosk" && subject.local && subject.active &&
+        ["org.freedesktop.NetworkManager.wifi.scan",
+         "org.freedesktop.NetworkManager.enable-disable-wifi",
+         "org.freedesktop.NetworkManager.network-control",
+         "org.freedesktop.NetworkManager.settings.modify.own"].indexOf(action.id) !== -1) {
+        return polkit.Result.YES;
+    }
+});

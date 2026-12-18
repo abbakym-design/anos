@@ -1,0 +1,23 @@
+{
+  "timeUTC": "2026-12-11T13:49:25.173771+00:00",
+  "image": "r3",
+  "operatorColdPowerOnToFirstRunSeconds": 18.59,
+  "previousSeconds": 22.68,
+  "improvementSeconds": 4.09,
+  "criterion": "NF-1",
+  "targetSeconds": 15,
+  "passed": false,
+  "excessSeconds": 3.59,
+  "source": "User stopwatch report: 18,59 after same offline cold-boot instructions",
+  "hardwareReport": "reports/stage-0/20261211T134057Z-acer-hardware.json",
+  "shellStartup": {
+    "version": 1,
+    "clock": "kernel uptime; excludes firmware before kernel",
+    "mainStartBootSeconds": 16.91,
+    "firstContentfulPaintBootSeconds": 18.6645,
+    "inputReadyBootSeconds": 18.4914,
+    "chatEnabled": false,
+    "scope": "Renderer first contentful paint and installed input handlers; physical scanout not measured"
+  },
+  "clockNote": "Renderer boot times use IPC-receipt mapping with unmeasured IPC latency; operator and software clocks are not directly synchronized."
+}

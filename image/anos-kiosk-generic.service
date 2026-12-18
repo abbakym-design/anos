@@ -1,0 +1,20 @@
+[Unit]
+Description=ANOS AI Shell
+After=systemd-user-sessions.service systemd-logind.service
+Conflicts=getty@tty1.service
+
+[Service]
+User=anos-kiosk
+PAMName=login
+TTYPath=/dev/tty1
+StandardInput=tty
+TTYReset=yes
+StandardOutput=journal
+RuntimeDirectory=anos-kiosk
+RuntimeDirectoryMode=0700
+Environment=HOME=/run/anos-kiosk XDG_SESSION_TYPE=wayland TMPDIR=/run/anos-kiosk
+Environment=ANOS_OPENCODE=/opt/anos/bin/opencode ANOS_PYTHON=/opt/anos/bin/anos-python
+# Cage otherwise extends the kiosk surface across every connected output.
+ExecStart=/usr/bin/dbus-run-session -- /usr/bin/cage -m last -- /opt/anos/bin/anos-vault-kiosk /opt/anos/electron/electron --ozone-platform=wayland --enable-features=AcceleratedVideoDecodeLinuxGL /opt/anos/apps/ai-shell
+Restart=on-failure
+RestartSec=2

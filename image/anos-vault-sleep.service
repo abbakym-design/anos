@@ -1,0 +1,14 @@
+[Unit]
+Description=Close the session vault before sleep
+Before=sleep.target
+StopWhenUnneeded=yes
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/systemctl stop anos-kiosk.service
+ExecStart=/opt/anos/bin/anos-vault lock
+ExecStop=/usr/bin/systemctl --no-block start anos-kiosk.service
+
+[Install]
+RequiredBy=sleep.target

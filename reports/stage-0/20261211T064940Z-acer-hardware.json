@@ -1,0 +1,66 @@
+{
+  "timeUTC": "2026-12-11T09:49:39.751457+00:00",
+  "kernel": "6.12.121+deb13-amd64",
+  "machine": "x86_64",
+  "virtualization": {
+    "available": true,
+    "exit": 1,
+    "output": "none\n"
+  },
+  "firmware": "BIOS",
+  "cpuModel": "Intel(R) Core(TM) i7-2670QM CPU @ 2.20GHz",
+  "logicalCPUs": 8,
+  "sse42": true,
+  "memory": {
+    "MemTotalKiB": 16233000,
+    "MemFreeKiB": 15154200,
+    "MemAvailableKiB": 15488300,
+    "CachedKiB": 661304,
+    "SwapTotalKiB": 0,
+    "SwapFreeKiB": 0,
+    "SReclaimableKiB": 19140,
+    "usedExcludingAvailableKiB": 744700
+  },
+  "bootTime": {
+    "available": true,
+    "exit": 0,
+    "output": "Startup finished in 3.287s (kernel) + 5.041s (initrd) + 3.577s (userspace) = 11.905s \ngraphical.target reached after 3.577s in userspace.\n"
+  },
+  "kioskUnit": {
+    "available": true,
+    "exit": 0,
+    "output": "ExecMainStartTimestampMonotonic=11901382\nActiveState=active\nSubState=running\nActiveEnterTimestampMonotonic=11902201\n"
+  },
+  "gpu": [
+    {
+      "card": "card0",
+      "vendor": "0x8086",
+      "device": "0x0116",
+      "driver": "i915"
+    },
+    {
+      "card": "card1",
+      "vendor": "0x10de",
+      "device": "0x0dce",
+      "driver": "nouveau"
+    }
+  ],
+  "vaapi": {
+    "available": false
+  },
+  "zram": {
+    "available": true,
+    "exit": 0,
+    "output": ""
+  },
+  "processMemory": {
+    "available": true,
+    "exit": 0,
+    "output": "COMMAND           RSS\nelectron        209632\nelectron        144524\nelectron        113868\nhiddify-core    95968\nelectron        89332\ncage            84944\nelectron        82036\nelectron        56280\nelectron        55696\nNetworkManager  19724\nsystemd-resolve 14184\nelectron        14104\nsystemd         14004\npython3         12980\nwpa_supplicant  12664\nsystemd         11808\nsystemd         11728\nsystemd-journal 11008\nsshd-session    10760\nsystemd-network 10396\nsystemd-udevd   10036\nsystemd-logind   8980\npolkitd          8376\nsshd             7332\nsshd-session     6776\ndbus-daemon      4780\ndbus-daemon      4184\n(sd-pam)         3688\n(sd-pam)         3676\nps               3652\n(sd-pam)         3596\ndbus-run-sessio  2236\nseatd            1892\nkthreadd            0\npool_workqueue_     0\nkworker/R-kvfre     0\nkworker/R-rcu_g     0\nkworker/R-sync_     0\nkworker/R-slub_     0\nkworker/R-netns     0\nkworker/R-quota     0\nkworker/0:1-eve     0\nkworker/0:0H-ev     0\nkworker/R-mm_pe     0\nrcu_tasks_kthre     0\nrcu_tasks_rude_     0\nrcu_tasks_trace     0\nksoftirqd/0         0\nrcu_preempt         0\nrcu_exp_par_gp_     0\nrcu_exp_gp_kthr     0\nmigration/0         0\nidle_inject/0       0\ncpuhp/0             0\ncpuhp/2             0\nidle_inject/2       0\nmigration/2         0\nksoftirqd/2         0\nkworker/2:0H-ev     0\ncpuhp/4             0\nidle_inject/4       0\nmigration/4         0\nksoftirqd/4         0\nkworker/4:0H-ev     0\ncpuhp/6             0\nidle_inject/6       0\nmigration/6         0\nksoftirqd/6         0\nkworker/6:0-eve     0\nkworker/6:0H-ev     0\ncpuhp/1             0\nidle_inject/1       0\nmigration/1         0\nksoftirqd/1         0\nkworker/1:0H-ev     0\ncpuhp/3             0\nidle_inject/3       0\nmigration/3         0\nksoftirqd/3         0\nkworker/3:0H-ev     0\ncpuhp/5             0\nidle_inject/5       0\nmigration/5         0\nksoftirqd/5         0\nkworker/5:0H-ev     0\ncpuhp/7             0\nidle_inject/7       0\nmigration/7         0\nksoftirqd/7         0\nkworker/7:0-cgr     0\nkworker/7:0H-ev     0\nkworker/u32:3-e     0\nkworker/u32:6-k     0\nkdevtmpfs           0\nkworker/R-inet_     0\nkauditd             0\nkhungtaskd          0\noom_reaper          0\nkworker/R-write     0\nkcompactd0          0\nksmd                0\nkhugepaged          0\nkworker/R-kinte     0\nkworker/R-kbloc     0\nkworker/R-blkcg     0\nirq/9-acpi          0\nkworker/1:1-eve     0\nkworker/2:1-eve     0\nkworker/5:1-rcu     0\nkworker/4:1-mm_     0\nkworker/R-tpm_d     0\nkworker/R-edac-     0\nkworker/R-devfr     0\nkworker/0:1H-kb     0\nkswapd0             0\nkworker/6:1H-kb     0\nkworker/R-kthro     0\nkworker/R-acpi_     0\nkworker/R-mld       0\nkworker/R-ipv6_     0\nkworker/R-kstrp     0\nkworker/u33:0-i     0\nkworker/1:1H-kb     0\nkworker/2:1H-kb     0\nkworker/R-crypt     0\nkworker/4:1H-kb     0\nkworker/5:1H-kb     0\nkworker/7:1H-kb     0\nkworker/3:1H-kb     0\nkworker/u32:10-     0\nkworker/u32:11-     0\nkworker/4:2-eve     0\nirq/25-mei_me       0\nwatchdogd           0\nkworker/R-ata_s     0\nkworker/2:2-mm_     0\nscsi_eh_0           0\nkworker/R-scsi_     0\nscsi_eh_1           0\nkworker/R-scsi_     0\nscsi_eh_2           0\nkworker/R-scsi_     0\nscsi_eh_3           0\nkworker/R-scsi_     0\nscsi_eh_4           0\nkworker/R-scsi_     0\nscsi_eh_5           0\nkworker/R-scsi_     0\nkworker/R-cfg80     0\nkworker/3:3-eve     0\nscsi_eh_6           0\nkworker/R-scsi_     0\nusb-storage         0\nkworker/R-uas       0\nkworker/u33:1-h     0\nhwrng               0\nkworker/R-ttm       0\ncard0-crtc0         0\ncard0-crtc1         0\nkworker/3:4-eve     0\nkworker/R-nvkm-     0\nkworker/R-ttm       0\ncard1-crtc0         0\ncard1-crtc1         0\njbd2/sdb2-8         0\nkworker/R-ext4-     0\npsimon              0\npsimon              0\nscsi_eh_7           0\nkworker/R-scsi_     0\nusb-storage         0\nirq/17-b43          0\nkworker/0:0-eve     0\nkworker/7:2-cgr     0\nkworker/6:2-mm_     0\nkworker/5:0-cgr     0\nkworker/1:0-eve     0\nkworker/2:0-mm_     0\nkworker/3:0-mm_     0\nkworker/4:0-eve     0\nkworker/0:2-eve     0\nkworker/5:2-mm_     0\nkworker/7:1-cgr     0\npsimon              0\n"
+  },
+  "notes": [
+    "Service activation is not a measurement of the first visible frame or input readiness.",
+    "vainfo capability support is not proof of hardware decoding by Chromium.",
+    "An idle memory sample must be taken on the target ANOS kiosk with the required modules running."
+  ]
+}

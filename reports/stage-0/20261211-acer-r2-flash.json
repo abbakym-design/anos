@@ -1,0 +1,26 @@
+{
+  "timeUTC": "2026-12-11T09:57:24.586610+00:00",
+  "image": "image/out/anos-stage0-acer-4g-video-r2.iso",
+  "imageSHA256": "2a9921876177f5417f76401b3f10fb74f39b70aec18660b365d2b67640b2a652",
+  "phase": "operator-reported-flashed",
+  "source": "User reported «прошил» after receiving terminal dd, cmp and eject commands.",
+  "targetAtInstructionTime": {
+    "device": "/dev/disk4",
+    "model": "Corsair Slider 3.0",
+    "sizeBytes": 61918150656
+  },
+  "agentObservedWrite": false,
+  "agentObservedReadback": false,
+  "note": "Original ISO r2 booted. Wrong GPU selection was corrected on the USB root filesystem. USB now differs from original ISO; original readback was not observed by agent.",
+  "physicalBootObservedByAgent": true,
+  "physicalBootAddress": "192.168.50.69",
+  "panelFix": {
+    "file": "/etc/systemd/system/anos-kiosk.service.d/20-intel-panel.conf",
+    "source": "image/anos-acer-intel.conf",
+    "persistentRootWrite": true,
+    "rootRestoredReadOnly": true,
+    "operatorConfirmedVisible": true,
+    "rebootValidation": "passed",
+    "report": "reports/stage-0/20261211-acer-panel-fix.json"
+  }
+}

@@ -1,0 +1,9 @@
+[Unit]
+Description=Save Acer slot readiness without network access
+ConditionKernelCommandLine=anos.firmware=1
+After=NetworkManager.service anos-kiosk.service anos-lab-sshd.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B /opt/anos/bin/anos-acer-slot-lab status
+TimeoutStartSec=180s

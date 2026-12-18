@@ -1,0 +1,6 @@
+active
+voice_override_removed
+numid=16,iface=MIXER,name='Capture Switch'
+  ; type=BOOLEAN,access=rw------,values=2
+  : values=off,off
+/dev/sdb2 ro,relatime

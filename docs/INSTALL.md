@@ -1,0 +1,57 @@
+# Installing ANOS (pre-release)
+
+ANOS currently ships as a UEFI x86-64 installer image built from the
+stage-11 tree.  The wizard is a text console and is written in English.
+The UI language of the installed AI Shell can be switched between Russian
+and English.
+
+> **Warning:** the installer formats exactly the partition you select.
+> Other partitions (including a Windows partition) are left untouched, but
+> there is no boot-manager integration for Windows and no backup.  Test in
+> a virtual machine first.  This is a pre-release.
+
+## Prepare the installer and the target
+
+1. Build an installer image from the current tree (see
+   [docs/BUILD.md](BUILD.md)) or write the release image to a USB drive.
+2. Boot the target computer in UEFI mode from that drive.  The image starts
+   `systemd-boot`, then the `ANOS Installer (English)` entry.
+3. On the target disk leave or create a partition for ANOS (at least
+   ~4 GiB free for the root image plus the 2 GiB vault).  An existing EFI
+   System Partition is found automatically on the same disk.  If none is
+   found, the installer says so and finishes without writing a boot loader.
+
+## Wizard steps
+
+1. `Select partition number` — choose the ANOS partition (not your Windows
+   or data partition).
+2. `Type YES to continue` — the selected partition is formatted with
+   `mkfs.ext4`; all other partitions are unchanged.
+3. `Enter PIN (10–32 digits)` — repeat it.  Remember it: the PIN opens the
+   session vault and is not stored anywhere in clear text.
+4. `OpenCode key (empty to skip)` — optional.  If given, it is stored in
+   the encrypted vault only.
+5. The wizard copies the signed ANOS slot, creates the LUKS2 vault and, when
+   an ESP exists, writes `EFI/ANOS/BOOTX64.EFI` plus the loader entry.
+6. `Installation complete. Remove the USB stick and reboot.`
+
+## First boot
+
+Boot the target disk in UEFI mode.  After a while the **«Сейф сессий»**
+(Session vault) PIN gate appears.  Enter the PIN from the installer.  On a
+correct PIN the gate opens and the AI Shell starts with the first-run
+settings page (network, Hiddify/VPN, OpenCode key).
+
+If the firmware does not pick up `EFI/BOOT/BOOTX64.EFI` from the ESP
+automatically, add a UEFI boot entry for it in the firmware boot menu.
+Automatic `efibootmgr` NVRAM registration and Windows boot-manager
+integration are not implemented yet.
+
+## Verified configurations so far
+
+- QEMU (q35, OVMF) — GPT disk with a 256 MB ESP and a 7 GiB target
+  partition: wizard → installation → reboot → PIN gate → first run.
+- QEMU (BIOS direct-kernel path) — smoke-tested before UEFI support.
+
+Real hardware (Acer Aspire S5), Windows partitions and Secure Boot have not
+been verified yet.  See `reports/stage-11/` for the latest evidence.

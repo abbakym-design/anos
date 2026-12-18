@@ -1,0 +1,16 @@
+labtest1.log
+ANOS_MOUNT /dev/loop0 / ext4 ro,relatime
+ANOS_MOUNT /dev/sda /opt/anos ext4 rw,nosuid,nodev,noatime
+ANOS_MOUNT /dev/sda /etc/NetworkManager/system-connections ext4 rw,nosuid,nodev,noexec,noatime
+ANOS_MOUNT /dev/sda /run/anos-private/media ext4 rw,nosuid,nodev,noexec,noatime
+ANOS_EXEC_OK
+ANOS_WRITE_OK
+ANOS_PROBE_ROOT_OK
+labtest2.log
+ANOS_MOUNT /dev/loop0 / ext4 ro,relatime
+ANOS_MOUNT /dev/sda /opt/anos ext4 rw,nosuid,nodev,noatime
+ANOS_MOUNT /dev/sda /etc/NetworkManager/system-connections ext4 rw,nosuid,nodev,noexec,noatime
+ANOS_MOUNT /dev/sda /run/anos-private/media ext4 rw,nosuid,nodev,noexec,noatime
+ANOS_EXEC_OK
+ANOS_PERSIST_OK
+ANOS_PROBE_ROOT_OK

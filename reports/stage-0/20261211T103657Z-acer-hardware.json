@@ -1,0 +1,145 @@
+{
+  "timeUTC": "2026-12-11T13:36:56.687730+00:00",
+  "kernel": "6.12.121+deb13-amd64",
+  "machine": "x86_64",
+  "virtualization": {
+    "available": true,
+    "exit": 1,
+    "output": "none\n"
+  },
+  "firmware": "BIOS",
+  "cpuModel": "Intel(R) Core(TM) i7-2670QM CPU @ 2.20GHz",
+  "logicalCPUs": 8,
+  "sse42": true,
+  "memory": {
+    "MemTotalKiB": 4012772,
+    "MemFreeKiB": 3218056,
+    "MemAvailableKiB": 3365248,
+    "CachedKiB": 430220,
+    "SwapTotalKiB": 2006012,
+    "SwapFreeKiB": 2006012,
+    "SReclaimableKiB": 15040,
+    "usedExcludingAvailableKiB": 647524
+  },
+  "acceptanceMemoryLimit": "mem=5916814K",
+  "shellStartup": {
+    "version": 1,
+    "clock": "kernel uptime; excludes firmware before kernel",
+    "mainStartBootSeconds": 18.61,
+    "firstContentfulPaintBootSeconds": 20.4395,
+    "inputReadyBootSeconds": 20.2502,
+    "chatEnabled": false,
+    "scope": "Renderer first contentful paint and installed input handlers; physical scanout not measured"
+  },
+  "shellVideoCheck": {
+    "status": "hardware",
+    "decoder": "VaapiVideoDecoder",
+    "platform": true,
+    "frames": 50
+  },
+  "i965PackageSHA256": "a5634ae725d00525c1fbf0995effec22ce3795f859f6cc863e1cf82ef5941456",
+  "bootTime": {
+    "available": true,
+    "exit": 0,
+    "output": "Startup finished in 3.526s (kernel) + 6.355s (initrd) + 4.131s (userspace) = 14.013s \ngraphical.target reached after 4.131s in userspace.\n"
+  },
+  "kioskUnit": {
+    "available": true,
+    "exit": 0,
+    "output": "ExecMainStartTimestampMonotonic=14010752\nActiveState=active\nSubState=running\nActiveEnterTimestampMonotonic=14011209\n"
+  },
+  "gpu": [
+    {
+      "card": "card0",
+      "vendor": "0x10de",
+      "device": "0x0dce",
+      "driver": "nouveau"
+    },
+    {
+      "card": "card1",
+      "vendor": "0x8086",
+      "device": "0x0116",
+      "driver": "i915"
+    }
+  ],
+  "displayOutputs": [
+    {
+      "name": "card0-HDMI-A-1",
+      "status": "disconnected",
+      "enabled": "disabled",
+      "dpms": "On",
+      "modes": ""
+    },
+    {
+      "name": "card0-LVDS-1",
+      "status": "disconnected",
+      "enabled": "disabled",
+      "dpms": "On",
+      "modes": ""
+    },
+    {
+      "name": "card0-VGA-1",
+      "status": "connected",
+      "enabled": "enabled",
+      "dpms": "On",
+      "modes": "1024x768\n800x600\n800x600\n848x480\n640x480"
+    },
+    {
+      "name": "card1-DP-1",
+      "status": "disconnected",
+      "enabled": "disabled",
+      "dpms": "Off",
+      "modes": ""
+    },
+    {
+      "name": "card1-HDMI-A-2",
+      "status": "disconnected",
+      "enabled": "disabled",
+      "dpms": "Off",
+      "modes": ""
+    },
+    {
+      "name": "card1-LVDS-2",
+      "status": "connected",
+      "enabled": "enabled",
+      "dpms": "On",
+      "modes": "1920x1080"
+    },
+    {
+      "name": "card1-VGA-2",
+      "status": "disconnected",
+      "enabled": "disabled",
+      "dpms": "Off",
+      "modes": ""
+    }
+  ],
+  "backlight": [
+    {
+      "name": "acpi_video0",
+      "brightness": "1",
+      "actual_brightness": "1",
+      "max_brightness": "9",
+      "bl_power": "0"
+    }
+  ],
+  "vaapi": {
+    "available": true,
+    "exit": 0,
+    "output": "Trying display: drm\nvainfo: VA-API version: 1.22 (libva 2.22.0)\nvainfo: Driver version: Mesa Gallium driver 25.0.7-2+deb13u1 for NVC3\nvainfo: Supported profile and entrypoints\n      VAProfileNone                   :\tVAEntrypointVideoProc\nlibva info: VA-API version 1.22.0\nlibva info: Trying to open /usr/lib/x86_64-linux-gnu/dri/nouveau_drv_video.so\nlibva info: Found init function __vaDriverInit_1_22\nFailed to create /root/.cache for shader cache (Read-only file system)---disabling.\nFailed to create /root/.cache for shader cache (Read-only file system)---disabling.\nlibva info: va_openDriver() returns 0\n"
+  },
+  "zram": {
+    "available": true,
+    "exit": 0,
+    "output": "NAME       ALGORITHM DISKSIZE DATA COMPR TOTAL\n/dev/zram0 zstd          1.9G   4K   64B   20K\n"
+  },
+  "processMemory": {
+    "available": true,
+    "exit": 0,
+    "output": "COMMAND           RSS\nelectron        197388\nelectron        148128\nelectron        114516\ncage            84724\nelectron        83044\nelectron        77728\nelectron        56324\nelectron        55928\nNetworkManager  19488\nsystemd-resolve 14124\nelectron        14080\nsystemd         14056\npython3         12876\nsystemd         11928\nsystemd         11908\nwpa_supplicant  11556\nsshd-session    10836\nsshd-session    10808\nsystemd-network 10340\nsystemd-udevd    9844\nsystemd-journal  9336\nsystemd-logind   8972\nsystemd-analyze  8360\nsshd             7328\nsshd-session     6484\nsshd-session     6464\ndbus-daemon      4680\ndbus-daemon      4116\n(sd-pam)         3672\n(sd-pam)         3664\nps               3664\n(sd-pam)         3580\nbash             3032\nagetty           2728\ndbus-run-sessio  2292\nseatd            1892\nkthreadd            0\npool_workqueue_     0\nkworker/R-kvfre     0\nkworker/R-rcu_g     0\nkworker/R-sync_     0\nkworker/R-slub_     0\nkworker/R-netns     0\nkworker/R-quota     0\nkworker/0:0-eve     0\nkworker/0:1-eve     0\nkworker/0:0H-ev     0\nkworker/u32:0-k     0\nkworker/R-mm_pe     0\nrcu_tasks_kthre     0\nrcu_tasks_rude_     0\nrcu_tasks_trace     0\nksoftirqd/0         0\nrcu_preempt         0\nrcu_exp_par_gp_     0\nrcu_exp_gp_kthr     0\nmigration/0         0\nidle_inject/0       0\ncpuhp/0             0\ncpuhp/2             0\nidle_inject/2       0\nmigration/2         0\nksoftirqd/2         0\nkworker/2:0-eve     0\nkworker/2:0H-ev     0\ncpuhp/4             0\nidle_inject/4       0\nmigration/4         0\nksoftirqd/4         0\nkworker/4:0-eve     0\nkworker/4:0H-ev     0\ncpuhp/6             0\nidle_inject/6       0\nmigration/6         0\nksoftirqd/6         0\nkworker/6:0-eve     0\nkworker/6:0H-ev     0\ncpuhp/1             0\nidle_inject/1       0\nmigration/1         0\nksoftirqd/1         0\nkworker/1:0-eve     0\nkworker/1:0H-kb     0\ncpuhp/3             0\nidle_inject/3       0\nmigration/3         0\nksoftirqd/3         0\nkworker/3:0-eve     0\nkworker/3:0H-ev     0\ncpuhp/5             0\nidle_inject/5       0\nmigration/5         0\nksoftirqd/5         0\nkworker/5:0-mm_     0\nkworker/5:0H-ev     0\ncpuhp/7             0\nidle_inject/7       0\nmigration/7         0\nksoftirqd/7         0\nkworker/7:0-pm      0\nkworker/7:0H-ev     0\nkworker/u32:1-e     0\nkworker/u32:2-k     0\nkworker/u32:3-s     0\nkdevtmpfs           0\nkworker/R-inet_     0\nkauditd             0\nkhungtaskd          0\noom_reaper          0\nkworker/R-write     0\nkcompactd0          0\nksmd                0\nkhugepaged          0\nkworker/R-kinte     0\nkworker/R-kbloc     0\nkworker/R-blkcg     0\nirq/9-acpi          0\nkworker/1:1-mm_     0\nkworker/5:1-cgr     0\nkworker/7:1-eve     0\nkworker/R-tpm_d     0\nkworker/R-edac-     0\nkworker/R-devfr     0\nkworker/2:1-eve     0\nkworker/2:1H-kb     0\nkswapd0             0\nkworker/4:1-eve     0\nkworker/0:1H-kb     0\nkworker/6:1H-kb     0\nkworker/R-kthro     0\nkworker/R-acpi_     0\nkworker/2:2-eve     0\nkworker/2:3-eve     0\nkworker/R-mld       0\nkworker/R-ipv6_     0\nkworker/1:1H-kb     0\nkworker/R-kstrp     0\nkworker/u33:0-i     0\nkworker/7:1H-kb     0\nkworker/R-crypt     0\nkworker/6:1-cgr     0\nkworker/3:1H-kb     0\nkworker/u32:4-k     0\nkworker/4:1H-kb     0\nkworker/u32:5-s     0\nkworker/u32:6-e     0\nkworker/u32:7-k     0\nkworker/u32:8-k     0\nkworker/5:1H-kb     0\nkworker/u32:9-e     0\nkworker/3:1-eve     0\nkworker/5:2-cgr     0\nkworker/0:2-pm      0\nkworker/4:2-cgr     0\nkworker/5:3         0\nirq/25-mei_me       0\nwatchdogd           0\nkworker/R-ata_s     0\nscsi_eh_0           0\nkworker/R-scsi_     0\nscsi_eh_1           0\nkworker/R-scsi_     0\nscsi_eh_2           0\nkworker/R-scsi_     0\nscsi_eh_3           0\nkworker/R-scsi_     0\nscsi_eh_4           0\nkworker/R-scsi_     0\nscsi_eh_5           0\nkworker/R-scsi_     0\nkworker/R-cfg80     0\nscsi_eh_6           0\nkworker/R-scsi_     0\nusb-storage         0\nkworker/R-uas       0\nkworker/3:2-cgr     0\nkworker/1:2-cgr     0\nkworker/7:2-mm_     0\nkworker/u33:1-h     0\nkworker/u33:2       0\nhwrng               0\nkworker/3:3         0\nkworker/R-nvkm-     0\nkworker/R-ttm       0\ncard0-crtc0         0\ncard0-crtc1         0\nkworker/6:2-cgr     0\nkworker/R-ttm       0\ncard1-crtc0         0\ncard1-crtc1         0\nkworker/6:3         0\nkworker/6:4         0\nkworker/2:4         0\nkworker/1:3-eve     0\njbd2/sdb2-8         0\nkworker/R-ext4-     0\npsimon              0\nkworker/1:2H-kb     0\nirq/17-b43          0\npsimon              0\nkworker/7:3-pm      0\nkworker/7:4         0\npsimon              0\n"
+  },
+  "notes": [
+    "Service activation is not a measurement of the first visible frame or input readiness.",
+    "vainfo capability support is not proof of hardware decoding by Chromium.",
+    "An idle memory sample must be taken on the target ANOS kiosk with the required modules running."
+  ]
+}

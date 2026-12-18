@@ -1,0 +1,2 @@
+[2382:1211/095743.576387:ERROR:media/gpu/vaapi/vaapi_wrapper.cc:2756] vaExportSurfaceHandle failed, VA error: invalid VASurfaceID
+ANOS_HARDWARE_PROBE_OK

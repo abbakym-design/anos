@@ -1,0 +1,54 @@
+{
+  "timeUTC": "2026-12-11T14:36:51.928767+00:00",
+  "baseImage": "r3 plus persisted startup hotfixes",
+  "originalISOR3ContainsHotfixes": false,
+  "criterion": "NF-1",
+  "operatorColdPowerOnToFirstRunSeconds": 15.86,
+  "previousColdSeconds": 18.59,
+  "improvementSeconds": 2.73,
+  "initialColdSeconds": 22.68,
+  "totalImprovementSeconds": 6.82,
+  "targetSeconds": 15,
+  "excessSeconds": 0.86,
+  "passedAsWritten": false,
+  "ownerAcceptance": {
+    "accepted": true,
+    "source": "User: 15,86. Тест пройден!",
+    "scope": "Owner accepted this cold-boot test with measured deviation; does not change numeric requirement or close all Stage 0 criteria"
+  },
+  "hardwareReport": "reports/stage-0/20261211T143614Z-acer-hardware.json",
+  "bootID": "5dd31fd4-2a06-4656-93c2-134a994a291b",
+  "bootIDChanged": true,
+  "shellStartup": {
+    "version": 1,
+    "clock": "kernel uptime; excludes firmware before kernel",
+    "mainStartBootSeconds": 14.4,
+    "firstContentfulPaintBootSeconds": 14.8956,
+    "inputReadyBootSeconds": 14.8107,
+    "chatEnabled": false,
+    "scope": "Renderer first contentful paint and installed input handlers; physical scanout not measured"
+  },
+  "clockNote": "Kernel clock excludes firmware; renderer mapping has unmeasured IPC latency and does not directly measure physical scanout. Operator stopwatch result remains the cold-boot measurement.",
+  "shellVideoCheck": {
+    "status": "hardware",
+    "decoder": "VaapiVideoDecoder",
+    "platform": true,
+    "frames": 50
+  },
+  "failedUnits": 0,
+  "kioskRestarts": 0,
+  "root": "/dev/sdb2 ro,relatime",
+  "memory": {
+    "MemTotalKiB": 4012768,
+    "MemFreeKiB": 3191480,
+    "MemAvailableKiB": 3359384,
+    "CachedKiB": 445272,
+    "SwapTotalKiB": 2006012,
+    "SwapFreeKiB": 2006012,
+    "SReclaimableKiB": 14096,
+    "usedExcludingAvailableKiB": 653384
+  },
+  "remainingStage0": "Full module memory/load checks including voice and network-ready cold boot remain outstanding.",
+  "keysOrSubscriptionsRead": false,
+  "newPaidModelRequests": 0
+}

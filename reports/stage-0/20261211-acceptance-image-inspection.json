@@ -1,0 +1,30 @@
+{
+  "sourceFilesMatch": true,
+  "sourceSHA256": {
+    "apps/ai-shell/browser.cjs": "6dc66d5f3814e7bbf3878853fc9402f606d20214b53e3c63da049f909dbeb847",
+    "apps/ai-shell/main.cjs": "f4cfe70c84c37f967eb1d4fdaa316928bce64823dce0d38415e6dc00ab2197d6",
+    "apps/ai-shell/opencode-output.cjs": "b43ccc88e5bb80b47b8e293f8a67348c78b2776f7a8935969e39fe7e80fe6378",
+    "apps/ai-shell/opencode-server.cjs": "85b99dec315765ae797eb15e4856ecc279dc89e9dc588cf05e4ec4f377891429",
+    "apps/ai-shell/preload.cjs": "6bc36cbd59db67c565972af367b369c87bb07802bd72d658576d4124ef8603d1",
+    "apps/ai-shell/provider.cjs": "0f38fdd4767814cbb2a2a324ad525aac72628d95af567c07f00870e4f9205652",
+    "apps/ai-shell/setup.cjs": "da13f375c9e6e8c20b8ecd943b719c9643aed8f2eecfdcd0211d60de77953a1a",
+    "apps/ai-shell/startup-metrics.cjs": "836981e06c578dde56802700242621af871549a5e9adf6cfaeebf6ca2fef537b",
+    "apps/ai-shell/video-check.cjs": "41c558c411de770f29451bf790605d78f1a085f9beb510f87bf24af56393b20a",
+    "apps/ai-shell/index.html": "5e01764c389e31c97aeccbb4e1aba09e9b152913993c767a4a3b1dcf8ffcb7f2",
+    "apps/ai-shell/style.css": "68748bf63f78d7d197cc342608a1f377f7835d75dac5702637796cd80bb8817f",
+    "apps/ai-shell/renderer.js": "921bc9afc25841860bf0afaa00c09118b6150116e5dec4283e0c8ada56892d19",
+    "agent/opencode/opencode.json": "2650b18049008e361ddd77735eeca90db11f8ace873b30c04bd83fe3fdeb5dfb",
+    "services/mcp/browser/server.py": "88e5408d9b95da9e2a2682bcf650698e881bac7874394f5e1e877265a0c84b16"
+  },
+  "i965DriverSHA256": "64c3385532d5739ea357b3a12696e02f540d605579e17a1e2b7fd2b48e942f94",
+  "i965PackageSHA256": "a5634ae725d00525c1fbf0995effec22ce3795f859f6cc863e1cf82ef5941456",
+  "videoFixtureSHA256": "48fb5dd56b9df55596b51f6d2635ab9b3b5b5dac8d34f2c3d12b2b9b3601d527",
+  "videoGLFlag": true,
+  "singleOutputCage": true,
+  "zramConfig": "[zram0]\nzram-size = min(ram / 2, 2048)\ncompression-algorithm = zstd\nswap-priority = 100\n",
+  "zramGeneratorPresent": true,
+  "sshHostKeyMode": "0o600",
+  "hiddifyBinaryPresent": true,
+  "b43FirmwareFiles": 155,
+  "scope": "Read-only inspection of built root filesystem; does not prove boot or physical timing"
+}

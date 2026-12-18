@@ -1,0 +1,28 @@
+✔ clicks only a known item on the expected browser view (0.807709ms)
+✔ rejects actions after the tab leaves the fixture (0.07575ms)
+✔ revoking a task discards its pending result and rejects its later requests (0.162625ms)
+✔ offline boot then Wi-Fi enables the chat once, respecting explicit settings (4.045ms)
+✔ a late successful probe cannot hide a credential editor (3.360333ms)
+✔ successful Wi-Fi join from first setup opens chat without a second click (0.942708ms)
+✔ online boot waits for provider status and never submits a request (0.739209ms)
+✔ only assistant text becomes a reply, tool output is counted without copying its contents (1.000583ms)
+✔ records numeric reported cost and tokens once per completed step (0.102375ms)
+✔ an error event is preserved even if a CLI returned exit code zero (0.089375ms)
+✔ CLI progress and malformed output never masquerade as an assistant reply (0.251ms)
+✔ waits through empty registry and pending, authenticates, then stops the private server (1106.840084ms)
+✔ rejects a failed MCP connection and cleans up without running a model (778.290125ms)
+✔ abort closes a private server after readiness (674.199958ms)
+✔ maps renderer times to kernel uptime and keeps only the first valid sample (1.097209ms)
+✔ rejects invalid clock samples without writing a report (0.268042ms)
+✔ chat readiness is independent of first paint and excludes extra fields (0.450958ms)
+✔ a late recognition result replaces the previous text and acknowledges assignment after frames (1.922917ms)
+✔ an empty subsequent result preserves the previous text and clearly reports failure (0.38175ms)
+✔ a failed first request gives an explicit error and allows retry without an acknowledgement (0.26125ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2620.1625

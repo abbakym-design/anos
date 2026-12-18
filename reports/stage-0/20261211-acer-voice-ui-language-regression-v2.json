@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "scope": "OS plus one laboratory Electron shell replacing the normal kiosk temporarily; real resident multilingual base STT, real OpenCode/MCP, local H264. No cloud model request. Not integrated product voice acceptance.",
+  "synthetic": [],
+  "live": [
+    {
+      "id": 1,
+      "language": "auto",
+      "startedUTC": "2026-12-11T19:19:52.886Z",
+      "syntheticCapture": true,
+      "inferenceSeconds": 35.658356943,
+      "recognizedCharacters": 47,
+      "detectedLanguage": "en",
+      "task": "transcribe",
+      "rendererAssignedCharacters": 47,
+      "rendererAnimationFramesObserved": true
+    },
+    {
+      "id": 2,
+      "language": "auto",
+      "startedUTC": "2026-12-11T19:20:28.749Z",
+      "syntheticCapture": true,
+      "inferenceSeconds": 44.666631181999996,
+      "recognizedCharacters": 38,
+      "detectedLanguage": "ru",
+      "task": "transcribe",
+      "rendererAssignedCharacters": 38,
+      "rendererAnimationFramesObserved": true
+    },
+    {
+      "id": 3,
+      "language": "auto",
+      "startedUTC": "2026-12-11T19:21:13.745Z",
+      "syntheticEmptyResult": true
+    }
+  ],
+  "decoder": {
+    "kVideoDecoderName": "VaapiVideoDecoder",
+    "kIsPlatformVideoDecoder": "true"
+  },
+  "newPaidModelRequests": 0,
+  "mode": "ui-smoke-no-microphone",
+  "mcpReady": true,
+  "sttReady": true,
+  "peakSystemUsedKiB": 1320688,
+  "loadPeakUsedKiB": 1259012,
+  "videoBeforeVoice": {
+    "frames": 50,
+    "dropped": 0,
+    "width": 1280,
+    "height": 720,
+    "paused": false
+  },
+  "manualReady": false,
+  "uiChecks": [
+    {
+      "id": 1,
+      "passed": true,
+      "ready": true,
+      "characters": 47,
+      "english": true,
+      "resultState": "Получен текст · 47 символов · язык: EN",
+      "language": "auto"
+    },
+    {
+      "id": 2,
+      "passed": true,
+      "ready": true,
+      "characters": 38,
+      "english": false,
+      "resultState": "Получен текст · 38 символов · язык: RU",
+      "language": "auto"
+    },
+    {
+      "id": 3,
+      "passed": true,
+      "ready": true,
+      "characters": 38,
+      "english": false,
+      "resultState": "Новая расшифровка не получена. В поле остался предыдущий текст.",
+      "language": "auto"
+    }
+  ],
+  "uiSmokePassed": true,
+  "finishedUTC": "2026-12-11T19:21:13.959Z"
+}

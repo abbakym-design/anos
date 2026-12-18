@@ -1,0 +1,38 @@
+[
+  {
+    "package": "i965-va-driver",
+    "file": "i965-va-driver_2.4.1+dfsg1-2_amd64.deb",
+    "sha256": "591e4c8d5ef0a11f56cc6aff475a4c7e03b2e2a9aabb7935b945a87a22ecd9b8",
+    "url": "https://deb.debian.org/debian/pool/main/i/intel-vaapi-driver/i965-va-driver_2.4.1+dfsg1-2_amd64.deb"
+  },
+  {
+    "package": "libva2",
+    "file": "libva2_2.22.0-3_amd64.deb",
+    "sha256": "b76bdd330de47a826698aaed10f53435b703e9a7d4415dd68269c97709f46a9b",
+    "url": "https://deb.debian.org/debian/pool/main/libv/libva/libva2_2.22.0-3_amd64.deb"
+  },
+  {
+    "package": "libva-drm2",
+    "file": "libva-drm2_2.22.0-3_amd64.deb",
+    "sha256": "5dce5007ddc0ce87a61db4d71476ce1a5a135737b5185ce2e8b7067342fcafc6",
+    "url": "https://deb.debian.org/debian/pool/main/libv/libva/libva-drm2_2.22.0-3_amd64.deb"
+  },
+  {
+    "package": "libva-x11-2",
+    "file": "libva-x11-2_2.22.0-3_amd64.deb",
+    "sha256": "97baabc9ae8dfbe718ca80543dc7337d330dd17e2a59138bf42a66a35d59309b",
+    "url": "https://deb.debian.org/debian/pool/main/libv/libva/libva-x11-2_2.22.0-3_amd64.deb"
+  },
+  {
+    "package": "libva-wayland2",
+    "file": "libva-wayland2_2.22.0-3_amd64.deb",
+    "sha256": "0ed2b236615b7dabee911e66152b3fb61572e6305811a9646cb4ef9828e3b78e",
+    "url": "https://deb.debian.org/debian/pool/main/libv/libva/libva-wayland2_2.22.0-3_amd64.deb"
+  },
+  {
+    "package": "vainfo",
+    "file": "vainfo_2.22.0+ds1-2_amd64.deb",
+    "sha256": "cacec5d7cce66553b0ed33a840827eb856f9b1d3887cfe416d6515527895e10b",
+    "url": "https://deb.debian.org/debian/pool/main/libv/libva-utils/vainfo_2.22.0+ds1-2_amd64.deb"
+  }
+]

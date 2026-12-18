@@ -1,0 +1,61 @@
+{
+  "after": {
+    "totalKiB": 4012772,
+    "usedKiB": 748064
+  },
+  "baseline": {
+    "totalKiB": 4012772,
+    "usedKiB": 688476
+  },
+  "elapsedSeconds": 12.095,
+  "exitCode": 0,
+  "failure": null,
+  "keyReceived": true,
+  "limitBytes": 3600000000,
+  "mcpReady": true,
+  "modelRequest": true,
+  "passed": true,
+  "peakSystemUsedKiB": 1446484,
+  "preflight": false,
+  "proxyUsed": false,
+  "scope": "OS plus original AI Shell and diagnostic shell, local H264 and real OpenCode/MCP. Voice module absent; not full NF-5/NF-6 acceptance.",
+  "timedOut": false,
+  "tools": {
+    "anos_browser_catalog": 1,
+    "anos_browser_select": 1,
+    "failed": 0
+  },
+  "usage": {
+    "cacheRead": 1664,
+    "cacheWrite": 0,
+    "costReported": true,
+    "costUSD": 0.00024939,
+    "input": 1189,
+    "output": 135,
+    "reasoning": 79,
+    "steps": 3
+  },
+  "video": {
+    "decoder": {
+      "kIsPlatformVideoDecoder": "true",
+      "kVideoDecoderName": "VaapiVideoDecoder"
+    },
+    "video": {
+      "dropped": 1,
+      "error": null,
+      "frames": 345,
+      "height": 720,
+      "paused": false,
+      "width": 1280
+    }
+  },
+  "videoFramesAtModelStart": 147,
+  "videoModelOverlapObserved": true,
+  "timeUTC": "2026-12-11T10:53:01.502892+00:00",
+  "model": "opencode/deepseek-v4.1-flash",
+  "environment": "Physical Acer, 4 GiB mapped RAM limit, zram, Electron 45.6.2, OpenCode 2.2.7",
+  "approvedTotalBudgetUSD": 3,
+  "costSource": "OpenCode CLI step usage; not independently verified against provider billing",
+  "voiceModuleIncluded": false,
+  "stage0Complete": false
+}

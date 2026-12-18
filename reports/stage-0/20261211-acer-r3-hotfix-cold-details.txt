@@ -1,0 +1,12 @@
+5dd31fd4-2a06-4656-93c2-134a994a291b
+NRestarts=0
+ActiveState=active
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+[    8.790215] anos-acer systemd[1]: Started anos-prefetch-shell.service - Warm ANOS application file cache.
+[    8.981063] anos-acer anos-prefetch-shell[620]: ANOS_PREFETCH start=8.98
+[   12.748062] anos-acer anos-prefetch-shell[620]: ANOS_PREFETCH end=12.74 bytes=222244864
+[   12.756299] anos-acer systemd[1]: anos-prefetch-shell.service: Deactivated successfully.
+[   12.756769] anos-acer systemd[1]: anos-prefetch-shell.service: Consumed 357ms CPU time, 247.2M memory peak.
+/dev/sdb2 ro,relatime

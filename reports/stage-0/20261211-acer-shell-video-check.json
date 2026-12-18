@@ -1,0 +1,6 @@
+{
+  "status": "hardware",
+  "decoder": "VaapiVideoDecoder",
+  "platform": true,
+  "frames": 49
+}

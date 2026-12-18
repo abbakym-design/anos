@@ -1,0 +1,18 @@
+{
+  "timeUTC": "2026-12-11T13:37:47.144889+00:00",
+  "image": "image/out/anos-stage0-acer-fast-r3.iso",
+  "imageSHA256": "81f9ff3b46869e8fb2536a66393137d45594a2826b4bed4929f2304f19c58a5e",
+  "sizeBytes": 2790182912,
+  "phase": "operator-reported-flashed",
+  "source": "User reported «прошил» after terminal dd/cmp/eject instructions and the requested ГОТОВО completion marker. Command output not supplied.",
+  "agentObservedWrite": false,
+  "agentObservedReadback": false,
+  "targetAtInstructionTime": {
+    "device": "/dev/disk4",
+    "model": "Corsair Slider 3.0",
+    "sizeBytes": 61918150656
+  },
+  "coldBootMeasurementPending": true,
+  "previousColdBootSeconds": 22.68,
+  "NF1TargetSeconds": 15
+}

@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "scope": "OS plus one laboratory Electron shell replacing the normal kiosk temporarily; real resident multilingual base STT, real OpenCode/MCP, local H264. No cloud model request. Not integrated product voice acceptance.",
+  "synthetic": [],
+  "live": [
+    {
+      "id": 1,
+      "language": "auto",
+      "startedUTC": "2026-12-11T19:18:28.285Z",
+      "syntheticCapture": true,
+      "inferenceSeconds": 31.63753626,
+      "recognizedCharacters": 47,
+      "task": "transcribe",
+      "rendererAssignedCharacters": 47,
+      "rendererAnimationFramesObserved": true
+    }
+  ],
+  "decoder": {
+    "kVideoDecoderName": "VaapiVideoDecoder",
+    "kIsPlatformVideoDecoder": "true"
+  },
+  "newPaidModelRequests": 0,
+  "mode": "ui-smoke-no-microphone",
+  "mcpReady": true,
+  "sttReady": true,
+  "peakSystemUsedKiB": 1497472,
+  "loadPeakUsedKiB": 1445480,
+  "videoBeforeVoice": {
+    "frames": 50,
+    "dropped": 0,
+    "width": 1280,
+    "height": 720,
+    "paused": false
+  },
+  "manualReady": false,
+  "uiChecks": [
+    {
+      "id": 1,
+      "passed": false,
+      "ready": true,
+      "characters": 47,
+      "english": true,
+      "resultState": "Получен текст · 47 символов",
+      "language": "auto"
+    }
+  ],
+  "error": "Laboratory setup failed",
+  "finishedUTC": "2026-12-11T19:19:00.128Z"
+}

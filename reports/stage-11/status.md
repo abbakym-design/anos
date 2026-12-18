@@ -1,0 +1,16 @@
+# Этап 11 — статус 18.12.2026
+
+| П. | Что | Статус |
+|---|---|---|
+| 2 | Облачные изменения v5–v9 | принято кумулятивно; в исходниках; 35/35 |
+| 1 | Убрать «Пробную вкладку» | код/тесты готовы (catalog-removal.md); cloud-патч `catalog-fix.tar.gz` готов; **не применён** (manifest v9) |
+| 3 | Обновление базового образа | `anos-update` + timer + авто-чек реализованы, проверены на фиктивном v53→v54; **не развёрнуто** |
+| 4 | UEFI-установщик | v56 QEMU/OVMF: установка на GPT (ESP+target) → systemd-boot на ESP → загрузка → PIN-гейт → PIN принят → AI Shell. efibootmgr/Windows не проверены |
+| 5 | GitHub | аккаунт abbakym-design, Apache-2.0, docs; нужен токен; `.git` отсутствует (историю сохранить не из чего) |
+
+Ожидает владельца: сообщение в чат Acer (catalog-fix → apply.sh, reboot+PIN);
+GitHub PAT; ответ, тот же ли Acer S5 или второй экземпляр.
+
+18.12: диагноз kiosk exit 124 — Acer DRM-by-path; v56 (generic kiosk unit) собран (gen aee9e3f5…). QEMU v56 carrier: vault sock loops connection-reset (new-state); проверка на цели после install — далее.
+
+18.12: собран UEFI installer-образ (v56 GPT: systemd-boot + carrier). OVMF boot → English wizard → установка на vdb3 → complete. Баг: в списке был ESP live-носителя (vda1); исправлено в v57 (targets скрывает весь live-диск), v57 собран (gen d771…), образ ещё не пересобран.

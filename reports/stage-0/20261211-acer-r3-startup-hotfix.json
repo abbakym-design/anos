@@ -1,0 +1,70 @@
+{
+  "timeUTC": "2026-12-11T14:28:25.977850+00:00",
+  "baseImage": "r3",
+  "scope": "USB r3 plus persisted startup changes; original ISO r3 unchanged",
+  "operatorColdPowerOnToFirstRunSecondsBeforeChanges": 18.59,
+  "criterion": "NF-1",
+  "targetSeconds": 15,
+  "acceptance": "pending new operator cold stopwatch measurement",
+  "rebootVerified": true,
+  "bootID": "58272cc4-677e-440c-9d52-f0339de898e0",
+  "hardwareReport": "reports/stage-0/20261211T142748Z-acer-hardware.json",
+  "shellStartup": {
+    "version": 1,
+    "clock": "kernel uptime; excludes firmware before kernel",
+    "mainStartBootSeconds": 13.83,
+    "firstContentfulPaintBootSeconds": 14.32,
+    "inputReadyBootSeconds": 14.2265,
+    "chatEnabled": false,
+    "scope": "Renderer first contentful paint and installed input handlers; physical scanout not measured"
+  },
+  "clockNote": "Kernel uptime excludes pre-kernel firmware. Renderer timestamps use IPC-receipt mapping with unmeasured IPC latency and do not prove physical scanout or cold-boot acceptance.",
+  "warmBootSystemdSeconds": 13.359,
+  "prefetch": {
+    "startBootSeconds": 8.56,
+    "endBootSeconds": 12.22,
+    "bytesRead": 222244864
+  },
+  "failedUnits": 0,
+  "kioskRestarts": 0,
+  "effectiveUserSessionAfterHasNetworkTarget": false,
+  "root": "/dev/sdb2 ro,relatime",
+  "intelPanel": "card1-LVDS-2 enabled/DPMS On, 1920x1080",
+  "shellVideoCheck": {
+    "status": "hardware",
+    "decoder": "VaapiVideoDecoder",
+    "platform": true,
+    "frames": 50
+  },
+  "memory": {
+    "MemTotalKiB": 4012772,
+    "MemFreeKiB": 3192148,
+    "MemAvailableKiB": 3361448,
+    "CachedKiB": 445812,
+    "SwapTotalKiB": 2006012,
+    "SwapFreeKiB": 2006012,
+    "SReclaimableKiB": 14140,
+    "usedExcludingAvailableKiB": 651324
+  },
+  "memoryScope": "Voice and permanent OpenCode not loaded; not full NF-5/NF-6 acceptance",
+  "sourceSHA256": {
+    "apps/ai-shell/main.cjs": "c227311778c4328ce287ee964c432e9382ac73dc424c6ee4e265e6cd8546c2bb",
+    "apps/ai-shell/renderer.js": "390e92c5d46133b060673bbfd9a99b2ef2a68ea7b79527107e6276beb156a637",
+    "image/anos-prefetch-shell.py": "a34501e4d50b2d13623bc05a3514def833794dbc9de141205d28363380ecf8cd",
+    "image/acer-prefetch-pages.json": "26091365c52ef1d6f06b2dd90e1ab57c725748a0734ef0f48a9bd2eb0e006e42",
+    "image/anos-prefetch-shell.service": "dbd7596530175020effa8a052fe27afa84c432eccedf6b0f88971a70e03d8e17",
+    "image/anos-user-sessions.service": "6cdfe32b97e8b32c415e62f81fec3253d4c3cf4f9174fa04df859da9b93b55e6",
+    "image/anos-acer-intel.conf": "a4ed7346d5f405bf7f279f2d6196b685fb391372405deee766f9bf04280d4247"
+  },
+  "verification": [
+    "Remote installed file SHA-256 matches all seven local sources",
+    "systemd-analyze verify --man=no passed",
+    "Acer reboot ID changed; kiosk active without restarts",
+    "No paid model request during startup optimization"
+  ],
+  "coldTestPreparation": {
+    "poweroffCommandSucceeded": true,
+    "sshPortClosedAfterPoweroff": true,
+    "timeUTC": "2026-12-11T14:29:13.320544+00:00"
+  }
+}

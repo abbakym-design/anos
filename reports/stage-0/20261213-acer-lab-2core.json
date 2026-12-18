@@ -1,0 +1,72 @@
+{
+  "scope": "Two physical cores for diagnostic apps only. OS and main kiosk retain normal CPU access. Synthetic input and local catalog, no model request.",
+  "cpuIds": [
+    0,
+    2
+  ],
+  "coreIds": [
+    0,
+    1
+  ],
+  "modelRequests": 0,
+  "form": {
+    "exit": 0,
+    "seconds": 3.476,
+    "passed": true,
+    "inputToPaintMs": [
+      6.800000000046566,
+      30.400000000023283,
+      30.900000000023283,
+      29.29999999998836,
+      29.399999999965075,
+      29.79999999998836,
+      29.70000000001164,
+      29.599999999976717,
+      29.900000000023283,
+      29.79999999998836,
+      29.79999999998836,
+      28.70000000001164,
+      29.599999999976717,
+      29.600000000034925,
+      29.79999999998836,
+      29.300000000046566,
+      29.29999999998836,
+      29.599999999976717,
+      29.70000000001164,
+      29.899999999965075,
+      29.599999999976717,
+      29.29999999998836,
+      29.599999999976717,
+      29.5,
+      29.600000000034925,
+      29.800000000046566,
+      29.300000000046566,
+      29.899999999965075,
+      29.70000000001164,
+      30
+    ],
+    "autoChat": true,
+    "characters": 30,
+    "memoryAfter": {
+      "totalKiB": 4012772,
+      "usedKiB": 932368
+    },
+    "videoCheck": {
+      "status": "hardware",
+      "decoder": "VaapiVideoDecoder",
+      "platform": true,
+      "frames": 50
+    }
+  },
+  "browser": {
+    "exit": 0,
+    "seconds": 0.989,
+    "passed": true
+  },
+  "mcp": {
+    "exit": 0,
+    "seconds": 6.171,
+    "passed": true
+  },
+  "passed": true
+}

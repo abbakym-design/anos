@@ -1,0 +1,12 @@
+[Unit]
+Description=Verify and attach the selected ANOS root image
+DefaultDependencies=no
+ConditionKernelCommandLine=anos.firmware=1
+After=systemd-udevd.service
+Before=initrd-root-device.target initrd-cleanup.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /usr/libexec/anos-attach-slot
+TimeoutStartSec=90
+RemainAfterExit=yes

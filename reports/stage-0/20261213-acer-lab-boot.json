@@ -1,0 +1,75 @@
+{
+  "bootID": "bd4ab400-66ff-403d-8888-1fea6bd48e51",
+  "kioskRestarts": "0",
+  "renderHash": "ee7d605cf9f278d42e214cacf1dff9cf12d5bf95bf3ad2b06931235214cf3dc5",
+  "metricsHash": "54959c54e82099e9362c83c6b02e54ddba214953503397328a3255c452777237",
+  "labOverrideRemoved": true,
+  "labProcesses": 0,
+  "wifiAutoBootSeconds": 13.739978,
+  "wifiConnectedBootSeconds": 14.806158,
+  "lab": {
+    "rootReadOnly": true,
+    "labApps": true,
+    "labNetwork": true,
+    "mediaPrivate": true,
+    "profileRestricted": true,
+    "labWifiActive": true,
+    "automatic": true,
+    "kiosk": true,
+    "ssh": true,
+    "noFailedUnits": true
+  },
+  "timeUTC": "2026-12-13T11:01:35.843666+00:00",
+  "kernel": "6.12.121+deb13-amd64",
+  "firmware": "BIOS",
+  "cpuModel": "Intel(R) Core(TM) i7-2670QM CPU @ 2.20GHz",
+  "acceptanceMemoryLimit": "mem=5916814K",
+  "memory": {
+    "MemTotalKiB": 4012760,
+    "MemFreeKiB": 2974208,
+    "MemAvailableKiB": 3362668,
+    "CachedKiB": 652276,
+    "SwapTotalKiB": 2006012,
+    "SwapFreeKiB": 2006012,
+    "SReclaimableKiB": 16068,
+    "usedExcludingAvailableKiB": 650092
+  },
+  "shellStartup": {
+    "version": 1,
+    "clock": "kernel uptime; excludes firmware before kernel",
+    "mainStartBootSeconds": 12.88,
+    "firstContentfulPaintBootSeconds": 13.3288,
+    "inputReadyBootSeconds": 13.2431,
+    "chatEnabled": false,
+    "scope": "Renderer first contentful paint and installed input handlers; physical scanout not measured"
+  },
+  "chatReady": {
+    "version": 1,
+    "mainStartBootSeconds": 12.88,
+    "chatReadyBootSeconds": 18.06,
+    "automatic": true,
+    "scope": "Kernel uptime at visible chat with send enabled after gateway probe. No model request or physical display timing."
+  },
+  "zram": {
+    "available": true,
+    "exit": 0,
+    "output": "NAME       ALGORITHM DISKSIZE DATA COMPR TOTAL\n/dev/zram0 zstd          1.9G   4K   64B   20K\n"
+  },
+  "video": {
+    "decoder": "VaapiVideoDecoder",
+    "frames": 50,
+    "status": "hardware",
+    "platform": true
+  },
+  "previousBootID": "4567aa13-51ed-4961-a73c-b9a065d7ec41",
+  "newModelRequests": 0,
+  "operatorTiming": {
+    "source": "owner stopwatch",
+    "reported": "19:53",
+    "interpretedSeconds": 19.53,
+    "scope": "Power button to enabled chat with prompt selection of ANOS Lab in GRUB",
+    "targetSeconds": 25,
+    "marginSeconds": 5.47,
+    "criterion": "NF-2"
+  }
+}

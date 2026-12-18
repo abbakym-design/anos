@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src 'self'; img-src 'self'; form-action 'none'">
+<link rel="stylesheet" href="style.css">
+<title>AI Shell</title>
+<video id="video-check" class="video-check" aria-hidden="true" muted loop preload="none" src="h264-smoke.mp4"></video>
+<main class="chat">
+  <header>
+    <h1>AI Shell</h1>
+    <div class="shell-header-actions">
+      <button type="button" id="workbench-toggle" aria-controls="workbench-panel" aria-expanded="false">Верстак</button>
+      <button type="button" id="journal-open">Журнал</button>
+      <button type="button" id="usb-notice" hidden>USB</button>
+      <button id="settings" type="button" aria-controls="setup" aria-expanded="true">Подключение</button>
+    </div>
+  </header>
+  <nav id="web-toolbar" aria-label="Веб-вкладки" hidden>
+    <div class="web-toolbar-row">
+      <div id="web-nav">
+        <button id="web-back" type="button" title="Назад" aria-label="Назад" disabled>←</button>
+        <button id="web-forward" type="button" title="Вперёд" aria-label="Вперёд" disabled>→</button>
+        <button id="web-reload" type="button" title="Обновить" aria-label="Обновить" disabled>⟳</button>
+      </div>
+      <div id="web-tabs"></div>
+      <button id="youtube-control" type="button" aria-pressed="false" hidden>Ручной режим</button>
+    </div>
+    <label class="split-control" for="chat-width">Ширина чата
+      <input id="chat-width" type="range" min="30" max="60" value="40">
+    </label>
+  </nav>
+  <section id="setup" aria-labelledby="setup-title">
+    <h2 id="setup-title">Первый запуск</h2>
+    <p id="video-status" role="status">Видео H.264 · проверка ускорения…</p>
+    <div class="setup-grid">
+      <section>
+        <h3>Сеть</h3>
+        <p id="ethernet">Кабель · проверка…</p>
+        <p id="lab-ssh" hidden></p>
+        <p id="wifi">Wi-Fi · проверка…</p>
+        <button id="scan" type="button">Найти сети Wi-Fi</button>
+        <div id="wifi-input" hidden>
+          <label for="ssid">Сеть Wi-Fi</label>
+          <select id="ssid"></select>
+          <label for="wifi-password">Пароль Wi-Fi</label>
+          <input id="wifi-password" type="password" maxlength="64" autocomplete="off">
+          <button id="join" type="button">Подключить Wi-Fi</button>
+        </div>
+      </section>
+      <section>
+        <h3>Hiddify</h3>
+        <p id="vpn">Проверка…</p>
+        <label for="subscription">Ссылка на подписку или сервер</label>
+        <input id="subscription" type="password" maxlength="65536" autocomplete="off">
+        <div class="actions">
+          <button id="connect-vpn" type="button">Подключить Hiddify</button>
+          <button id="import-vpn" type="button">Импорт с USB</button>
+          <button id="disconnect-vpn" type="button">Отключить</button>
+        </div>
+        <p>Для импорта вставьте флешку ANOSVPN (FAT32) с файлом hiddify.txt в корне.</p>
+      </section>
+      <section>
+        <h3>OpenCode</h3>
+        <label for="provider">Режим</label>
+        <select id="provider"><option value="free">Бесплатная модель</option><option value="key">Мой ключ · платная модель</option></select>
+        <label for="model-choice">Модель</label>
+        <select id="model-choice"></select>
+        <label for="reserve-model">Бесплатная резервная модель</label>
+        <select id="reserve-model"><option value="">Не выбрана</option></select>
+        <label for="usage-limit">Предупреждать при расходе, USD</label>
+        <input id="usage-limit" type="number" step="any" min="0.000001" max="10000" placeholder="Без порога">
+        <div id="key-input" hidden>
+          <label for="provider-key">Ключ OpenCode Console</label>
+          <input id="provider-key" type="password" maxlength="512" autocomplete="off">
+        </div>
+        <div class="actions">
+          <button id="save-provider" type="button">Применить до перезагрузки</button>
+          <button id="import-provider" type="button">Импорт ключа с USB</button>
+          <button id="verify-provider" type="button" disabled>Проверить ключ</button>
+        </div>
+        <p>Положите файл opencode.txt в корень флешки ANOSVPN.</p>
+        <p id="model"></p>
+        <p id="provider-key-status"></p>
+        <p id="provider-check" role="status" hidden></p>
+      </section>
+    </div>
+    <p id="connection-status" role="status">Проверка подключения…</p>
+    <div class="actions">
+      <button id="refresh" type="button">Проверить подключение</button>
+      <button id="close-setup" type="button">Перейти в чат</button>
+    </div>
+    <p id="setup-message" role="status"></p>
+  </section>
+  <div id="transcript" role="log" aria-live="polite">
+    <p id="chat-hint">Напишите «Открой YouTube и найди северное сияние» или «Сделай таймлайн фото с чекбоксами».</p>
+  </div>
+  <p id="status" role="status"></p>
+  <p id="usage-info" hidden></p>
+  <form>
+    <label for="prompt">Сообщение <small>· Alt+Shift переключает EN / RU</small></label>
+    <div id="voice-controls" class="actions">
+      <label for="voice-language">Язык речи</label>
+      <select id="voice-language" aria-label="Язык распознавания речи"><option value="ru">Русский</option><option value="auto">Авто · RU / EN</option><option value="en">English</option></select>
+      <button type="button" id="voice-record">Записать · 6 секунд</button>
+      <button type="button" id="voice-cancel" disabled>Отмена · Esc</button>
+      <meter id="voice-level" min="0" max="100" value="0" aria-label="Уровень микрофона"></meter>
+    </div>
+    <p id="voice-status" role="status">Нажмите «Записать» и произнесите фразу. Проверьте текст перед отправкой.</p>
+    <textarea id="prompt" required maxlength="2000" placeholder="Напишите сообщение"></textarea>
+    <div class="actions"><button type="submit">Отправить</button> <button type="button" id="stop" disabled>Стоп · Esc</button>
+      <button type="button" id="canvas-toggle" aria-controls="canvas-panel" aria-expanded="false">Холст</button>
+      <button type="button" id="usage" aria-controls="usage-info" aria-expanded="false">Расход</button>
+    </div>
+  </form>
+</main>
+<aside id="canvas-panel" aria-labelledby="canvas-title" hidden>
+  <header class="canvas-header">
+    <div><p id="canvas-type"></p><h2 id="canvas-title"></h2></div>
+    <div class="canvas-actions">
+      <button id="canvas-test-form" type="button">Тест ввода</button>
+      <button id="canvas-close" type="button" aria-label="Закрыть холст">Закрыть</button>
+    </div>
+  </header>
+  <div id="canvas-content"></div>
+</aside>
+<aside id="workbench-panel" aria-labelledby="workbench-title" hidden>
+  <header class="canvas-header">
+    <div><h2 id="workbench-title">Облако и Верстак</h2><p id="wb-cloud" aria-live="polite"></p></div>
+    <div class="canvas-actions">
+      <button id="wb-demo" type="button">Демо-облако</button>
+      <button id="wb-close" type="button">Закрыть</button>
+    </div>
+  </header>
+  <details id="wb-profile">
+    <summary>Подключить папку WebDAV</summary>
+    <form id="wb-connect" autocomplete="off">
+      <label>HTTPS-адрес папки<input id="wb-url" type="url" required maxlength="1500" placeholder="https://…" autocomplete="off"></label>
+      <label>Логин<input id="wb-user" type="text" maxlength="256" autocomplete="off"></label>
+      <label>Пароль приложения<input id="wb-password" type="password" maxlength="512" autocomplete="off"></label>
+      <button>Подключить</button>
+    </form>
+  </details>
+  <p id="wb-status" class="canvas-status" role="status"></p>
+  <section id="wb-inventory" aria-label="Файлы WebDAV" hidden>
+    <div class="wb-selector">
+      <label for="wb-search">Поиск по имени</label>
+      <input id="wb-search" type="search" placeholder="Например, aurora">
+      <p id="wb-count"></p>
+    </div>
+    <div id="wb-files"></div>
+  </section>
+  <div class="canvas-actions wb-actions">
+    <button id="wb-prepare" type="button" disabled>Подготовить выбранное</button>
+    <button id="wb-trash" type="button" hidden>В корзину</button>
+    <button id="wb-refresh" type="button" hidden>Обновить файлы</button>
+    <button id="wb-show-trash" type="button" hidden>Корзина WebDAV</button>
+    <button id="wb-cancel" type="button" hidden>Отменить операцию</button>
+  </div>
+  <details id="wb-peripherals">
+    <summary>Флешки, принтеры и сканеры</summary>
+    <section aria-labelledby="usb-title">
+      <h3 id="usb-title">USB-носители</h3>
+      <p id="usb-status" role="status"></p>
+      <ul id="usb-files"></ul>
+    </section>
+    <section aria-labelledby="printer-title">
+      <h3 id="printer-title">Печать PDF по IPP</h3>
+      <label>Адрес принтера<input id="printer-uri" type="text" maxlength="1000" placeholder="ipp://принтер/ipp/print" autocomplete="off"></label>
+      <div class="canvas-actions">
+        <button id="printer-find" type="button">Найти принтеры</button>
+        <button id="printer-check" type="button">Проверить адрес</button>
+        <button id="printer-preview" type="button">Предпросмотр PDF</button>
+        <button id="printer-print" type="button">Печать PDF с Верстака</button>
+      </div>
+      <select id="printer-list" aria-label="Обнаруженные принтеры" hidden></select>
+      <p id="printer-status" role="status"></p>
+    </section>
+    <section aria-labelledby="scan-title">
+      <h3 id="scan-title">Сканирование eSCL</h3>
+      <label>Адрес сканера<input id="scanner-uri" type="url" maxlength="1000" placeholder="http://сканер/eSCL" autocomplete="off"></label>
+      <button id="scanner-start" type="button">Сканировать одну страницу</button>
+      <p id="scanner-status" role="status"></p>
+    </section>
+  </details>
+  <section id="wb-output" aria-labelledby="wb-output-title" hidden>
+    <h3 id="wb-output-title">Результат на Верстаке</h3>
+    <p id="wb-pdf-note" hidden>Недоверенный PDF. Команды из документа не выполняются.</p>
+    <p id="wb-details"></p>
+    <ul id="wb-duplicates"></ul>
+    <div class="canvas-actions">
+      <button id="wb-publish" type="button">Выгрузить в эту папку</button>
+      <button id="wb-discard" type="button">Очистить результат</button>
+    </div>
+  </section>
+  <section id="wb-uploaded" aria-labelledby="wb-uploaded-title" hidden>
+    <h3 id="wb-uploaded-title">Выгружено в эту папку</h3>
+    <ul id="wb-uploaded-files"></ul>
+  </section>
+  <section id="wb-trash-list" aria-labelledby="wb-trash-title" hidden>
+    <h3 id="wb-trash-title">Корзина</h3>
+    <ul id="wb-trash-files"></ul>
+    <div class="canvas-actions">
+      <button id="wb-trash-previous" type="button" hidden>К новым файлам</button>
+      <button id="wb-trash-next" type="button" hidden>К более ранним</button>
+    </div>
+  </section>
+</aside>
+<dialog id="print-preview-dialog" aria-labelledby="print-preview-title">
+  <h2 id="print-preview-title">Первая страница PDF</h2>
+    <p>Недоверенный PDF. Команды из документа не выполняются.</p>
+  <canvas id="print-preview-page" role="img" aria-label="Первая страница документа"></canvas>
+  <div class="canvas-actions"><button id="print-preview-close" type="button">Закрыть</button></div>
+</dialog>
+<dialog id="action-dialog" aria-labelledby="action-title">
+  <h2 id="action-title"></h2>
+  <dl id="action-details"></dl>
+  <p id="action-notice"></p>
+  <form id="bank-code-form" hidden autocomplete="off">
+    <label>Код учебного банка<input id="bank-code" type="password" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" required></label>
+    <p>Тестовый код · 246810</p>
+    <button type="submit">Проверить код</button>
+  </form>
+  <p id="action-error" role="status"></p>
+  <div class="canvas-actions">
+    <button type="button" id="action-approve">Подтвердить</button>
+    <button type="button" id="action-reject">Отмена</button>
+  </div>
+</dialog>
+<dialog id="journal-dialog" aria-labelledby="journal-title">
+  <h2 id="journal-title">Журнал действий</h2>
+  <div class="canvas-actions">
+    <button type="button" id="demo-invoice">Учебный счёт</button>
+    <button type="button" id="journal-close">Закрыть</button>
+  </div>
+  <p id="journal-status" role="status"></p>
+  <ol id="journal-entries"></ol>
+</dialog>
+<script src="canvas-renderer.js"></script>
+<script src="workbench-renderer.js"></script>
+<script src="action-renderer.js"></script>
+<script src="peripheral-renderer.js"></script>
+<script src="renderer.js"></script>
+</html>

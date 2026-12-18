@@ -1,0 +1,19 @@
+{
+  "paidRequestsSent": 1,
+  "vpnReady": true,
+  "model": "opencode/deepseek-v4.1-flash",
+  "updatesWhileBusy": 2,
+  "firstTextMs": 7778.199999999953,
+  "answerCharacters": 61,
+  "elapsedMs": 8032.399999999907,
+  "expectedContent": true,
+  "completed": true,
+  "quota": false,
+  "rejectedKey": false,
+  "balance": false,
+  "providerUnavailable": false,
+  "noResponse": false,
+  "phase": "done",
+  "route": "Hiddify on Acer",
+  "kioskRestored": true
+}

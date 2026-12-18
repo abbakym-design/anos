@@ -1,0 +1,540 @@
+'use strict';
+
+const form = document.querySelector('form');
+const prompt = document.querySelector('#prompt');
+const stop = document.querySelector('#stop');
+const status = document.querySelector('#status');
+const voiceRecord = document.querySelector('#voice-record');
+const voiceCancel = document.querySelector('#voice-cancel');
+const voiceLanguage = document.querySelector('#voice-language');
+const voiceStatus = document.querySelector('#voice-status');
+const voiceLevel = document.querySelector('#voice-level');
+const send = form.querySelector('[type=submit]');
+const transcript = document.querySelector('#transcript');
+
+let chatLog = [];
+function persistChat() {
+  window.shell.saveChat(chatLog).catch(() => {});
+}
+function rememberMessage(role, text) {
+  chatLog.push({ role, text });
+  if (chatLog.length > 200) chatLog.shift();
+  persistChat();
+}
+
+let nextRequestID = 0;
+let currentReply;
+let voiceBusy = false;
+
+function updateVoiceControls() {
+  voiceRecord.disabled = voiceBusy || sending || form.hidden;
+  voiceCancel.disabled = !voiceBusy;
+  voiceLanguage.disabled = voiceBusy || sending || form.hidden;
+  send.disabled = !ready || !activeModel || sending || voiceBusy || !setup.hidden;
+}
+
+window.shell.onVoiceStatus(data => {
+  if (typeof data.busy === 'boolean') {
+    voiceBusy = data.busy;
+    updateVoiceControls();
+  }
+  if (data.message) voiceStatus.textContent = data.message;
+  if (typeof data.level === 'number') voiceLevel.value = data.level;
+  voiceStatus.classList.toggle('recording', data.recording === true);
+});
+
+voiceRecord.addEventListener('click', async () => {
+  voiceBusy = true;
+  updateVoiceControls();
+  voiceStatus.textContent = 'Подготавливаю микрофон и локальное распознавание…';
+  try {
+    const result = await window.shell.recordVoice(voiceLanguage.value);
+    if (result?.error) {
+      voiceStatus.textContent = result.error;
+      return;
+    }
+    if (!result?.text) {
+      voiceStatus.textContent = 'Речь не распознана. Можно повторить запись.';
+      return;
+    }
+    const currentText = prompt.value.trim();
+    const separator = currentText ? '\n' : '';
+    const remaining = Math.max(0, prompt.maxLength - currentText.length - separator.length);
+    const recognized = result.text.slice(0, remaining);
+    prompt.value = currentText + separator + recognized;
+    prompt.focus();
+    prompt.setSelectionRange(prompt.value.length, prompt.value.length);
+    voiceStatus.textContent = (result.language ? result.language.toUpperCase() + ' · ' : '') +
+      (recognized.length < result.text.length ? 'Текст обрезан по лимиту. ' : '') +
+      'Проверьте текст и исправьте его перед отправкой.';
+  } catch {
+    voiceStatus.textContent = 'Не удалось распознать речь. Можно повторить запись.';
+  } finally {
+    voiceBusy = false;
+    voiceLevel.value = 0;
+    updateVoiceControls();
+  }
+});
+
+voiceCancel.addEventListener('click', () => window.shell.cancelVoice());
+
+function append(role, text, remember = true) {
+  document.querySelector('#chat-hint').hidden = true;
+  const message = document.createElement('article');
+  message.className = 'message ' + role;
+  const label = document.createElement('strong');
+  label.textContent = role === 'user' ? 'Вы' : 'AI Shell';
+  const paragraph = document.createElement('p');
+  paragraph.textContent = text;
+  message.append(label, paragraph);
+  transcript.append(message);
+  if (transcript.children.length > 101) transcript.children[1].remove();
+  message.scrollIntoView({ block: 'nearest' });
+  if (remember) rememberMessage(role, text);
+  return paragraph;
+}
+
+window.shell.loadChat().then(rows => {
+  if (!Array.isArray(rows)) return;
+  chatLog = rows.filter(row => row && ['user', 'assistant'].includes(row.role) &&
+    typeof row.text === 'string').slice(-200);
+  for (const row of chatLog) append(row.role, row.text, false);
+}).catch(() => {});
+
+window.shell.onText(({ requestID, text }) => {
+  if (requestID !== currentReply?.id || !text) return;
+  status.textContent = 'Отвечает · ' + currentReply.model;
+  currentReply.body ??= append('assistant', '', false);
+  const atBottom = transcript.scrollHeight - transcript.scrollTop - transcript.clientHeight < 40;
+  currentReply.body.textContent = text;
+  if (atBottom) transcript.scrollTop = transcript.scrollHeight;
+});
+
+window.shell.onModel(({ requestID, model, reason }) => {
+  if (requestID !== currentReply?.id) return;
+  currentReply.model = model;
+  status.textContent = reason + ' Резервная модель · ' + model;
+});
+
+prompt.addEventListener('keydown', event => {
+  if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
+  event.preventDefault();
+  if (!send.disabled) form.requestSubmit();
+});
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  const text = prompt.value.trim();
+  if (!text || send.disabled) return;
+  append('user', text);
+  prompt.value = '';
+  sending = true;
+  updateSend();
+  stop.disabled = false;
+  const reply = { id: ++nextRequestID, model: activeModel };
+  currentReply = reply;
+  status.textContent = activeModel ? 'Ожидание ответа · ' + activeModel : 'Ожидание OpenCode…';
+  try {
+    const result = await window.shell.submit(text, reply.id);
+    if (result.text) {
+      reply.body ??= append('assistant', '', false);
+      reply.body.textContent = result.text;
+      rememberMessage('assistant', result.text);
+    } else if (reply.body && reply.body.textContent) {
+      rememberMessage('assistant', reply.body.textContent);
+    }
+    if (result.provider) displayProvider(result.provider);
+    if (result.usage) displayUsage(result.usage);
+    status.textContent = [result.status, result.model,
+      result.usage?.limitReached ? 'Достигнут порог расхода' : ''].filter(Boolean).join(' · ');
+  } catch {
+    status.textContent = 'Не удалось запустить задачу';
+  } finally {
+    currentReply = undefined;
+    sending = false;
+    updateSend();
+    stop.disabled = true;
+    prompt.focus();
+  }
+});
+
+stop.addEventListener('click', () => window.shell.stop());
+
+const byId = id => document.getElementById(id);
+const setup = byId('setup');
+const settings = byId('settings');
+const toolbar = byId('web-toolbar');
+const tabsBar = byId('web-tabs');
+const webNav = byId('web-nav');
+const backButton = byId('web-back');
+const forwardButton = byId('web-forward');
+const reloadButton = byId('web-reload');
+const chatWidth = byId('chat-width');
+const youtubeControl = byId('youtube-control');
+const canvasToggle = byId('canvas-toggle');
+const workbenchToggle = byId('workbench-toggle');
+const setupMessage = byId('setup-message');
+const provider = byId('provider');
+const modelChoice = byId('model-choice');
+const reserveChoice = byId('reserve-model');
+const usageLimit = byId('usage-limit');
+const usageButton = byId('usage');
+const usageInfo = byId('usage-info');
+let usageVisible = false;
+let availableModels = [];
+let savedReserve = '';
+let ready = false;
+let sending = false;
+let tabState = { tabs: [] };
+let activeModel = '';
+let providerHasKey = false;
+let checkingProvider = false;
+let allowAutoEntry = true;
+let wifiEditing = false;
+let automaticEntry = false;
+let chatFramePending = false;
+let chatReported = false;
+
+function updateSend() {
+  send.disabled = !ready || !activeModel || sending || voiceBusy || !setup.hidden;
+  updateVoiceControls();
+  if (send.disabled || chatReported || chatFramePending) return;
+  chatFramePending = true;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    chatFramePending = false;
+    if (send.disabled || form.hidden || prompt.disabled || !prompt.getClientRects().length) return;
+    chatReported = true;
+    window.shell.reportStartup({ kind: 'chat-ready', automatic: automaticEntry }).catch(() => {});
+  }));
+}
+
+function enterWhenReady() {
+  if (ready && activeModel && allowAutoEntry && !wifiEditing && !setup.hidden) {
+    automaticEntry = true;
+    allowAutoEntry = false;
+    displaySetup(false);
+  } else {
+    updateSend();
+  }
+}
+
+function displaySetup(visible) {
+  setup.hidden = !visible;
+  form.hidden = visible;
+  transcript.hidden = visible;
+  status.hidden = visible;
+  usageInfo.hidden = visible || !usageVisible;
+  settings.setAttribute('aria-expanded', String(visible));
+  updateLayout();
+  window.shell.showSetup(visible).catch(() => {});
+  updateSend();
+  if (!visible) prompt.focus();
+}
+
+function updateLayout() {
+  const canvasVisible = setup.hidden && tabState.showCanvas === true;
+  const workbenchVisible = setup.hidden && tabState.showWorkbench === true;
+  const split = setup.hidden && (tabState.active !== undefined || canvasVisible || workbenchVisible);
+  document.body.classList.toggle('with-split', split);
+  toolbar.hidden = !setup.hidden || (!tabState.tabs.length && !canvasVisible && !workbenchVisible);
+  chatWidth.disabled = !split;
+  canvasToggle.setAttribute('aria-expanded', String(canvasVisible));
+  workbenchToggle.setAttribute('aria-expanded', String(workbenchVisible));
+  updateCanvasVisibility(canvasVisible);
+  updateWorkbenchVisibility(workbenchVisible);
+  const controllable = typeof tabState.youtubeControl === 'boolean' && !canvasVisible && !workbenchVisible;
+  youtubeControl.hidden = !controllable;
+  youtubeControl.textContent = tabState.youtubeControl ? 'Передать управление мне' : 'Разрешить управление YouTube';
+  youtubeControl.setAttribute('aria-pressed', String(controllable && !tabState.youtubeControl));
+}
+
+function applyNavigation(nav) {
+  const tabControllable = tabState.active !== undefined && !tabState.showCanvas && !tabState.showWorkbench;
+  webNav.hidden = !tabControllable;
+  backButton.disabled = !tabControllable || nav?.canGoBack !== true;
+  forwardButton.disabled = !tabControllable || nav?.canGoForward !== true;
+  reloadButton.disabled = !tabControllable || nav?.canReload === false;
+}
+
+function refreshNavigation() {
+  if (typeof window.shell.tabNavState !== 'function') return;
+  window.shell.tabNavState().then(applyNavigation).catch(() => {});
+}
+
+window.shell.onTabs(state => {
+  tabState = state;
+  if (typeof state.canGoBack === 'boolean') applyNavigation(state);
+  else refreshNavigation();
+  tabsBar.replaceChildren(...state.tabs.map(({ id, label }) => {
+    const tab = document.createElement('span');
+    const activate = document.createElement('button');
+    activate.type = 'button';
+    activate.textContent = label;
+    activate.setAttribute('aria-pressed', String(id === state.active));
+    activate.addEventListener('click', () => window.shell.selectTab(id));
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = '×';
+    close.setAttribute('aria-label', 'Закрыть ' + label);
+    close.addEventListener('click', () => window.shell.closeTab(id));
+    tab.append(activate, close);
+    return tab;
+  }));
+  updateLayout();
+});
+backButton.addEventListener('click', () => window.shell.goBackTab());
+forwardButton.addEventListener('click', () => window.shell.goForwardTab());
+reloadButton.addEventListener('click', () => window.shell.reloadTab());
+chatWidth.addEventListener('input', () => {
+  document.documentElement.style.setProperty('--chat-width', chatWidth.value + 'vw');
+  window.shell.resizeChat(Number(chatWidth.value));
+});
+youtubeControl.addEventListener('click', () => window.shell.enableYouTube(!tabState.youtubeControl));
+canvasToggle.addEventListener('click', () => window.shell.showCanvas(!tabState.showCanvas));
+workbenchToggle.addEventListener('click', () => {
+  if (!setup.hidden) {
+    keepSettings();
+    displaySetup(false);
+    return window.shell.showWorkbench(true);
+  }
+  return window.shell.showWorkbench(!tabState.showWorkbench);
+});
+
+async function refreshNetwork() {
+  const button = byId('refresh');
+  if (button.disabled) return;
+  button.disabled = true;
+  let timeout;
+  try {
+    const result = await Promise.race([
+      window.shell.checkNetwork(),
+      new Promise(resolve => {
+        timeout = setTimeout(() => resolve({ error: 'Служба проверки не ответила.' }), 10_000);
+      }),
+    ]);
+    if (result.error) throw new Error(result.error);
+    displayNetwork(result);
+  } catch {
+    ready = false;
+    byId('connection-status').textContent = 'Не удалось определить состояние сети.';
+  } finally {
+    clearTimeout(timeout);
+    button.disabled = false;
+    updateSend();
+  }
+}
+
+function displayNetwork(result) {
+  byId('ethernet').textContent = 'Кабель · ' + result.ethernet;
+  const ssh = byId('lab-ssh');
+  ssh.hidden = result.sshAddress === undefined;
+  ssh.textContent = result.sshAddress ? 'SSH · root@' + result.sshAddress : 'SSH · подключите Ethernet';
+  byId('wifi').textContent = 'Wi-Fi · ' + result.wifi;
+  byId('vpn').textContent = result.hiddifyAvailable ? result.vpn : 'Клиент в образе отсутствует';
+  byId('connection-status').textContent = result.message;
+  ready = result.ready === true;
+  enterWhenReady();
+}
+
+function setupAction(id, action) {
+  const button = byId(id);
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    setupMessage.textContent = '';
+    try {
+      const result = await action();
+      if (result?.error) setupMessage.textContent = result.error;
+    } catch {
+      setupMessage.textContent = 'Не удалось выполнить действие.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
+setupAction('scan', async () => {
+  wifiEditing = true;
+  byId('wifi-input').hidden = true;
+  const networks = await window.shell.scanWifi();
+  if (networks.error || !networks.length) wifiEditing = false;
+  if (networks.error) return networks;
+  byId('ssid').replaceChildren(...networks.map(network =>
+    new Option(network.name + (network.security && network.security !== '--' ? ' · ' + network.security : ''), network.bssid)));
+  byId('wifi-input').hidden = !networks.length;
+  if (!networks.length) setupMessage.textContent = 'Доступные сети не найдены.';
+});
+setupAction('join', async () => {
+  const input = byId('wifi-password');
+  const password = input.value;
+  input.value = '';
+  const result = await window.shell.connectWifi(byId('ssid').value, password);
+  if (!result?.error) {
+    wifiEditing = false;
+    ready = false;
+  }
+  await refreshNetwork();
+  return result;
+});
+async function reportVpn(result) {
+  if (!result?.error) {
+    setupMessage.textContent = 'Hiddify запускается. Выполняется проверка OpenCode.';
+    await refreshNetwork();
+  }
+  return result;
+}
+setupAction('connect-vpn', async () => {
+  const input = byId('subscription');
+  const subscription = input.value;
+  input.value = '';
+  return reportVpn(await window.shell.connectVpn(subscription));
+});
+setupAction('import-vpn', async () => reportVpn(await window.shell.importVpn()));
+setupAction('disconnect-vpn', async () => {
+  await window.shell.disconnectVpn();
+  await refreshNetwork();
+});
+function displayProviderInput() {
+  byId('key-input').hidden = provider.value !== 'key';
+  const choices = availableModels.filter(model => model.paid === (provider.value === 'key'));
+  modelChoice.replaceChildren(...choices.map(model => new Option(model.name, model.id)));
+  if (choices.some(model => model.id === activeModel)) modelChoice.value = activeModel;
+  displayReserve(savedReserve);
+}
+function displayReserve(selected) {
+  const choices = availableModels.filter(model => !model.paid && model.id !== modelChoice.value);
+  reserveChoice.replaceChildren(new Option('Не выбрана', ''),
+    ...choices.map(model => new Option(model.name, model.id)));
+  reserveChoice.value = choices.some(model => model.id === selected) ? selected : '';
+}
+function displayProvider(result) {
+  if (!result.error) {
+    activeModel = result.model;
+    availableModels = result.models || [];
+    savedReserve = result.reserveModel || '';
+    usageLimit.value = result.limitUSD ?? '';
+    providerHasKey = result.hasKey ?? result.mode === 'key';
+    provider.value = result.mode;
+    displayProviderInput();
+    byId('model').textContent = 'Активная модель · ' + activeModel;
+    byId('save-provider').textContent = result.persistent ? 'Сохранить в Сейфе' : 'Применить до перезагрузки';
+    byId('provider-key-status').textContent = !providerHasKey ? 'Ключ не загружен.'
+      : result.persistent ? 'Ключ сохранён в Сейфе.' : 'Ключ загружен на текущий сеанс.';
+    byId('verify-provider').disabled = checkingProvider || !providerHasKey;
+    byId('provider-check').hidden = true;
+    enterWhenReady();
+  }
+  return result;
+}
+byId('verify-provider').addEventListener('click', async () => {
+  const button = byId('verify-provider');
+  const result = byId('provider-check');
+  checkingProvider = true;
+  button.disabled = true;
+  result.hidden = false;
+  result.textContent = 'Проверяем ключ и доступ к модели…';
+  try {
+    const check = await window.shell.verifyProvider();
+    result.textContent = check.message || check.error;
+  } catch {
+    result.textContent = 'Не удалось запустить проверку ключа.';
+  } finally {
+    checkingProvider = false;
+    button.disabled = !providerHasKey;
+  }
+});
+provider.addEventListener('change', displayProviderInput);
+modelChoice.addEventListener('change', () => displayReserve(reserveChoice.value || savedReserve));
+setupAction('save-provider', async () => {
+  const input = byId('provider-key');
+  const key = input.value.trim();
+  input.value = '';
+  return displayProvider(await window.shell.setProvider(provider.value, key, {
+    model: modelChoice.value, reserve: reserveChoice.value,
+    limitUSD: usageLimit.value === '' ? null : Number(usageLimit.value),
+  }));
+});
+setupAction('import-provider', async () => {
+  byId('provider-key').value = '';
+  return displayProvider(await window.shell.importProvider());
+});
+function keepSettings() {
+  allowAutoEntry = false;
+  automaticEntry = false;
+}
+for (const id of ['provider', 'model-choice', 'reserve-model', 'usage-limit', 'provider-key', 'subscription', 'save-provider', 'import-provider',
+  'verify-provider', 'connect-vpn', 'import-vpn', 'disconnect-vpn']) {
+  byId(id).addEventListener('focus', keepSettings);
+  byId(id).addEventListener('click', keepSettings);
+}
+for (const id of ['wifi-password', 'ssid']) {
+  byId(id).addEventListener('focus', () => { wifiEditing = true; });
+}
+settings.addEventListener('click', () => {
+  keepSettings();
+  displaySetup(setup.hidden);
+  if (!setup.hidden) refreshNetwork();
+});
+byId('close-setup').addEventListener('click', () => {
+  keepSettings();
+  displaySetup(false);
+});
+byId('refresh').addEventListener('click', refreshNetwork);
+
+function displayUsage(info) {
+  const count = new Intl.NumberFormat('ru');
+  const money = new Intl.NumberFormat('ru', { maximumFractionDigits: 9 });
+  const total = info.pricedRequests ? money.format(info.costUSD) + ' USD' : 'стоимость пока не получена';
+  usageInfo.textContent = [
+    'Расход за сеанс',
+    'запросов ' + count.format(info.requests),
+    'токены ' + count.format(info.input) + ' вх. / ' + count.format(info.output) + ' вых.',
+    total,
+    info.partialCost || info.partialTokens ? 'часть данных не получена' : '',
+    info.limitReached ? 'достигнут порог расхода' : '',
+  ].filter(Boolean).join(' · ');
+}
+usageButton.addEventListener('click', async () => {
+  usageVisible = !usageVisible;
+  usageInfo.hidden = !usageVisible;
+  usageButton.setAttribute('aria-expanded', String(usageVisible));
+  if (usageVisible) displayUsage(await window.shell.usageStatus());
+});
+
+displaySetup(true);
+window.shell.videoStatus().then(result => {
+    byId('video-status').textContent = result?.status === 'hardware'
+      ? 'Видео H.264 · аппаратное ускорение работает'
+      : result?.status === 'software'
+        ? 'Предупреждение: видео декодируется процессором. Воспроизведение может замедлять устройство.'
+        : 'Аппаратное ускорение H.264 не подтверждено. Проверьте драйвер в диагностике.';
+}).catch(() => {
+    byId('video-status').textContent = 'Не удалось проверить аппаратное ускорение H.264.';
+});
+window.shell.providerStatus().then(displayProvider).catch(() => {
+  byId('model').textContent = 'Не удалось определить активную модель.';
+});
+const initialNetwork = new URLSearchParams(location.search).get('network');
+if (initialNetwork) displayNetwork(JSON.parse(initialNetwork));
+refreshNetwork();
+setInterval(() => {
+  if (!ready) refreshNetwork();
+}, 1500);
+
+requestAnimationFrame(() => requestAnimationFrame(async () => {
+  const inputReadyMs = performance.now();
+  const paint = await new Promise(resolve => {
+    let timer;
+    const observer = new PerformanceObserver(list => {
+      const entry = list.getEntries().find(item => item.name === 'first-contentful-paint');
+      if (entry) { clearTimeout(timer); observer.disconnect(); resolve(entry); }
+    });
+    observer.observe({ type: 'paint', buffered: true });
+    timer = setTimeout(() => { observer.disconnect(); resolve(null); }, 1000);
+  });
+  window.shell.reportStartup({
+    firstContentfulPaintMs: paint?.startTime ?? null,
+    inputReadyMs,
+    rendererNowMs: performance.now(),
+    chatEnabled: !send.disabled,
+  }).catch(() => {});
+}));

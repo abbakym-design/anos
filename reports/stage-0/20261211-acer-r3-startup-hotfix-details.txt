@@ -1,0 +1,12 @@
+c227311778c4328ce287ee964c432e9382ac73dc424c6ee4e265e6cd8546c2bb  /opt/anos/apps/ai-shell/main.cjs
+390e92c5d46133b060673bbfd9a99b2ef2a68ea7b79527107e6276beb156a637  /opt/anos/apps/ai-shell/renderer.js
+a34501e4d50b2d13623bc05a3514def833794dbc9de141205d28363380ecf8cd  /opt/anos/bin/anos-prefetch-shell
+26091365c52ef1d6f06b2dd90e1ab57c725748a0734ef0f48a9bd2eb0e006e42  /opt/anos/share/build/prefetch-pages.json
+dbd7596530175020effa8a052fe27afa84c432eccedf6b0f88971a70e03d8e17  /etc/systemd/system/anos-prefetch-shell.service
+6cdfe32b97e8b32c415e62f81fec3253d4c3cf4f9174fa04df859da9b93b55e6  /etc/systemd/system/systemd-user-sessions.service
+a4ed7346d5f405bf7f279f2d6196b685fb391372405deee766f9bf04280d4247  /etc/systemd/system/anos-kiosk.service.d/20-intel-panel.conf
+/dev/dri/card1
+enabled
+After=basic.target system.slice systemd-journald.socket systemd-pcrphase.service nss-user-lookup.target home.mount remote-fs.target sysinit.target
+58272cc4-677e-440c-9d52-f0339de898e0
+/dev/sdb2 ro,relatime
