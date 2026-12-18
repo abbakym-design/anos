@@ -3,6 +3,32 @@
 All notable changes are recorded here.  ANOS follows semantic versioning
 for its public preview releases.
 
+## [0.1.0-alpha.2] — 2026-12-18 — pre-release
+
+QEMU-verified A/B update cycle and installer safety fixes.  Not yet verified
+on real Acer Aspire S5 hardware / Windows / Secure Boot.
+
+### Added
+- QEMU validation of the complete signed A/B cycle: install v70 → arm v71
+  → candidate boot → PIN → chat-ready → confirm → automatic removal of the
+  superseded slot → arm v72 → confirm again.
+- QEMU validation of rollback: unconfirmed candidate (no PIN) is abandoned
+  on the next boot and the active generation returns.
+- `image/out/anos-installer-v70.img` (5.6 GB raw GPT installer; sha256 in
+  `reports/stage-11/installer-image-v70.sha256`).
+
+### Fixed
+- Installer refuses ANOS partitions smaller than 10 GiB before formatting.
+- Installer sets the ANOS UEFI boot entry first in BootOrder after
+  `efibootmgr --create`.
+- systemd-boot one-shot entry id must be `anos-candidate.conf` (with `.conf`);
+  clearing it is `bootctl set-oneshot ""` (an empty argument, not no argument).
+- `firmware-package` finds the ESP with a `blkid` fallback when lsblk has no
+  fstype (e.g. init=/bin/sh), and removes the superseded slot after confirm.
+- Manifest version numbering for build-v70 is 70 (v67/v68 accidentally kept
+  manifest version 64).
+- No grub-editenv dependency on systemd-boot installations.
+
 ## [0.1.0-alpha.1] — 2026-12-18 — pre-release
 
 Stage 11 prototype milestone: the first self-contained installer and

@@ -52,9 +52,16 @@ integration is not implemented yet.
 
 ## Verified configurations so far
 
-- QEMU (q35, OVMF) — GPT disk with a 256 MB ESP and a 7 GiB target
-  partition: wizard → installation → reboot → PIN gate → first run.
+- QEMU (q35, OVMF) — GPT target of 10.7 GiB (EFI 209.7 MB, ESP 256 MB,
+  target 10.7 GiB): English wizard → installation → reboot → PIN gate →
+  AI Shell.  v70 installs an ANOS NVRAM boot entry first in BootOrder.
+- QEMU (q35, OVMF) — signed A/B update: arm candidate → reboot → PIN →
+  chat-ready → confirm; unconfirmed candidate falls back to active; after
+  confirm the superseded slot is removed automatically.  See
+  `reports/stage-11/v70-cycle-qemu.md` (v70 → v71 → v72).
 - QEMU (BIOS direct-kernel path) — smoke-tested before UEFI support.
 
 Real hardware (Acer Aspire S5), Windows partitions and Secure Boot have not
-been verified yet.  See `reports/stage-11/` for the latest evidence.
+been verified yet.  The 10 GiB minimum leaves room for two slots plus the
+2 GiB vault; the installer refuses smaller partitions.  See
+`reports/stage-11/` for the latest evidence.
