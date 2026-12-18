@@ -22,6 +22,8 @@ requests are the easiest to review.
 ```sh
 node --test tests/scenarios/*.test.cjs
 python3 -m compileall -q image services tests
+python3 tests/scenarios/test_firmware_delta.py
+python3 tests/scenarios/test_firmware_confirm.py
 ```
 
 The codebase is currently JavaScript (CommonJS in the Electron main

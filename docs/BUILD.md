@@ -44,6 +44,14 @@ The Node scenario suite runs on CI (`.github/workflows/ci.yml`).  Some
 Python tests require Linux tools (cryptsetup, e2fsprogs) and are run on a
 build/lab host rather than on GitHub-hosted runners.
 
+Firmware slot state-machine tests (signing, delta and confirm/cancel) run on
+CI too:
+
+```sh
+python3 tests/scenarios/test_firmware_delta.py
+python3 tests/scenarios/test_firmware_confirm.py
+```
+
 ## Lab VM
 
 `lab/vm/` contains QEMU helpers and notes.  The UEFI path used during stage
