@@ -57,3 +57,14 @@ v72 подтверждён, а подтверждение v71 (с `sync; reboot 
 Для повтора: скрыть NvVars (с правильными правами) чтобы вернуть init-shell,
 сделать arm/candidate entry, затем ОБЯЗАТЕЛЬНО `sync; reboot -f` (не quit)
 и пройти PIN.
+
+## v72 confirm — подтверждён
+
+После скрытия NvVars загрузился init-shell (v71, с init=/bin/sh), выставил
+`bootctl set-oneshot anos-candidate.conf`, `sync; reboot -f` → cmdline
+0da2e863… .
+Первый раз после PIN система показала «Первый запуск» (без NIC: `-nic none`
+→ ready=false → chat-ready нет). Повторил с `-nic user`: после PIN
+авто-вход прошёл в AI Shell (скрин v72afterpin2.png), затем confirm:
+`/Volumes/EFI/loader/entries` → только `anos.conf` с generation 0da2e863…
+(candidate удалён). Цикл v70→v71→v72→confirm→auto-cleanup повторяется.

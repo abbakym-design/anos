@@ -41,3 +41,5 @@ systemd-boot → vault → complete. gen 297992ff…, root 1492f85c….
 18.12: подтверждено: после confirm v71 в slots остался только 6f0c… (v70 удалён), свободно 5.1G. Повторный boot без NvVars → UEFI Shell; след. арм v72 не выполнен.
 
 18.12: после auto-cleanup v71 свободно 5.1G → v72 кандидат подготовлен без ручного удаления слота (0da2…, candidate entry в ESP).
+
+18.12: v72 confirm подтверждён с NIC user (после PIN авто-вход в AI Shell, anos.conf=0da2…, candidate удалён). Первый запуск без NIC не доходит до chat-ready — важно для тестов.
