@@ -2,13 +2,13 @@
 
 | П. | Что | Статус |
 |---|---|---|
-| 2 | Облачные изменения v5–v9 | принято кумулятивно; в исходниках; 35/35 |
-| 1 | Убрать «Пробную вкладку» | код/тесты готовы (catalog-removal.md); cloud-патч `catalog-fix.tar.gz` готов; **не применён** (manifest v9) |
-| 3 | Обновление базового образа | В QEMU подтверждены confirm (v65) и откат (v66 без PIN); v67 добавляет автоудаление старого слота после confirm и blkid-fallback. QEMU-прогон v67 — дальше |
-| 4 | UEFI-установщик | v59 QEMU/OVMF: English-мастер → GPT → systemd-boot + ANOS в NVRAM → PIN-гейт → AI Shell; системная locale C.UTF-8. Windows/Secure Boot и UI-переключатель RU/EN не сделаны |
-| 5 | GitHub | публичный репозиторий https://github.com/abbakym-design/anos; Apache-2.0; README/docs/CI; тег и pre-release v0.1.0-alpha.1; CI зелёный |
+| 2 | Облачные изменения v5–v9 | принято кумулятивно; в исходниках и тестах (35/35) |
+| 1 | Убрать «Пробную вкладку» | удалено из кода (catalog-removal.md); применено в облаке: manifest v13, state-0013, «Пробной вкладки» нет |
+| 3 | Обновление базового образа | v70 QEMU: install → arm v71 → PIN → chat-ready → confirm → автоудаление слота → arm v72 → confirm; откат (v66) подтверждён; unit-тесты 4/4 |
+| 4 | UEFI-установщик | v70 QEMU/OVMF: English-мастер, 10 GiB minimum, BootOrder ANOS first, GPT/systemd-boot, PIN-гейт → AI Shell; системная locale C.UTF-8. Не проверены: реальный Aspire S5, Windows-раздел, Secure Boot |
+| 5 | GitHub | публичный https://github.com/abbakym-design/anos; Apache-2.0; docs/CI; релизы v0.1.0-alpha.1 и v0.1.0-alpha.2 (текущий, с sha256 installer-v70); CI зелёный |
 
-Ожидает владельца: сообщение в чат Acer (catalog-fix → apply.sh, reboot+PIN);
+Ожидает владельца: подключить/включить реальный Aspire S5 для финального теста установщика, Windows и Secure Boot.
 GitHub PAT; ответ, тот же ли Acer S5 или второй экземпляр.
 
 18.12: диагноз kiosk exit 124 — Acer DRM-by-path; v56 (generic kiosk unit) собран (gen aee9e3f5…). QEMU v56 carrier: vault sock loops connection-reset (new-state); проверка на цели после install — далее.
