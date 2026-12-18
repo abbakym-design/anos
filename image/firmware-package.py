@@ -455,7 +455,7 @@ def systemd_boot_sync(active, candidate=None, active_root=None, candidate_root=N
                 candidate_entry.unlink()
             except FileNotFoundError:
                 pass
-            _bootctl(esp, "set-oneshot")
+            _bootctl(esp, "set-oneshot", "")
         os.sync()
     finally:
         if temporary:

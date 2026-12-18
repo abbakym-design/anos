@@ -33,3 +33,5 @@ systemd-boot → vault → complete. gen 297992ff…, root 1492f85c….
 18.12: A/B QEMU trial — BootOrder OVMF починен bcfg mv 3 2; init=/bin/sh дал root-shell через serial; arm v63 выполнен после обходов (TMPDIR=/run, network ioctl, grub-editenv-заглушка); из-за нехватки места vault был перенесён в tmpfs и повредился при возврате → target требует переустановки. Детали: reports/stage-11/ab-update-qemu-trial.md.
 
 18.12: v68 fixes LoaderEntryOneShot id (must be anos-candidate.conf; previously without .conf → ignored). QEMU reinstall attempt on same target hit persistent BootOrder ANOS pointing to target — need fresh target or reset BootOrder.
+
+18.12: v70 — bootctl set-oneshot требуется аргумент; очистка теперь set-oneshot "". Также: PATH не экспортирован в init=/bin/sh (blkid не виден Python); build-v67/68 manifest version=64 (исправлено в v70).
