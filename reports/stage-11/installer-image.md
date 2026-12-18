@@ -28,3 +28,18 @@ Installation complete (`evidence/v56-uefi-installer-install-complete-qemu.png`).
 Сборка v57: gen d7711fbde8b6e59021e7ce7d785c3b7cb72c67d8b7374df350139024035e3cfe,
 root 568039f5118e99355a5d6019b9ef13771dac16cf081ae350b0ed522b2ff703f0.
 Образ на v57 ещё не пересобран/не перепроверен.
+
+## v57: финальная проверка через OVMF
+
+После пересборки v57 (gen ae374fe0…, root 7e809114…, initrd deda4a0e…) и
+копирования нового initrd на ESP: OVMF → меню `ANOS installer — English
+wizard`, в списке только 3 раздела цели (`/dev/vdb1` EFI, `/dev/vdb2` ESP,
+`/dev/vdb3` ANOS) — ESP самого носителя скрыт. Выбран 3 → YES → PIN →
+пустой ключ → `Installed slot: ae374fe0…` → `UEFI boot entry files:
+EFI/ANOS/BOOTX64.EFI` → vault → Installation complete. После reboot OVMF:
+PIN-гейт → PIN → «Первый запуск» AI Shell.
+
+Скриншоты: `evidence/v57-uefi-installer-menu-fixed.png`,
+`evidence/v57-uefi-pin-gate-qemu.png`, `evidence/v57-uefi-firstrun-qemu.png`.
+Важно: после пересборки root меняется initrd — если забыть перекопировать
+его на ESP, UEFI-загрузка даёт чёрный экран (direct-kernel при этом работает).
