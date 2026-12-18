@@ -4,7 +4,7 @@
 |---|---|---|
 | 2 | Облачные изменения v5–v9 | принято кумулятивно; в исходниках; 35/35 |
 | 1 | Убрать «Пробную вкладку» | код/тесты готовы (catalog-removal.md); cloud-патч `catalog-fix.tar.gz` готов; **не применён** (manifest v9) |
-| 3 | Обновление базового образа | `anos-update` + timer + авто-чек; unit-тесты confirm/cancel 3/3 + delta 3/3; фиктивный v53→v54; **не развёрнуто**, реальный reboot-цикл не проверен |
+| 3 | Обновление базового образа | `anos-update` + unit-тесты confirm/cancel 3/3, delta 3/3; **разрыв: arm пишет GRUB boot.cfg, а UEFI-установщик грузит systemd-boot со статическим entry** → кандидат не загрузится; нужен мост (v60) |
 | 4 | UEFI-установщик | v59 QEMU/OVMF: English-мастер → GPT → systemd-boot + ANOS в NVRAM → PIN-гейт → AI Shell; системная locale C.UTF-8. Windows/Secure Boot и UI-переключатель RU/EN не сделаны |
 | 5 | GitHub | публичный репозиторий https://github.com/abbakym-design/anos; Apache-2.0; README/docs/CI; тег и pre-release v0.1.0-alpha.1; CI зелёный |
 
@@ -27,3 +27,5 @@ systemd-boot → vault → complete. gen 297992ff…, root 1492f85c….
 Скриншот: v58-uefi-efibootmgr-qemu.png.
 
 18.12: добавлены unit-тесты confirm/cancel A/B (`tests/scenarios/test_firmware_confirm.py`) и CI-шаг; local 3/3. Реальный reboot-цикл не проверен.
+
+18.12: обнаружен разрыв A/B (boot.cfg GRUB) ↔ systemd-boot установщика; подробности update-systemd-boot-gap.md.
