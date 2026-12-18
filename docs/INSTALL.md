@@ -16,8 +16,9 @@ in Russian and English; the current AI Shell interface text is Russian.
    [docs/BUILD.md](BUILD.md)) or write the release image to a USB drive.
 2. Boot the target computer in UEFI mode from that drive.  The image starts
    `systemd-boot`, then the `ANOS Installer (English)` entry.
-3. On the target disk leave or create a partition for ANOS (at least
-   ~4 GiB free for the root image plus the 2 GiB vault).  An existing EFI
+3. On the target disk leave or create a partition for ANOS of **at least
+   10 GiB** (two signed root slots ≈3 GiB each, the 2 GiB vault and margin).
+   The installer refuses smaller partitions before formatting.  An existing EFI
    System Partition is found automatically on the same disk.  If none is
    found, the installer says so and finishes without writing a boot loader.
 

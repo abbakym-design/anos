@@ -21,6 +21,7 @@ MOUNT = Path("/mnt/anos-installer")
 LIVE_SLOTS = Path("/run/anos-firmware/ANOS/slots")
 PUBLIC_KEY = "/etc/anos/firmware-release.pem"
 PIN_RE = re.compile(r"[0-9]{10,32}")
+MIN_INSTALL_BYTES = 10 * 1024 ** 3
 BOOTLOADER = "/usr/lib/systemd/boot/efi/systemd-bootx64.efi"
 
 
@@ -215,6 +216,19 @@ def register_uefi_boot_entry(parent, esp_path, entry):
     )
     if result.returncode == 0:
         say("UEFI boot entry 'ANOS' registered in NVRAM.")
+        show = subprocess.run([tool], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                              text=True, check=False).stdout or result.stdout or ""
+        number = re.search(r"^Boot([0-9A-Fa-f]{4})\*?\s+ANOS(?:\s|$)", show, re.M)
+        order = re.search(r"^BootOrder:\s*([0-9A-Fa-f,]+)", show, re.M)
+        if number and order:
+            old = [x for x in order.group(1).split(",") if x and x.lower() != number.group(1).lower()]
+            wanted = ",".join([number.group(1)] + old)
+            changed = subprocess.run([tool, "--bootorder", wanted], stdout=subprocess.PIPE,
+                                     stderr=subprocess.STDOUT, text=True, check=False)
+            if changed.returncode == 0:
+                say("UEFI BootOrder: ANOS first.")
+            else:
+                say("Could not set UEFI BootOrder (non-fatal).")
     else:
         text = (result.stdout or "").strip().splitlines()
         say("Could not add the NVRAM boot entry: %s" % (text[-1] if text else "unknown error"))
@@ -269,6 +283,11 @@ def create_vault(carrier_root, pin, key):
 
 def install(target, pin, key):
     """Perform a minimal UEFI install onto a selected, unmounted partition."""
+    if int(target.get("size") or 0) < MIN_INSTALL_BYTES:
+        say("This partition is too small: %.1f GiB, at least 10.0 GiB is required "
+            "(two signed slots plus the 2 GiB vault). Choose a larger partition."
+            % (int(target.get("size") or 0) / 1024 ** 3))
+        return 1
     say("Formatting %s ..." % target["path"])
     run("mkfs.ext4", "-F", "-L", "ANOS", target["path"])
     carrier_uuid = out("blkid", "-p", "-s", "UUID", "-o", "value", target["path"])
@@ -309,6 +328,7 @@ def install(target, pin, key):
             say("Installation complete. Remove the USB stick and reboot.")
         finally:
             run("umount", str(mount))
+    return 0
 
 
 def main():
@@ -322,8 +342,7 @@ def main():
     key = read_key()
     say()
     say("Installing to %s ..." % selected["path"])
-    install(selected, pin, key)
-    return 0
+    return install(selected, pin, key)
 
 
 if __name__ == "__main__":

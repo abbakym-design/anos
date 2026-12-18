@@ -445,6 +445,9 @@ def systemd_boot_sync(active, candidate=None, active_root=None, candidate_root=N
 
 
 def prepare_trial(path):
+    if shutil.which("grub-editenv") is None:
+        # systemd-boot installations use LoaderEntryOneShot, not GRUB trial.env.
+        return
     with tempfile.TemporaryDirectory(prefix=".env-", dir=path.parent) as work:
         temporary = Path(work) / "trial.env"
         for args in (["create"], ["set", "anos_trial=ready"]):

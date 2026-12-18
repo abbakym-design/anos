@@ -45,6 +45,9 @@ signed update path.
 - v60 adds a systemd-boot A/B bridge: a candidate entry is armed as a
   one-shot and promoted on confirmation (fixes the gap between the GRUB
   boot.cfg and the UEFI installer).
+- v64 requires at least 10 GiB for an ANOS partition (two slots + 2 GiB
+  vault), sets ANOS first in UEFI BootOrder after efibootmgr, and no
+  longer requires grub-editenv on systemd-boot installations.
 
 ### Not yet verified / known gaps
 
