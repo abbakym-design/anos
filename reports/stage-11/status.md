@@ -6,7 +6,7 @@
 | 1 | Убрать «Пробную вкладку» | код/тесты готовы (catalog-removal.md); cloud-патч `catalog-fix.tar.gz` готов; **не применён** (manifest v9) |
 | 3 | Обновление базового образа | `anos-update` + timer + авто-чек реализованы, проверены на фиктивном v53→v54; **не развёрнуто** |
 | 4 | UEFI-установщик | v56 QEMU/OVMF: установка на GPT (ESP+target) → systemd-boot на ESP → загрузка → PIN-гейт → PIN принят → AI Shell. efibootmgr/Windows не проверены |
-| 5 | GitHub | аккаунт abbakym-design, Apache-2.0, docs; нужен токен; `.git` отсутствует (историю сохранить не из чего) |
+| 5 | GitHub | публичный репозиторий https://github.com/abbakym-design/anos; Apache-2.0; README/docs/CI; тег и pre-release v0.1.0-alpha.1; CI зелёный |
 
 Ожидает владельца: сообщение в чат Acer (catalog-fix → apply.sh, reboot+PIN);
 GitHub PAT; ответ, тот же ли Acer S5 или второй экземпляр.
