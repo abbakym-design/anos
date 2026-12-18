@@ -449,7 +449,7 @@ def systemd_boot_sync(active, candidate=None, active_root=None, candidate_root=N
         candidate_entry = entries / "anos-candidate.conf"
         if candidate and candidate_root:
             write_entry("anos-candidate.conf", candidate, candidate_root, "ANOS candidate")
-            _bootctl(esp, "set-oneshot", "anos-candidate")
+            _bootctl(esp, "set-oneshot", "anos-candidate.conf")
         else:
             try:
                 candidate_entry.unlink()

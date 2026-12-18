@@ -144,7 +144,7 @@ class SystemdBootBridgeTest(unittest.TestCase):
                 self.assertIn("anos.generation=" + old, (entries / "anos.conf").read_text())
                 self.assertIn("anos.generation=" + new, (entries / "anos-candidate.conf").read_text())
                 self.assertEqual(calls[-1][0], esp)
-                self.assertEqual(calls[-1][1:], ("set-oneshot", "anos-candidate"))
+                self.assertEqual(calls[-1][1:], ("set-oneshot", "anos-candidate.conf"))
                 firmware_globals["systemd_boot_sync"](new, None, "2" * 64, None)
                 self.assertFalse((entries / "anos-candidate.conf").exists())
                 self.assertIn("anos.generation=" + new, (entries / "anos.conf").read_text())
