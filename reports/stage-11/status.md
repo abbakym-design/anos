@@ -37,3 +37,5 @@ systemd-boot → vault → complete. gen 297992ff…, root 1492f85c….
 18.12: v70 — bootctl set-oneshot требуется аргумент; очистка теперь set-oneshot "". Также: PATH не экспортирован в init=/bin/sh (blkid не виден Python); build-v67/68 manifest version=64 (исправлено в v70).
 
 18.12: v70 install→arm v71→candidate→PIN→AI Shell; entries после confirm = v71, candidate удалён (v70 fix подтверждён). Повторный BootOrder в UEFI Shell — проверка автоудаления слота не завершена.
+
+18.12: подтверждено: после confirm v71 в slots остался только 6f0c… (v70 удалён), свободно 5.1G. Повторный boot без NvVars → UEFI Shell; след. арм v72 не выполнен.
