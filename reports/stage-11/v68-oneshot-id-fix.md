@@ -15,3 +15,16 @@ target, поэтому OVMF загрузил старый target (v65 с init=/b
 installer-образа. Нужно: новый чистый target, либо сбросить BootOrder/NvVars,
 либо выбрать installer через UEFI boot menu. После этого — полный
 повторный цикл v68: install → arm v69 → confirm → rollback.
+
+Дополнение: первая попытка подменить ESP v68 упала с PermissionError (запись
+в /Volumes была без разрешения) — из-за этого был чёрный экран (v64 ESP +
+v68 carrier). Позже ESP v68 записан успешно. Но всё равно при запуске
+installer-образа + target: сначала BootOrder ANOS грузил старый target v65
+(init=/bin/sh, чёрный экран 800×600); после переименования NvVars на target
+(скрыт .bak2) всё равно по serial видно загрузку v65 (cmdline generation
+0c4fcc…) — OVMF продолжает выбирать старый target. Для переустановки нужен
+новый чистый target либо UEFI boot menu/явный выбор installer-образа.
+
+Итог: v68 (фикс .conf) готов и проверен unit-тестами; полный QEMU-цикл v68
+ещё не выполнен. Предыдущий полный confirm/rollback-цикл остаётся в силе
+на v64–v66 (там one-shot ставился вручную с .conf).
