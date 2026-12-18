@@ -35,3 +35,5 @@ systemd-boot → vault → complete. gen 297992ff…, root 1492f85c….
 18.12: v68 fixes LoaderEntryOneShot id (must be anos-candidate.conf; previously without .conf → ignored). QEMU reinstall attempt on same target hit persistent BootOrder ANOS pointing to target — need fresh target or reset BootOrder.
 
 18.12: v70 — bootctl set-oneshot требуется аргумент; очистка теперь set-oneshot "". Также: PATH не экспортирован в init=/bin/sh (blkid не виден Python); build-v67/68 manifest version=64 (исправлено в v70).
+
+18.12: v70 install→arm v71→candidate→PIN→AI Shell; entries после confirm = v71, candidate удалён (v70 fix подтверждён). Повторный BootOrder в UEFI Shell — проверка автоудаления слота не завершена.
