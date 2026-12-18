@@ -12,8 +12,8 @@ encrypted session state and a small Electron-based `AI Shell`.
 ## What is in the box
 
 - **AI Shell** (`apps/ai-shell`) — chat, a live canvas, documents/workbench,
-  web tabs, voice input and provider settings. The UI is available in Russian
-  and English.
+  web tabs, voice input and provider settings. Chat and voice input work in
+  Russian and English; the interface text is currently Russian.
 - **Session vault** — a LUKS2 container opened by a 10–32 digit PIN.  The
   unlocked era state lives on an encrypted partition of the ANOS carrier.
   `anos-vault` brokers PIN enrolment, locking and state application.

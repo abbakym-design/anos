@@ -5,7 +5,7 @@
 | 2 | Облачные изменения v5–v9 | принято кумулятивно; в исходниках; 35/35 |
 | 1 | Убрать «Пробную вкладку» | код/тесты готовы (catalog-removal.md); cloud-патч `catalog-fix.tar.gz` готов; **не применён** (manifest v9) |
 | 3 | Обновление базового образа | `anos-update` + timer + авто-чек реализованы, проверены на фиктивном v53→v54; **не развёрнуто** |
-| 4 | UEFI-установщик | v58 QEMU/OVMF: English-мастер (список без ESP live-носителя) → установка на GPT → systemd-boot + `efibootmgr` NVRAM запись ANOS → PIN-гейт → PIN → AI Shell. Windows/Secure Boot не проверены |
+| 4 | UEFI-установщик | v59 QEMU/OVMF: English-мастер → GPT → systemd-boot + ANOS в NVRAM → PIN-гейт → AI Shell; системная locale C.UTF-8. Windows/Secure Boot и UI-переключатель RU/EN не сделаны |
 | 5 | GitHub | публичный репозиторий https://github.com/abbakym-design/anos; Apache-2.0; README/docs/CI; тег и pre-release v0.1.0-alpha.1; CI зелёный |
 
 Ожидает владельца: сообщение в чат Acer (catalog-fix → apply.sh, reboot+PIN);

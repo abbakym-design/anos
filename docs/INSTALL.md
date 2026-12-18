@@ -2,8 +2,8 @@
 
 ANOS currently ships as a UEFI x86-64 installer image built from the
 stage-11 tree.  The wizard is a text console and is written in English.
-The UI language of the installed AI Shell can be switched between Russian
-and English.
+The installed system locale is C.UTF-8 (English). Chat and voice input work
+in Russian and English; the current AI Shell interface text is Russian.
 
 > **Warning:** the installer formats exactly the partition you select.
 > Other partitions (including a Windows partition) are left untouched, but

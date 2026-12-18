@@ -50,8 +50,8 @@ PIN gate (`apps/ai-shell/vault-gate.cjs`) is the only UI.
 contains the chat UI, canvas, workbench (documents/PDF), web-tab tools and
 voice input.  The agent is a local OpenCode server started by the shell;
 models can be a free tier or a user-provided OpenCode key.  The shell’s UI
-strings are switchable between Russian and English; boot messages and the
-installer wizard are English.
+text is currently Russian; chat replies and voice input accept Russian and
+English.  Boot messages and the installer wizard are English.
 
 ## Updating the base image
 

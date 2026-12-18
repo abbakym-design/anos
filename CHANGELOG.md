@@ -28,8 +28,9 @@ signed update path.
 - Generic kiosk service unit: removed the Acer-specific DRM `by-path`
   variables, so the same image can start on other x86-64 UEFI machines.
 - `targets()` in the installer never lists partitions of the live medium.
-- Boot messages and the installer wizard are English; the AI Shell chat UI
-  remains switchable RU/EN.
+- Boot messages, the installer wizard and the system locale (C.UTF-8) are
+  English; chat replies and voice input work RU/EN. The AI Shell interface
+  text is currently Russian.
 
 ### Verified in QEMU/OVMF
 
@@ -39,6 +40,8 @@ signed update path.
   through its English wizard.
 - The v58 installer registers an `ANOS` UEFI boot entry via `efibootmgr`
   (reported success in OVMF); the `EFI/BOOT/BOOTX64.EFI` fallback also works.
+- v59 sets the system locale to `C.UTF-8` (English) and was installed via the
+  OVMF wizard to completion.
 
 ### Not yet verified / known gaps
 
