@@ -53,3 +53,5 @@ systemd-boot → vault → complete. gen 297992ff…, root 1492f85c….
 19.12: v76 — при отсутствии разделов пишет полную диагностику в ANOS-DIAG.TXT на FAT ESP установочной флешки (скролл на S5 не работает); consoleblank=0; QEMU-проверено, файл создаётся. Далее: загрузить S5 v76 → забрать ANOS-DIAG.TXT.
 
 19.12: v77 — после mdadm делает partx -a/-u для md* (массив уже active по mdstat, но lsblk не видел разделов); сохраняет ANOS-DIAG.TXT на ESP с причиной ошибки и fallback на ext4 carrier. QEMU no-target — файл пишется.
+
+19.12: получен ANOS-DIAG.TXT (с ext4 carrier! ESP-запись снова не удалась): md126 active raid0 с md126p1..6 (C=103.0GiB ntfs). Причина — targets/_disk_parent смотрели только первого уровня; v78 рекурсивный обход md126 → p4. Выбор 103.0 GiB + D.

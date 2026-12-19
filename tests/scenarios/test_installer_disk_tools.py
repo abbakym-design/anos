@@ -21,6 +21,15 @@ class ShrinkPlanTests(unittest.TestCase):
         self.assertLess(freed, 12 * 1024 ** 3 + 1024 ** 2)
         self.assertGreaterEqual(new_count * 512, installer.MIN_INSTALL_BYTES)
 
+    def test_recursive_md_partition_walk(self):
+        devs = [{"name": "sda", "children": [
+            {"name": "md126", "type": "raid0", "children": [
+                {"name": "md126p4", "type": "part", "path": "/dev/md126p4"}]}]}]
+        pairs = list(installer._walk_blockdevices(devs))
+        hit = [pair for pair in pairs if pair[0].get("name") == "md126p4"]
+        self.assertEqual(len(hit), 1)
+        self.assertEqual(hit[0][1].get("name"), "md126")
+
     def test_no_space(self):
         with self.assertRaises(ValueError):
             installer.shrink_plan(2048, 2048, 12)

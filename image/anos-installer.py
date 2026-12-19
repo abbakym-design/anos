@@ -214,6 +214,13 @@ def storage_diagnostics():
     say("=== End storage diagnostics ===")
 
 
+def _walk_blockdevices(devices, parent=None):
+    """Yield (blockdevice, parent) recursively (md126pN is nested under sda→md126)."""
+    for device in devices or []:
+        yield device, parent
+        yield from _walk_blockdevices(device.get("children", []) or [], device)
+
+
 def targets():
     """Return selectable partitions (not the live install media)."""
     data = lsblk()
@@ -226,23 +233,26 @@ def targets():
     except OSError:
         pass
     result = []
+    seen = set()
     for disk in data.get("blockdevices", []):
-        children = disk.get("children", [])
+        descendants = list(_walk_blockdevices([disk]))
         # Never offer any partition that belongs to the live installer medium:
         # its ESP is not necessarily mounted, so excluding only the mount point
         # leaks the medium's own EFI partition into the list.
-        if any((child.get("name") or "") in live for child in children):
+        if any((dev.get("name") or "") in live for dev, _ in descendants):
             continue
-        for part in children:
+        for part, _parent in descendants:
             if part.get("type") != "part":
                 continue
             name = part.get("name", "")
-            if name in live:
+            path = part.get("path") or name
+            if name in live or path in seen:
                 continue
             if part.get("mountpoints") and any(part["mountpoints"]):
                 continue
+            seen.add(path)
             result.append({
-                "path": part.get("path") or name,
+                "path": path,
                 "name": name,
                 "size": part.get("size", 0),
                 "fstype": part.get("fstype") or "",
@@ -270,10 +280,9 @@ def shrink_plan(start, count, free_gib):
 
 
 def _disk_parent(item):
-    for disk in lsblk().get("blockdevices", []):
-        for child in disk.get("children", []) or []:
-            if (child.get("path") or child.get("name")) == item["path"]:
-                return disk
+    for dev, parent in _walk_blockdevices(lsblk().get("blockdevices", [])):
+        if (dev.get("path") or dev.get("name")) == item["path"]:
+            return parent
     return None
 
 
@@ -603,9 +612,7 @@ def install(target, pin, key):
             say("Installed slot: %s" % generation)
             # Установочный носитель: ESP — первый vfat-раздел на том же диске,
             # если он уже есть; иначе установка продолжается без EFI-загрузчика.
-            disks = lsblk().get("blockdevices", [])
-            parent = next((d for d in disks for c in d.get("children", [])
-                           if (c.get("path") or c.get("name")) == target["path"]), None)
+            parent = _disk_parent(target)
             esp_path = None
             for child in (parent or {}).get("children", []):
                 if (child.get("fstype") or "") in ("vfat", "fat", "fat32"):

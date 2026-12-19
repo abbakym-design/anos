@@ -20,6 +20,8 @@ for its public preview releases.
 - v77: after mdadm assembly run partx -a/-u on md devices (active IMSM array
   was not exposing partition children in lsblk); diagnostics-save failure
   reason is shown and the log falls back to the ext4 carrier.
+- v78: recursive block-device walk — IMSM md126 partitions are nested under
+  sda→md126→md126p4 and were missed by one-level targets()/parent lookups.
 
 ## [0.1.0-alpha.2] — 2026-12-18 — pre-release
 
