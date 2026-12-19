@@ -10,6 +10,8 @@ The installer writes an ext4 ANOS carrier and a systemd-boot UEFI entry.
 import getpass
 import json
 import os
+import pty
+import select
 import re
 import shutil
 import subprocess
@@ -279,6 +281,44 @@ def shrink_plan(start, count, free_gib):
     return new_start, new_start - start, start + count - 1
 
 
+def _parted_resizepart(diskpath, number, end_sector):
+    """parted resizepart warns ("are you sure?") even with --script: it answers
+    that YES/NO exception with UNHANDLED.  Run it under a PTY and answer Yes.
+    Returns (rc, output, answered).
+    """
+    argv = ["/usr/sbin/parted", diskpath, "unit", "s", "resizepart",
+            str(number), str(end_sector) + "s"]
+    master, slave = pty.openpty()
+    proc = subprocess.Popen(argv, stdin=slave, stdout=slave, stderr=slave)
+    os.close(slave)
+    data = bytearray()
+    answered = False
+    deadline = time.time() + 180
+    try:
+        while True:
+            ready, _, _ = select.select([master], [], [], 1.0)
+            if ready:
+                try:
+                    chunk = os.read(master, 8192)
+                except OSError:
+                    chunk = b""
+                if not chunk:
+                    break
+                data.extend(chunk)
+                if not answered and b"are you sure" in bytes(data).lower():
+                    os.write(master, b"Yes\n")
+                    answered = True
+            if time.time() > deadline:
+                proc.kill()
+                break
+            if proc.poll() is not None and not ready:
+                break
+    finally:
+        os.close(master)
+    rc = proc.wait()
+    return rc, bytes(data).decode("utf-8", "replace"), answered
+
+
 def _disk_parent(item):
     for dev, parent in _walk_blockdevices(lsblk().get("blockdevices", [])):
         if (dev.get("path") or dev.get("name")) == item["path"]:
@@ -371,13 +411,13 @@ def disk_tools(items):
         if result.returncode:
             say("ntfsresize failed. The disk was not changed by this step.")
             return
-    p1 = subprocess.run(["/usr/sbin/parted", "-s", diskpath, "unit", "s",
-                         "resizepart", suffix.group(1), str(new_start - 1) + "s"],
-                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-    say(p1.stdout.rstrip())
-    if p1.returncode:
-        say("ntfsresize succeeded but the partition table could not be changed. "
-            "Do not install yet — retry the disk tool.")
+    p1rc, p1out, p1yes = _parted_resizepart(diskpath, suffix.group(1),
+                                             new_start - 1)
+    say(p1out.rstrip())
+    if p1rc:
+        say("ntfsresize succeeded but the partition table could not be changed "
+            "(rc=%s, confirmed=%s). Power off and retry with the fixed image."
+            % (p1rc, p1yes))
         return
     p2 = subprocess.run(["/usr/sbin/parted", "-s", diskpath, "unit", "s",
                          "mkpart", "ANOS", "ext4", str(new_start) + "s",

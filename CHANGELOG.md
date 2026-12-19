@@ -22,6 +22,8 @@ for its public preview releases.
   reason is shown and the log falls back to the ext4 carrier.
 - v78: recursive block-device walk — IMSM md126 partitions are nested under
   sda→md126→md126p4 and were missed by one-level targets()/parent lookups.
+- v79: parted resizepart runs on a pseudo-TTY and answers "Yes" to its
+  shrink warning (script mode returned UNHANDLED and aborted the resize).
 
 ## [0.1.0-alpha.2] — 2026-12-18 — pre-release
 
