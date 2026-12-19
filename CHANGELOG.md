@@ -17,6 +17,9 @@ for its public preview releases.
 - v76: full diagnostics are saved as ANOS-DIAG.TXT on the installer FAT ESP
   (screen scrollback is unavailable on S5); consoleblank=0 in the installer
   boot entry.
+- v77: after mdadm assembly run partx -a/-u on md devices (active IMSM array
+  was not exposing partition children in lsblk); diagnostics-save failure
+  reason is shown and the log falls back to the ext4 carrier.
 
 ## [0.1.0-alpha.2] — 2026-12-18 — pre-release
 

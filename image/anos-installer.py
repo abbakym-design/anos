@@ -65,6 +65,16 @@ def assemble_raids():
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except (OSError, subprocess.TimeoutExpired):
         pass
+    # An md array can be active while its partition children have not been
+    # added yet (no udev change event / BLKRRPART has not run).  Ask partx.
+    for sysdev in sorted(Path("/sys/block").glob("md*")):
+        dev = "/dev/" + sysdev.name
+        for flag in ("-a", "-u"):
+            try:
+                subprocess.run(["partx", flag, dev], stdout=subprocess.DEVNULL,
+                               stderr=subprocess.DEVNULL, timeout=20)
+            except (OSError, subprocess.TimeoutExpired):
+                pass
     time.sleep(1)
 
 
@@ -79,11 +89,11 @@ def _diag_cmd(argv, timeout=20):
 
 
 def _save_diag_to_live_esp(filename, text):
-    """Write text onto the FAT ESP of the live USB installer. Return its path."""
+    """Write text onto the FAT ESP of the live USB installer. Return (where, reason)."""
     try:
         mounts = Path("/proc/mounts").read_text().splitlines()
     except OSError:
-        return None
+        return None, "cannot read /proc/mounts"
     source = None
     for line in mounts:
         parts = line.split()
@@ -91,11 +101,11 @@ def _save_diag_to_live_esp(filename, text):
             source = parts[0]
             break
     if not source:
-        return None
+        return None, "no /run/anos-firmware in /proc/mounts"
     try:
         source = str(Path(source).resolve())
     except OSError:
-        return None
+        return None, "cannot resolve " + source
     esp = None
     for disk in lsblk().get("blockdevices", []):
         children = disk.get("children", []) or []
@@ -106,22 +116,23 @@ def _save_diag_to_live_esp(filename, text):
                     break
             break
     if not esp:
-        return None
+        return None, "no vfat sibling for " + source
     place = tempfile.mkdtemp(prefix="anos-diag-", dir="/run")
     mounted = False
     try:
         mount = subprocess.run(["mount", "-o", "rw", esp, place], stdout=subprocess.PIPE,
                                stderr=subprocess.STDOUT, text=True, timeout=20)
         if mount.returncode:
-            return None
+            return None, "mount %s rc=%s: %s" % (esp, mount.returncode,
+                                                  (mount.stdout or "").strip()[-300:])
         mounted = True
         target = Path(place) / filename
         target.write_text(text, encoding="utf-8")
         with target.open("rb") as f:
             os.fsync(f.fileno())
-        return esp + " → " + filename
-    except (OSError, subprocess.TimeoutExpired):
-        return None
+        return esp + " → " + filename, ""
+    except (OSError, subprocess.TimeoutExpired) as error:
+        return None, "write error: %s" % error
     finally:
         if mounted:
             subprocess.run(["umount", place], stdout=subprocess.DEVNULL,
@@ -130,6 +141,23 @@ def _save_diag_to_live_esp(filename, text):
             os.rmdir(place)
         except OSError:
             pass
+
+
+def _save_diag_to_live_carrier(filename, text):
+    """Fallback: write onto the ext4 carrier mounted at /run/anos-firmware."""
+    try:
+        mount = subprocess.run(["mount", "-o", "remount,rw", "/run/anos-firmware"],
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                               text=True, timeout=20)
+        if mount.returncode:
+            return None, "remount rc=%s: %s" % (mount.returncode, (mount.stdout or "").strip()[-200:])
+        target = Path("/run/anos-firmware") / filename
+        target.write_text(text, encoding="utf-8")
+        with target.open("rb") as f:
+            os.fsync(f.fileno())
+        return target, ""
+    except (OSError, subprocess.TimeoutExpired) as error:
+        return None, str(error)
 
 
 def storage_diagnostics():
@@ -172,12 +200,17 @@ def storage_diagnostics():
     except (OSError, subprocess.TimeoutExpired) as error:
         lines.append("dmesg: %s" % error)
     log = "\n\n".join(lines) + "\n"
-    where = _save_diag_to_live_esp("ANOS-DIAG.TXT", log)
+    where, reason = _save_diag_to_live_esp("ANOS-DIAG.TXT", log)
     if where:
         say("Diagnostics saved to USB ESP: %s" % where)
-        say("Power off the S5, move the USB stick to the Mac and copy ANOS-DIAG.TXT.")
     else:
-        say("Could not write diagnostics to the live USB ESP.")
+        say("Could not write to USB ESP: %s" % reason[:400])
+        car, creason = _save_diag_to_live_carrier("ANOS-DIAG.TXT", log)
+        if car:
+            say("Diagnostics saved to carrier: %s" % car)
+        else:
+            say("Could not write to carrier either: %s" % creason[:300])
+    say("Power off the S5, return the USB stick to the Mac (ANOS-DIAG.TXT).")
     say("=== End storage diagnostics ===")
 
 
