@@ -43,3 +43,5 @@ systemd-boot → vault → complete. gen 297992ff…, root 1492f85c….
 18.12: после auto-cleanup v71 свободно 5.1G → v72 кандидат подготовлен без ручного удаления слота (0da2…, candidate entry в ESP).
 
 18.12: v72 confirm подтверждён с NIC user (после PIN авто-вход в AI Shell, anos.conf=0da2…, candidate удалён). Первый запуск без NIC не доходит до chat-ready — важно для тестов.
+
+19.12: v73 — в установщик добавлен пункт D (Disk tools): ntfsresize + parted: сжать NTFS и создать раздел ANOS без Windows; deps в root; unit 3/3, в QEMU init-shell инструменты запускаются; на реальном NTFS не проверено.

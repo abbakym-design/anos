@@ -36,6 +36,24 @@ in Russian and English; the current AI Shell interface text is Russian.
    an ESP exists, writes `EFI/ANOS/BOOTX64.EFI` plus the loader entry.
 6. `Installation complete. Remove the USB stick and reboot.`
 
+
+### Making space without Windows: Disk tools
+
+If there is no free/unallocated space and Windows Disk Management cannot
+shrink the system volume, choose **D** instead of a partition number at
+the installer prompt.  `Disk tools` lists unmounted NTFS partitions; select
+the Windows volume (e.g. C:), enter the number of GiB to free (default 12),
+and type `SHRINK`.  The installer runs `ntfsresize` (with a `--no-action`
+preflight), shrinks the partition with `parted`, and creates a new ANOS
+partition.  Then select that new partition (about 12 GiB) in the list.
+
+This requires a **clean NTFS volume and a complete Windows shutdown**
+(hibernation / Fast Startup can make NTFS dirty, causing ntfsresize to
+refuse).  BitLocker-encrypted volumes are not supported.  Only the selected
+NTFS filesystem and the freed range are changed; other partitions stay
+untouched.  The guided shrink was added in v73 and has not yet been tested
+on a real Windows volume.
+
 ## First boot
 
 Boot the target disk in UEFI mode.  After a while the **«Сейф сессий»**

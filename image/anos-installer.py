@@ -15,6 +15,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 MOUNT = Path("/mnt/anos-installer")
@@ -90,6 +91,137 @@ def gib(value):
     return "%.1f GiB" % (value / 1024 ** 3)
 
 
+def shrink_plan(start, count, free_gib):
+    """Plan an NTFS shrink: return (new_start_sector, new_count_sectors, old_end_sector).
+
+    The new partition start is aligned down to a 1 MiB boundary.  At least
+    free_gib GiB is freed (possibly up to ~1 MiB more because of alignment).
+    """
+    sectors = int(free_gib) * 1024 ** 3 // 512
+    new_start = (start + count - sectors) // 2048 * 2048
+    if new_start <= start:
+        raise ValueError("not enough space on the partition")
+    return new_start, new_start - start, start + count - 1
+
+
+def _disk_parent(item):
+    for disk in lsblk().get("blockdevices", []):
+        for child in disk.get("children", []) or []:
+            if (child.get("path") or child.get("name")) == item["path"]:
+                return disk
+    return None
+
+
+def disk_tools(items):
+    """Guided live shrink of an unmounted NTFS partition (e.g. Windows C:)."""
+    say()
+    say("Disk tools: shrink an NTFS partition to free space for ANOS.")
+    ntfs = [i for i in items if (i.get("fstype") or "").lower() == "ntfs"]
+    if not ntfs:
+        say("No unmounted NTFS partitions found.")
+        return
+    for i, item in enumerate(ntfs, 1):
+        say("  %d) %s  %s  %s" % (i, item["path"], gib(item["size"]),
+                                  item["label"] or "-"))
+    while True:
+        answer = ask("Select NTFS partition to shrink (empty = cancel)", "")
+        if not answer:
+            return
+        try:
+            chosen = ntfs[int(answer) - 1]
+            break
+        except (ValueError, IndexError):
+            say("Invalid selection.")
+    disk = _disk_parent(chosen)
+    if not disk:
+        say("Cannot determine the parent disk.")
+        return
+    diskpath = disk.get("path") or ("/dev/" + disk.get("name", ""))
+    name = chosen.get("name", "")
+    suffix = re.search(r"(\d+)$", name)
+    if not suffix:
+        say("Cannot determine the partition number for %s." % chosen["path"])
+        return
+    try:
+        base = Path("/sys/class/block") / name
+        start = int((base / "start").read_text())
+        count = int((base / "size").read_text())
+    except (OSError, ValueError):
+        say("Cannot read partition geometry for %s." % chosen["path"])
+        return
+    info = subprocess.run(["/usr/sbin/ntfsresize", "--info", "--force",
+                           "--no-progress-bar", chosen["path"]],
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                          text=True)
+    say(info.stdout.rstrip())
+    if info.returncode:
+        say("ntfsresize cannot work with this partition. Nothing changed.")
+        return
+    match = re.search(r"You might resize at (\d+) bytes", info.stdout)
+    if not match:
+        say("Could not determine the minimum NTFS size. Nothing changed.")
+        return
+    min_bytes = int(match.group(1))
+    while True:
+        try:
+            free_gib = int(ask("GiB to free for ANOS (at least 11)", "12"))
+        except ValueError:
+            say("Enter an integer number of GiB.")
+            continue
+        try:
+            new_start, new_count, old_end = shrink_plan(start, count, free_gib)
+        except ValueError:
+            say("Not enough space on the partition.")
+            continue
+        new_bytes = new_count * 512
+        if new_bytes < MIN_INSTALL_BYTES:
+            say("ANOS needs a partition of at least 10 GiB.")
+            continue
+        break
+    if new_bytes < min_bytes:
+        say("The NTFS volume cannot shrink that far (need at least %.1f GiB)."
+            % (min_bytes / 1024 ** 3))
+        return
+    say("This shrinks %s: %s -> %s; frees %s." % (
+        chosen["path"], gib(count * 512), gib(new_bytes),
+        gib((count - new_count) * 512)))
+    if ask("Type SHRINK to continue").upper() != "SHRINK":
+        say("Cancelled. Nothing changed.")
+        return
+    for extra in (["--no-action"], []):
+        args = ["/usr/sbin/ntfsresize", *extra, "--force", "--no-progress-bar",
+                "--size", str(new_bytes), chosen["path"]]
+        result = subprocess.run(args, input="y\n", stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, text=True)
+        say(result.stdout.rstrip())
+        if result.returncode:
+            say("ntfsresize failed. The disk was not changed by this step.")
+            return
+    p1 = subprocess.run(["/usr/sbin/parted", "-s", diskpath, "unit", "s",
+                         "resizepart", suffix.group(1), str(new_start - 1) + "s"],
+                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    say(p1.stdout.rstrip())
+    if p1.returncode:
+        say("ntfsresize succeeded but the partition table could not be changed. "
+            "Do not install yet — retry the disk tool.")
+        return
+    p2 = subprocess.run(["/usr/sbin/parted", "-s", diskpath, "unit", "s",
+                         "mkpart", "ANOS", "ext4", str(new_start) + "s",
+                         str(old_end) + "s"],
+                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    say(p2.stdout.rstrip())
+    if p2.returncode:
+        say("Partition table was resized, but creating the ANOS partition failed. "
+            "Run parted by hand: " + diskpath + " print free")
+        return
+    subprocess.run(["/usr/sbin/partprobe", diskpath], stdout=subprocess.DEVNULL,
+                   stderr=subprocess.DEVNULL)
+    subprocess.run(["/usr/bin/partx", "-u", diskpath], stdout=subprocess.DEVNULL,
+                   stderr=subprocess.DEVNULL)
+    time.sleep(1)
+    say("Shrink complete. A new ANOS partition was created; select it in the list.")
+
+
 def choose_target(items):
     say("Available partitions (other partitions are not touched):")
     for i, item in enumerate(items, 1):
@@ -97,9 +229,11 @@ def choose_target(items):
                                           item["fstype"] or "no filesystem",
                                           item["label"] or "-", item["model"]))
     if not items:
-        raise SystemExit("No usable partition found. Create a partition in the disk tool first.")
+        say("No usable partition found.")
     while True:
-        answer = ask("Select partition number", "1")
+        answer = ask("Select partition number (D = disk tools)", "1" if items else "D")
+        if answer.strip().upper() in ("D", "TOOLS", "DISKTOOLS"):
+            return None
         try:
             return items[int(answer) - 1]
         except (ValueError, IndexError):
@@ -334,7 +468,13 @@ def install(target, pin, key):
 def main():
     say("ANOS installer — English wizard")
     say("UEFI x86-64 computer; the screen is a text console.")
-    selected = choose_target(targets())
+    while True:
+        items = targets()
+        selected = choose_target(items)
+        if selected is None:
+            disk_tools(items)
+            continue
+        break
     if not confirm(selected):
         say("Cancelled.")
         return 1

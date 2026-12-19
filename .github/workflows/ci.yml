@@ -28,3 +28,4 @@ jobs:
         run: |
           python3 tests/scenarios/test_firmware_delta.py
           python3 tests/scenarios/test_firmware_confirm.py
+          python3 tests/scenarios/test_installer_disk_tools.py

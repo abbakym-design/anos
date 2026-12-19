@@ -3,6 +3,13 @@
 All notable changes are recorded here.  ANOS follows semantic versioning
 for its public preview releases.
 
+## [Unreleased]
+
+- Installer v73: menu option **D — Disk tools** to shrink an unmounted NTFS
+  partition inside ANOS (ntfsresize preflight, parted resize and new ANOS
+  partition); includes parted, ntfs-3g and libs in the live root.
+- Unit test for shrink arithmetic (`test_installer_disk_tools.py`).
+
 ## [0.1.0-alpha.2] — 2026-12-18 — pre-release
 
 QEMU-verified A/B update cycle and installer safety fixes.  Not yet verified
