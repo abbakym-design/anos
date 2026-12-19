@@ -27,3 +27,22 @@ initrd 9bbd8549596fa092a6f48214c32006fb2d3e27d8ae2d954aa53fa7979c2ed70f.
 
 ВАЖНО: SATA Mode оставить RAID. Переключение в AHCI разделит RAID0 — Windows
 и данные станут недоступны; это не путь для dual-boot.
+
+## Первый прогон v74 на S5 — массив не появился
+
+После установки v74 на S5 снова «No usable partition found» и D → «No unmounted
+NTFS partitions found». В логе видно только USB `sdc` (120933888 секторов);
+признаков собранного md-массива нет. mdadm 4.4 в образе есть, но сообщение
+ошибки было подавлено (фильтр «no arrays found»).
+
+v75 добавляет `storage_diagnostics()`: при пустом списке разделов автоматически
+печатает lsblk -a, /proc/mdstat, `mdadm --assemble --scan --run --verbose`,
+`mdadm --detail-platform`, отфильтрованный dmesg (ahci/ata/sd/md/raid). Так
+на следующем скриншоте будет видно, видны ли диски-члены массива и почему
+mdadm не собрал IMSM.
+Также нужно исключить Fast Startup Windows (гибернация оставляет массив
+«грязным»): полностью выключить Windows (Shift+Shutdown или `powercfg /h off`).
+
+v75: root b10f2b012d975a0a867e3f26befffdc61348028d75f7c51b7ec67c71b63297e1,
+gen f0071b67b0b5510761ed62fe891e634b221c1dc9b19772bffc6b865f4c72991c,
+installer sha256 431538bae3a716df2d4d1633a83191f1f7d191c4ba19204d467c1f32fa98fab5.

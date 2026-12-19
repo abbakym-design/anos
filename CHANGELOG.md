@@ -12,6 +12,8 @@ for its public preview releases.
 - v74: Intel IMSM RAID0 support — mdadm/mdmon in root and initrd,
   automatic `mdadm --assemble --scan --run` before listing partitions/attaching
   the carrier, mdadm udev rules.
+- v75: storage diagnostics (lsblk, mdstat, mdadm verbose/detail-platform,
+  dmesg) printed automatically when no partitions are visible.
 
 ## [0.1.0-alpha.2] — 2026-12-18 — pre-release
 

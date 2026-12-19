@@ -47,3 +47,5 @@ systemd-boot → vault → complete. gen 297992ff…, root 1492f85c….
 19.12: v73 — в установщик добавлен пункт D (Disk tools): ntfsresize + parted: сжать NTFS и создать раздел ANOS без Windows; deps в root; unit 3/3, в QEMU init-shell инструменты запускаются; на реальном NTFS не проверено.
 
 19.12: v74 — S5 BIOS SATA Mode=RAID (Intel IMSM RAID0); v73 не видел диск. Добавлены mdadm/mdmon (root+initrd) и сборка массива перед targets/attach; QEMU: mdadm 4.4 запускается, assemble_raids() OK (no RAID). На реальном массиве — следующий тест.
+
+19.12: v74 на S5 не собрал RAID (тот же no usable partition; только sdc USB). v75: storage_diagnostics при пустом списке (lsblk/mdstat/mdadm verbose/detail-platform/dmesg), чтобы увидеть причину; напомнить про Fast Startup выкл. Windows.

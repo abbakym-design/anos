@@ -68,6 +68,53 @@ def assemble_raids():
     time.sleep(1)
 
 
+def storage_diagnostics():
+    """Print compact storage info when no usable partitions are visible."""
+    say()
+    say("=== Storage diagnostics ===")
+    try:
+        result = subprocess.run(["lsblk", "-a", "-o",
+                                 "NAME,MAJ:MIN,SIZE,TYPE,FSTYPE,MOUNTPOINTS"],
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                text=True, timeout=15)
+        say(result.stdout.rstrip()[-1800:])
+    except (OSError, subprocess.TimeoutExpired) as error:
+        say("lsblk: %s" % error)
+    try:
+        mdstat = Path("/proc/mdstat").read_text().strip().replace("\n", " | ")
+    except OSError:
+        mdstat = "unreadable"
+    say("mdstat: " + mdstat[-600:])
+    mdadm = "/usr/sbin/mdadm"
+    if Path(mdadm).exists():
+        try:
+            result = subprocess.run([mdadm, "--assemble", "--scan", "--run",
+                                     "--verbose"], stdout=subprocess.PIPE,
+                                    stderr=subprocess.STDOUT, text=True,
+                                    timeout=30)
+            say("mdadm scan rc=%s: %s" % (result.returncode,
+                                              (result.stdout or "").strip()[-1200:]))
+            result = subprocess.run([mdadm, "--detail-platform"],
+                                    stdout=subprocess.PIPE,
+                                    stderr=subprocess.STDOUT, text=True,
+                                    timeout=30)
+            say("mdadm platform rc=%s: %s" % (result.returncode,
+                                                 (result.stdout or "").strip()[-800:]))
+        except (OSError, subprocess.TimeoutExpired) as error:
+            say("mdadm: %s" % error)
+    try:
+        log = subprocess.run(["dmesg"], stdout=subprocess.PIPE,
+                             stderr=subprocess.DEVNULL, text=True,
+                             timeout=10).stdout.splitlines()
+        filtered = [line for line in log if any(key in line.lower() for key in
+                    ("ahci", "ata", "sda", "sdb", "sdc", "raid", "md/", " md "))]
+        say("dmesg (filtered):")
+        say("\n".join(filtered[-16:])[-1800:])
+    except (OSError, subprocess.TimeoutExpired) as error:
+        say("dmesg: %s" % error)
+    say("=== End storage diagnostics ===")
+
+
 def targets():
     """Return selectable partitions (not the live install media)."""
     data = lsblk()
@@ -488,8 +535,12 @@ def main():
     say("ANOS installer — English wizard")
     say("UEFI x86-64 computer; the screen is a text console.")
     assemble_raids()
+    diagnosed = False
     while True:
         items = targets()
+        if not items and not diagnosed:
+            storage_diagnostics()
+            diagnosed = True
         selected = choose_target(items)
         if selected is None:
             disk_tools(items)
