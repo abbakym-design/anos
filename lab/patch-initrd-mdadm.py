@@ -43,11 +43,14 @@ def new_fields(mode, size, ino):
 
 
 def main(src, dst):
+    partx = os.environ.get("ANOS_PARTX", "/tmp/partx-v80")
     add = {
         b"usr/sbin/mdadm": (open(MDADM, "rb").read(), 0o100755),
         b"usr/sbin/mdmon": (open(MDMON, "rb").read(), 0o100755),
         b"usr/libexec/anos-attach-slot": (open(ATTACH, "rb").read(), 0o100755),
     }
+    if os.path.exists(partx):
+        add[b"usr/bin/partx"] = (open(partx, "rb").read(), 0o100755)
     seen = set()
     with open(src, "rb") as f, open(dst, "wb") as out:
         while True:
@@ -60,6 +63,7 @@ def main(src, dst):
                     if newname in seen:
                         continue
                     pf = new_fields(mode, len(newdata), 900000 + len(seen))
+                    pf[11] = len(newname) + 1
                     write_entry(out, pf, newname, newdata)
                     seen.add(newname)
                 write_entry(out, fields, name, data)

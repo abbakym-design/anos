@@ -27,6 +27,8 @@ for its public preview releases.
 - v80: menu option E prepares a dedicated ANOS ESP (mkfs.vfat, ANOSESP label,
   ESP flag); install prefers it because the 100MB Windows ESP is too small
   for vmlinuz+initrd.  Adds dosfstools (mkfs.vfat).
+- v81: initrd runs partx -a/-u and blockdev --rereadpt on md devices after
+  mdadm assembly (carrier partition UUID was missing -> dracut emergency).
 
 ## [0.1.0-alpha.2] — 2026-12-18 — pre-release
 

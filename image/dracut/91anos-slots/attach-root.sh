@@ -25,6 +25,19 @@ point=/run/anos-firmware
 # and its UUID visible.  No-op on ordinary disks.
 if [ -x /usr/sbin/mdadm ]; then
     /usr/sbin/mdadm --assemble --scan --run >/dev/null 2>&1 || true
+    # mdadm may make md126 active without its partition children; rescan so
+    # /dev/disk/by-uuid/<carrier> appears for the mounted ANOS carrier.
+    for md in /sys/block/md*; do
+        test -e "$md" || continue
+        mddev=/dev/${md##*/}
+        test -b "$mddev" || continue
+        if [ -x /usr/bin/partx ]; then
+            /usr/bin/partx -a "$mddev" >/dev/null 2>&1 || true
+            /usr/bin/partx -u "$mddev" >/dev/null 2>&1 || true
+        fi
+        blockdev --rereadpt "$mddev" >/dev/null 2>&1 || true
+    done
+    udevadm trigger --action=change --subsystem-match=block >/dev/null 2>&1 || true
     udevadm settle --timeout=20 || true
 fi
 udevadm wait --timeout=30 "$device"
