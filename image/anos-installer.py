@@ -49,6 +49,25 @@ def lsblk():
                          "NAME,PATH,TYPE,SIZE,FSTYPE,LABEL,MOUNTPOINTS,MODEL,TRAN,PTTYPE"))
 
 
+def assemble_raids():
+    """Assemble Linux-visible RAID arrays (e.g. Intel IMSM / S5 RAID0)."""
+    mdadm = "/usr/sbin/mdadm"
+    if not Path(mdadm).exists():
+        return
+    result = subprocess.run([mdadm, "--assemble", "--scan", "--run"],
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            text=True)
+    text = (result.stdout or "").strip()
+    if result.returncode and text and "no arrays found" not in text.lower():
+        say("RAID assembly: " + text[-500:])
+    try:
+        subprocess.run(["udevadm", "settle", "--timeout=20"], timeout=25,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    time.sleep(1)
+
+
 def targets():
     """Return selectable partitions (not the live install media)."""
     data = lsblk()
@@ -468,6 +487,7 @@ def install(target, pin, key):
 def main():
     say("ANOS installer — English wizard")
     say("UEFI x86-64 computer; the screen is a text console.")
+    assemble_raids()
     while True:
         items = targets()
         selected = choose_target(items)

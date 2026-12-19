@@ -54,6 +54,15 @@ NTFS filesystem and the freed range are changed; other partitions stay
 untouched.  The guided shrink was added in v73 and has not yet been tested
 on a real Windows volume.
 
+### Intel RAID0 (IMSM), e.g. Acer Aspire S5
+
+Keep the firmware SATA mode at **RAID**.  The v74 installer and initrd ship
+`mdadm 4.4` and mdadm udev rules: the installer runs
+`mdadm --assemble --scan --run` before listing partitions, and the initrd does
+the same before waiting for the ANOS carrier UUID.  Do **not** switch to AHCI
+on an IMSM RAID0 installation: it hides the RAID array and therefore Windows
+and its data.  This path has not yet been verified on real Aspire S5 hardware.
+
 ## First boot
 
 Boot the target disk in UEFI mode.  After a while the **«Сейф сессий»**

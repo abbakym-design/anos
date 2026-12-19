@@ -21,6 +21,12 @@ test "${#carrier}" -eq 36
 
 device=/dev/disk/by-uuid/$carrier
 point=/run/anos-firmware
+# Assembling a firmware/Intel (IMSM) RAID array makes the carrier partition
+# and its UUID visible.  No-op on ordinary disks.
+if [ -x /usr/sbin/mdadm ]; then
+    /usr/sbin/mdadm --assemble --scan --run >/dev/null 2>&1 || true
+    udevadm settle --timeout=20 || true
+fi
 udevadm wait --timeout=30 "$device"
 mkdir -m 0700 "$point"
 mount -t ext4 -o ro,nosuid,nodev,noexec "$device" "$point"

@@ -45,3 +45,5 @@ systemd-boot → vault → complete. gen 297992ff…, root 1492f85c….
 18.12: v72 confirm подтверждён с NIC user (после PIN авто-вход в AI Shell, anos.conf=0da2…, candidate удалён). Первый запуск без NIC не доходит до chat-ready — важно для тестов.
 
 19.12: v73 — в установщик добавлен пункт D (Disk tools): ntfsresize + parted: сжать NTFS и создать раздел ANOS без Windows; deps в root; unit 3/3, в QEMU init-shell инструменты запускаются; на реальном NTFS не проверено.
+
+19.12: v74 — S5 BIOS SATA Mode=RAID (Intel IMSM RAID0); v73 не видел диск. Добавлены mdadm/mdmon (root+initrd) и сборка массива перед targets/attach; QEMU: mdadm 4.4 запускается, assemble_raids() OK (no RAID). На реальном массиве — следующий тест.
