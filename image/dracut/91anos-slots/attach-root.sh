@@ -27,6 +27,9 @@ if [ -x /usr/sbin/mdadm ]; then
     /usr/sbin/mdadm --assemble --scan --run >/dev/null 2>&1 || true
     # mdadm may make md126 active without its partition children; rescan so
     # /dev/disk/by-uuid/<carrier> appears for the mounted ANOS carrier.
+    # set -f (noglob) is active at the top of this script; re-enable globbing
+    # for this loop and restore it afterwards.
+    set +f
     for md in /sys/block/md*; do
         test -e "$md" || continue
         mddev=/dev/${md##*/}
@@ -37,6 +40,7 @@ if [ -x /usr/sbin/mdadm ]; then
         fi
         blockdev --rereadpt "$mddev" >/dev/null 2>&1 || true
     done
+    set -f
     udevadm trigger --action=change --subsystem-match=block >/dev/null 2>&1 || true
     udevadm settle --timeout=20 || true
 fi

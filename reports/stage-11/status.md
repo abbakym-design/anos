@@ -63,3 +63,5 @@ systemd-boot → vault → complete. gen 297992ff…, root 1492f85c….
 19.12: v80 установил ANOS (p7), ESP ANOSESP p8, ANOS в F12; но boot → dracut emergency. Причина: initrd не делал partx после mdadm → нет by-uuid carrier. v81: partx+blockdev rereadpt+udev trigger в attach-root, partx добавлен в initrd. Нужна переустановка p7 (без D/E).
 
 19.12: v81 переустановлен — снова dracut emergency; в F12 две ANOS (дубликаты). v82: mdadm udev rules добавлены в initrd; при таймауте carrier — очищенный экран с mdstat/by-uuid/partitions + sleep 600 для фото.
+
+19.12: найдена причина неработающего partx в initrd: set -efu включает noglob (-f), цикл for md in /sys/block/md* был литералом → v81/82 правки не исполнялись. v83: set +f вокруг цикла. Диск был полон; старые installer images удалены (свободно ~40G).
