@@ -51,6 +51,11 @@ def main(src, dst):
     }
     if os.path.exists(partx):
         add[b"usr/bin/partx"] = (open(partx, "rb").read(), 0o100755)
+    for rule in ("01-md-raid-creating.rules", "63-md-raid-arrays.rules",
+                 "64-md-raid-assembly.rules", "69-md-clustered-confirm-device.rules"):
+        rp = "/tmp/mdadm-files/usr/lib/udev/rules.d/" + rule
+        if os.path.exists(rp):
+            add[("usr/lib/udev/rules.d/" + rule).encode()] = (open(rp, "rb").read(), 0o100644)
     seen = set()
     with open(src, "rb") as f, open(dst, "wb") as out:
         while True:

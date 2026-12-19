@@ -29,6 +29,8 @@ for its public preview releases.
   for vmlinuz+initrd.  Adds dosfstools (mkfs.vfat).
 - v81: initrd runs partx -a/-u and blockdev --rereadpt on md devices after
   mdadm assembly (carrier partition UUID was missing -> dracut emergency).
+- v82: initrd gets mdadm udev rules; on missing carrier it prints mdstat,
+  /dev/md*, /dev/disk/by-uuid, /proc/partitions to console and waits for a photo.
 
 ## [0.1.0-alpha.2] — 2026-12-18 — pre-release
 

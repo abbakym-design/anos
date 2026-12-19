@@ -40,7 +40,22 @@ if [ -x /usr/sbin/mdadm ]; then
     udevadm trigger --action=change --subsystem-match=block >/dev/null 2>&1 || true
     udevadm settle --timeout=20 || true
 fi
-udevadm wait --timeout=30 "$device"
+if ! udevadm wait --timeout=30 "$device"; then
+    {
+        printf '\033[2J\033[H'
+        echo "ANOS ATTACH ERROR: carrier device missing: $device"
+        echo "--- /proc/mdstat"
+        cat /proc/mdstat
+        echo "--- /dev/md*"
+        ls -l /dev/md* 2>&1
+        echo "--- /dev/disk/by-uuid"
+        ls /dev/disk/by-uuid 2>&1
+        echo "--- /proc/partitions"
+        cat /proc/partitions
+    } > /dev/console
+    sleep 600
+    exit 1
+fi
 mkdir -m 0700 "$point"
 mount -t ext4 -o ro,nosuid,nodev,noexec "$device" "$point"
 loop=
