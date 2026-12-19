@@ -14,6 +14,9 @@ for its public preview releases.
   the carrier, mdadm udev rules.
 - v75: storage diagnostics (lsblk, mdstat, mdadm verbose/detail-platform,
   dmesg) printed automatically when no partitions are visible.
+- v76: full diagnostics are saved as ANOS-DIAG.TXT on the installer FAT ESP
+  (screen scrollback is unavailable on S5); consoleblank=0 in the installer
+  boot entry.
 
 ## [0.1.0-alpha.2] — 2026-12-18 — pre-release
 

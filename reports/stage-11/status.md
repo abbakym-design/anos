@@ -49,3 +49,5 @@ systemd-boot → vault → complete. gen 297992ff…, root 1492f85c….
 19.12: v74 — S5 BIOS SATA Mode=RAID (Intel IMSM RAID0); v73 не видел диск. Добавлены mdadm/mdmon (root+initrd) и сборка массива перед targets/attach; QEMU: mdadm 4.4 запускается, assemble_raids() OK (no RAID). На реальном массиве — следующий тест.
 
 19.12: v74 на S5 не собрал RAID (тот же no usable partition; только sdc USB). v75: storage_diagnostics при пустом списке (lsblk/mdstat/mdadm verbose/detail-platform/dmesg), чтобы увидеть причину; напомнить про Fast Startup выкл. Windows.
+
+19.12: v76 — при отсутствии разделов пишет полную диагностику в ANOS-DIAG.TXT на FAT ESP установочной флешки (скролл на S5 не работает); consoleblank=0; QEMU-проверено, файл создаётся. Далее: загрузить S5 v76 → забрать ANOS-DIAG.TXT.

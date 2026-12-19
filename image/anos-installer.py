@@ -68,50 +68,116 @@ def assemble_raids():
     time.sleep(1)
 
 
+def _diag_cmd(argv, timeout=20):
+    try:
+        result = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                text=True, timeout=timeout)
+        return "$ %s\nrc=%s\n%s\n" % (" ".join(argv), result.returncode,
+                                      (result.stdout or "").strip())
+    except (OSError, subprocess.TimeoutExpired) as error:
+        return "$ %s\nERROR: %s\n" % (" ".join(argv), error)
+
+
+def _save_diag_to_live_esp(filename, text):
+    """Write text onto the FAT ESP of the live USB installer. Return its path."""
+    try:
+        mounts = Path("/proc/mounts").read_text().splitlines()
+    except OSError:
+        return None
+    source = None
+    for line in mounts:
+        parts = line.split()
+        if len(parts) >= 2 and parts[1] == "/run/anos-firmware":
+            source = parts[0]
+            break
+    if not source:
+        return None
+    try:
+        source = str(Path(source).resolve())
+    except OSError:
+        return None
+    esp = None
+    for disk in lsblk().get("blockdevices", []):
+        children = disk.get("children", []) or []
+        if any((c.get("path") or "") == source for c in children):
+            for child in children:
+                if (child.get("fstype") or "").lower() in ("vfat", "fat", "fat32"):
+                    esp = child.get("path") or ("/dev/" + child.get("name", ""))
+                    break
+            break
+    if not esp:
+        return None
+    place = tempfile.mkdtemp(prefix="anos-diag-", dir="/run")
+    mounted = False
+    try:
+        mount = subprocess.run(["mount", "-o", "rw", esp, place], stdout=subprocess.PIPE,
+                               stderr=subprocess.STDOUT, text=True, timeout=20)
+        if mount.returncode:
+            return None
+        mounted = True
+        target = Path(place) / filename
+        target.write_text(text, encoding="utf-8")
+        with target.open("rb") as f:
+            os.fsync(f.fileno())
+        return esp + " → " + filename
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    finally:
+        if mounted:
+            subprocess.run(["umount", place], stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, timeout=20)
+        try:
+            os.rmdir(place)
+        except OSError:
+            pass
+
+
 def storage_diagnostics():
-    """Print compact storage info when no usable partitions are visible."""
+    """Collect full storage diagnostics and save them on the live USB ESP.
+
+    Screen scrollback is not reliably available on the Aspire S5, so the
+    file is the primary interface: ANOS-DIAG.TXT at the root of the FAT ESP.
+    """
     say()
     say("=== Storage diagnostics ===")
+    lines = ["ANOS installer storage diagnostics", time.strftime("%Y-%m-%d %H:%M:%S %Z")]
     try:
-        result = subprocess.run(["lsblk", "-a", "-o",
-                                 "NAME,MAJ:MIN,SIZE,TYPE,FSTYPE,MOUNTPOINTS"],
-                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                text=True, timeout=15)
-        say(result.stdout.rstrip()[-1800:])
-    except (OSError, subprocess.TimeoutExpired) as error:
-        say("lsblk: %s" % error)
-    try:
-        mdstat = Path("/proc/mdstat").read_text().strip().replace("\n", " | ")
+        lines.append("cmdline: " + Path("/proc/cmdline").read_text().strip())
     except OSError:
-        mdstat = "unreadable"
-    say("mdstat: " + mdstat[-600:])
+        pass
+    lines.append(_diag_cmd(["lsblk", "-a", "-b", "-o",
+                            "NAME,MAJ:MIN,SIZE,TYPE,FSTYPE,MOUNTPOINTS,PTTYPE"]))
+    for proc in ("/proc/mdstat", "/proc/partitions"):
+        try:
+            lines.append("--- %s ---\n%s" % (proc, Path(proc).read_text().strip()))
+        except OSError:
+            pass
+    lines.append("--- /dev/md* ---\n" + "\n".join(str(p) for p in sorted(Path("/dev").glob("md*"))))
+    lines.append("--- /sys/block ---\n" + " ".join(sorted(p.name for p in Path("/sys/block").glob("*"))))
     mdadm = "/usr/sbin/mdadm"
     if Path(mdadm).exists():
-        try:
-            result = subprocess.run([mdadm, "--assemble", "--scan", "--run",
-                                     "--verbose"], stdout=subprocess.PIPE,
-                                    stderr=subprocess.STDOUT, text=True,
-                                    timeout=30)
-            say("mdadm scan rc=%s: %s" % (result.returncode,
-                                              (result.stdout or "").strip()[-1200:]))
-            result = subprocess.run([mdadm, "--detail-platform"],
-                                    stdout=subprocess.PIPE,
-                                    stderr=subprocess.STDOUT, text=True,
-                                    timeout=30)
-            say("mdadm platform rc=%s: %s" % (result.returncode,
-                                                 (result.stdout or "").strip()[-800:]))
-        except (OSError, subprocess.TimeoutExpired) as error:
-            say("mdadm: %s" % error)
+        lines.append(_diag_cmd([mdadm, "--assemble", "--scan", "--run", "--verbose"], 30))
+        lines.append(_diag_cmd([mdadm, "--detail-platform"], 30))
+        lines.append(_diag_cmd([mdadm, "--detail", "--scan"], 30))
+        for dev in ("/dev/md/imsm0", "/dev/md127", "/dev/md126"):
+            if Path(dev).exists():
+                lines.append(_diag_cmd([mdadm, "--detail", dev], 30))
+        for dev in ("/dev/sda", "/dev/sdb"):
+            if Path(dev).exists():
+                lines.append(_diag_cmd([mdadm, "--examine", dev], 30))
     try:
-        log = subprocess.run(["dmesg"], stdout=subprocess.PIPE,
-                             stderr=subprocess.DEVNULL, text=True,
-                             timeout=10).stdout.splitlines()
-        filtered = [line for line in log if any(key in line.lower() for key in
-                    ("ahci", "ata", "sda", "sdb", "sdc", "raid", "md/", " md "))]
-        say("dmesg (filtered):")
-        say("\n".join(filtered[-16:])[-1800:])
+        dmesg = subprocess.run(["dmesg"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                               text=True, timeout=15).stdout.splitlines()
+        lines.append("--- dmesg (last 500 lines) ---\n" + "\n".join(dmesg[-500:]))
     except (OSError, subprocess.TimeoutExpired) as error:
-        say("dmesg: %s" % error)
+        lines.append("dmesg: %s" % error)
+    log = "\n\n".join(lines) + "\n"
+    where = _save_diag_to_live_esp("ANOS-DIAG.TXT", log)
+    if where:
+        say("Diagnostics saved to USB ESP: %s" % where)
+        say("Power off the S5, move the USB stick to the Mac and copy ANOS-DIAG.TXT.")
+    else:
+        say("Could not write diagnostics to the live USB ESP.")
     say("=== End storage diagnostics ===")
 
 
