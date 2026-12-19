@@ -3,10 +3,10 @@
 # Run as administrator.  Options are read from the environment.
 set -euo pipefail
 
-IMG="${ANOS_IMG:-/Users/Pavel/KIMI/newmain/ANOS-final/image/out/anos-installer-v79.img}"
+IMG="${ANOS_IMG:-/Users/Pavel/KIMI/newmain/ANOS-final/image/out/anos-installer-v80.img}"
 DISK="${ANOS_DISK:-/dev/disk4}"
 RAWDEV="/dev/r${DISK#/dev/}"
-EXPECT="51b1d73808d89fa32f07e6e3f0e56d2ac693741cb543a9f29db75f0ce66a7e11"
+EXPECT="cd47f68d8713c4677950e5e9e432e95442aeb7be01c4e22f6aaa97c38ad9231d"
 
 [ -f "$IMG" ] || { echo "NO_IMAGE $IMG"; exit 2; }
 [ -c "$RAWDEV" ] || { echo "NO_RAWDEV $RAWDEV"; exit 2; }

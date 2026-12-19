@@ -436,6 +436,62 @@ def disk_tools(items):
     say("Shrink complete. A new ANOS partition was created; select it in the list.")
 
 
+def prepare_anos_esp(items):
+    """Format a selected (large enough) partition FAT32 and flag it ESP.
+
+    Needed when the existing Windows ESP is too small for kernel + initrd.
+    The partition contents are destroyed; the user must confirm.
+    """
+    say()
+    say("Prepare a dedicated ANOS ESP (a FAT32 boot partition). "
+        "The chosen partition is FORMATTED and all its data is lost.")
+    for i, item in enumerate(items, 1):
+        say("  %d) %s  %s  %s  %s" % (i, item["path"], gib(item["size"]),
+                                      item["fstype"] or "no filesystem",
+                                      item["label"] or "-"))
+    while True:
+        answer = ask("Select partition for ANOS ESP (empty = cancel)", "")
+        if not answer:
+            return
+        try:
+            chosen = items[int(answer) - 1]
+            break
+        except (ValueError, IndexError):
+            say("Invalid selection.")
+    if int(chosen.get("size") or 0) < 300 * 1024 * 1024:
+        say("That partition is too small for an ANOS ESP (need at least 300 MiB).")
+        return
+    if ask("Type FORMAT to continue").upper() != "FORMAT":
+        say("Cancelled. Nothing changed.")
+        return
+    result = subprocess.run(["/usr/sbin/mkfs.vfat", "-F", "32", "-n", "ANOSESP",
+                             chosen["path"]], stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT, text=True)
+    say((result.stdout or "").strip()[-800:])
+    if result.returncode:
+        say("mkfs.vfat failed; nothing else changed.")
+        return
+    disk = _disk_parent(chosen)
+    suffix = re.search(r"(\d+)$", chosen.get("name", ""))
+    if not disk or not suffix:
+        say("Cannot determine parent disk / partition number.")
+        return
+    diskpath = disk.get("path") or ("/dev/" + disk.get("name", ""))
+    p = subprocess.run(["/usr/sbin/parted", "-s", diskpath, "set",
+                        suffix.group(1), "esp", "on"], stdout=subprocess.PIPE,
+                       stderr=subprocess.STDOUT, text=True)
+    say((p.stdout or "").strip()[-500:])
+    if p.returncode:
+        say("FAT32 is written but the ESP GPT flag could not be set.")
+    subprocess.run(["/usr/sbin/partprobe", diskpath], stdout=subprocess.DEVNULL,
+                   stderr=subprocess.DEVNULL)
+    subprocess.run(["udevadm", "settle", "--timeout=20"], timeout=25,
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(1)
+    say("Dedicated ANOS ESP ready: %s (label ANOSESP)." % chosen["path"])
+    say("Now select your ANOS data partition (the new ~12 GiB one) in the list.")
+
+
 def choose_target(items):
     say("Available partitions (other partitions are not touched):")
     for i, item in enumerate(items, 1):
@@ -445,9 +501,12 @@ def choose_target(items):
     if not items:
         say("No usable partition found.")
     while True:
-        answer = ask("Select partition number (D = disk tools)", "1" if items else "D")
+        answer = ask("Select partition number (D = disk tools, E = prepare ANOS ESP)", "1" if items else "D")
         if answer.strip().upper() in ("D", "TOOLS", "DISKTOOLS"):
             return None
+        if answer.strip().upper() in ("E", "ESP"):
+            prepare_anos_esp(items)
+            continue
         try:
             return items[int(answer) - 1]
         except (ValueError, IndexError):
@@ -653,11 +712,13 @@ def install(target, pin, key):
             # Установочный носитель: ESP — первый vfat-раздел на том же диске,
             # если он уже есть; иначе установка продолжается без EFI-загрузчика.
             parent = _disk_parent(target)
-            esp_path = None
-            for child in (parent or {}).get("children", []):
-                if (child.get("fstype") or "") in ("vfat", "fat", "fat32"):
-                    esp_path = child.get("path") or child.get("name")
-                    break
+            children = (parent or {}).get("children", [])
+            vfat = [c for c in children
+                    if (c.get("fstype") or "") in ("vfat", "fat", "fat32")]
+            preferred = [c for c in vfat
+                         if (c.get("label") or "").upper() == "ANOSESP"]
+            esp = (preferred or vfat or [None])[0]
+            esp_path = (esp.get("path") or esp.get("name")) if esp else None
             if not esp_path:
                 say("No EFI System Partition found. Install the bootloader manually.")
             else:

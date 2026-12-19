@@ -24,6 +24,9 @@ for its public preview releases.
   sda→md126→md126p4 and were missed by one-level targets()/parent lookups.
 - v79: parted resizepart runs on a pseudo-TTY and answers "Yes" to its
   shrink warning (script mode returned UNHANDLED and aborted the resize).
+- v80: menu option E prepares a dedicated ANOS ESP (mkfs.vfat, ANOSESP label,
+  ESP flag); install prefers it because the 100MB Windows ESP is too small
+  for vmlinuz+initrd.  Adds dosfstools (mkfs.vfat).
 
 ## [0.1.0-alpha.2] — 2026-12-18 — pre-release
 

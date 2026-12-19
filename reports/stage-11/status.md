@@ -57,3 +57,5 @@ systemd-boot → vault → complete. gen 297992ff…, root 1492f85c….
 19.12: получен ANOS-DIAG.TXT (с ext4 carrier! ESP-запись снова не удалась): md126 active raid0 с md126p1..6 (C=103.0GiB ntfs). Причина — targets/_disk_parent смотрели только первого уровня; v78 рекурсивный обход md126 → p4. Выбор 103.0 GiB + D.
 
 19.12: v78 дошли до D→C→12→SHRINK: ntfsresize успешно (91.0 GiB), но parted -s не принял YES_NO warning (UNHANDLED). v79 — parted на PTY с ответом Yes; QEMU-тест успешен (vdb1 200→99 MiB). C: уже усажен, партиция нет; повторить D→C→12 на v79 → p7.
+
+19.12: v79 D→C→12→SHRINK успешно (p7 12GiB), install упал на ENOSPC при копировании initrd в 100MB Windows ESP. v80: пункт E — подготовить отдельный ANOS ESP (p6 15.2GiB recovery → mkfs.vfat ANOSESP+esp flag), install предпочитает его; mkfs.vfat добавлен.
