@@ -65,3 +65,5 @@ systemd-boot → vault → complete. gen 297992ff…, root 1492f85c….
 19.12: v81 переустановлен — снова dracut emergency; в F12 две ANOS (дубликаты). v82: mdadm udev rules добавлены в initrd; при таймауте carrier — очищенный экран с mdstat/by-uuid/partitions + sleep 600 для фото.
 
 19.12: найдена причина неработающего partx в initrd: set -efu включает noglob (-f), цикл for md in /sys/block/md* был литералом → v81/82 правки не исполнялись. v83: set +f вокруг цикла. Диск был полон; старые installer images удалены (свободно ~40G).
+
+19.12: v83 загрузился на реальном S5 (ANOS заработал). v84: USB-импорт через выбор файла (любая флешка/имя), удалён ANOSVPN special-case; loader timeout 5 + копия EFI/Microsoft для Windows Boot Manager; удаление дублей ANOS. Требуется переустановка p7 с v84.

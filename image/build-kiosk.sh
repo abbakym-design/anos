@@ -35,8 +35,6 @@ install -d "$opt/apps/ai-shell" "$opt/agent/opencode" "$opt/services/mcp/browser
     "$opt/tests/fixtures" "$opt/bin" "$tree/etc/sysusers.d" \
     "$tree/etc/systemd/system/multi-user.target.wants" "$tree/etc/polkit-1/rules.d"
 install -m 644 "$root/image/49-anos-network.rules" "$tree/etc/polkit-1/rules.d/49-anos-network.rules"
-install -D -m 644 "$root/image/85-anos-vpn-usb.rules" "$tree/etc/udev/rules.d/85-anos-vpn-usb.rules"
-install -D -m 644 "$root/image/run-anos-import.mount" "$tree/etc/systemd/system/run-anos-import.mount"
 install -D -m 644 "$root/image/anos-import.conf" "$tree/etc/tmpfiles.d/anos-import.conf"
 install -D -m 644 "$root/image/anos-acer-wifi.conf" "$tree/etc/modules-load.d/anos-acer-wifi.conf"
 install -D -m 644 "$root/image/anos-keyboard.conf" "$tree/etc/systemd/system/anos-kiosk.service.d/keyboard.conf"

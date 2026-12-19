@@ -376,6 +376,7 @@ setupAction('join', async () => {
   return result;
 });
 async function reportVpn(result) {
+  if (result?.canceled) return result;
   if (!result?.error) {
     setupMessage.textContent = 'Hiddify запускается. Выполняется проверка OpenCode.';
     await refreshNetwork();
@@ -455,7 +456,9 @@ setupAction('save-provider', async () => {
 });
 setupAction('import-provider', async () => {
   byId('provider-key').value = '';
-  return displayProvider(await window.shell.importProvider());
+  const result = await window.shell.importProvider();
+  if (result?.canceled) return result;
+  return displayProvider(result);
 });
 function keepSettings() {
   allowAutoEntry = false;

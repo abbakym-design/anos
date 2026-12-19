@@ -595,12 +595,46 @@ def write_loader(esp, carrier_uuid, generation, root_sha):
         "anos.root_sha256=%s console=tty0 console=ttyS0,115200"
         % (generation, carrier_uuid, root_sha)
     )
-    (esp / "loader/loader.conf").write_text("default anos\n", encoding="utf-8")
+    (esp / "loader/loader.conf").write_text("default anos\ntimeout 5\nauto-entries yes\n", encoding="utf-8")
     (esp / "loader/entries/anos.conf").write_text(
         "title ANOS\nlinux /ANOS/vmlinuz\ninitrd /ANOS/initrd.img\noptions %s\n" % options,
         encoding="utf-8")
     return "EFI/ANOS/BOOTX64.EFI"
 
+
+
+def copy_windows_boot_manager(esp_dir, parent, esp_path, work):
+    """Copy Windows Boot Manager + BCD from the old ESP for the boot menu."""
+    if not parent:
+        return False
+    for child in parent.get("children", []) or []:
+        path = child.get("path") or child.get("name")
+        if path == esp_path or (child.get("fstype") or "") not in ("vfat", "fat", "fat32"):
+            continue
+        point = Path(work) / "windows-esp"
+        if point.exists():
+            continue
+        point.mkdir()
+        result = subprocess.run(["mount", "-o", "ro", path, str(point)],
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        try:
+            if result.returncode == 0:
+                source = point / "EFI/Microsoft"
+                if (source / "Boot/bootmgfw.efi").is_file():
+                    destination = esp_dir / "EFI/Microsoft"
+                    shutil.copytree(source, destination, dirs_exist_ok=True)
+                    say("Windows Boot Manager files copied for the boot menu.")
+                    return True
+        finally:
+            if result.returncode == 0:
+                subprocess.run(["umount", str(point)], stdout=subprocess.DEVNULL,
+                               stderr=subprocess.DEVNULL)
+            try:
+                point.rmdir()
+            except OSError:
+                pass
+    say("Windows Boot Manager not found on another ESP; the menu has ANOS only.")
+    return False
 
 
 def register_uefi_boot_entry(parent, esp_path, entry):
@@ -625,6 +659,16 @@ def register_uefi_boot_entry(parent, esp_path, entry):
         say("UEFI boot entry 'ANOS' registered in NVRAM.")
         show = subprocess.run([tool], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                               text=True, check=False).stdout or result.stdout or ""
+        names = re.findall(r"^Boot([0-9A-Fa-f]{4})\*?\s+ANOS(?:\s|$)", show, re.M)
+        if len(names) > 1:
+            keep = names[-1]
+            for number in names:
+                if number != keep:
+                    subprocess.run([tool, "--delete", number], stdout=subprocess.DEVNULL,
+                                   stderr=subprocess.DEVNULL)
+            say("Removed %d duplicate ANOS boot entries." % (len(names) - 1))
+            show = subprocess.run([tool], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                  text=True, check=False).stdout or ""
         number = re.search(r"^Boot([0-9A-Fa-f]{4})\*?\s+ANOS(?:\s|$)", show, re.M)
         order = re.search(r"^BootOrder:\s*([0-9A-Fa-f,]+)", show, re.M)
         if number and order:
@@ -728,6 +772,7 @@ def install(target, pin, key):
                 try:
                     entry = write_loader(esp_dir, carrier_uuid, generation, root_sha)
                     say("UEFI boot entry files: %s" % entry)
+                    copy_windows_boot_manager(esp_dir, parent, esp_path, work)
                     register_uefi_boot_entry(parent, esp_path, entry)
                 finally:
                     run("umount", str(esp_dir))

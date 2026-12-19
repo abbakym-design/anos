@@ -3,10 +3,10 @@
 const { app, BrowserWindow, dialog, ipcMain, powerMonitor, session } = require('electron');
 const { spawn } = require('node:child_process');
 const { once } = require('node:events');
-const { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } = require('node:fs');
+const { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } = require('node:fs');
 const { createServer } = require('node:net');
 const { tmpdir, userInfo } = require('node:os');
-const { join, resolve } = require('node:path');
+const { dirname, join, resolve, sep } = require('node:path');
 const { createSetup } = require('./setup.cjs');
 const { modelFor, models, modelCommand, selectModel, fallbackFor, checkConsoleKey } = require('./provider.cjs');
 const { startOpenCodeServer } = require('./opencode-server.cjs');
@@ -300,6 +300,22 @@ app.whenReady().then(async () => {
   });
   const journal = readVaultState(vault, 'journal.json', []);
   const usbInventory = process.env.ANOS_USB_INVENTORY || '/run/anos-usb/inventory.json';
+  async function pickUsbFile(title) {
+    const usbRoot = resolve(dirname(usbInventory));
+    const volumes = usbFiles(usbInventory);
+    const start = volumes.length ? join(usbRoot, 'vol-' + volumes[0].id) : usbRoot;
+    const result = await dialog.showOpenDialog(win, {
+      title, defaultPath: start, properties: ['openFile'], buttonLabel: 'Выбрать',
+    });
+    if (result.canceled || !result.filePaths?.length) return { canceled: true };
+    try {
+      const picked = realpathSync(result.filePaths[0]);
+      if (!picked.startsWith(usbRoot + sep)) return { error: 'Выберите файл с USB-флешки.' };
+      return { path: picked };
+    } catch {
+      return { error: 'Не удалось открыть выбранный файл.' };
+    }
+  }
   let latestUSB = '';
   let printer;
   const demoReceipts = new Set();
@@ -441,9 +457,11 @@ app.whenReady().then(async () => {
     stop('Подключение меняется');
     return setup.connectVpn(url);
   });
-  setupHandler('setup:import-vpn', () => {
+  setupHandler('setup:import-vpn', async () => {
+    const picked = await pickUsbFile('Файл подписки Hiddify — выберите файл на USB-флешке');
+    if (picked.canceled || picked.error) return picked;
     stop('Подключение меняется');
-    return setup.importVpn();
+    return setup.importVpn(picked.path);
   });
   setupHandler('setup:disconnect-vpn', () => {
     stop('Подключение меняется');
@@ -471,8 +489,10 @@ app.whenReady().then(async () => {
   }
   setupHandler('setup:provider', setProvider);
   setupHandler('setup:provider-status', providerStatus);
-  setupHandler('setup:import-provider', () => {
-    const key = setup.readOpenCodeKey();
+  setupHandler('setup:import-provider', async () => {
+    const picked = await pickUsbFile('Файл ключа OpenCode — выберите файл на USB-флешке');
+    if (picked.canceled || picked.error) return picked;
+    const key = setup.readOpenCodeKey(picked.path);
     return key ? setProvider('key', key) : { error: 'Файл ключа пуст.' };
   });
   setupHandler('setup:verify-provider', async () => {

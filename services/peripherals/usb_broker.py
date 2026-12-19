@@ -14,7 +14,6 @@ FORMATS = {".jpg", ".jpeg", ".pdf", ".mp4"}
 MAX_SIZE = 16 * 1024 * 1024
 MOUNT_OPTIONS = {"ro", "nosuid", "nodev", "noexec"}
 ROOT = Path("/run/anos-usb")
-ANOSVPN_MOUNT = Path("/run/anos/import")
 
 
 def read_devices(rows, transport=None):
@@ -25,21 +24,10 @@ def read_devices(rows, transport=None):
         yield from read_devices(row.get("children", []), mode)
 
 
-def anosvpn_volume(row):
-    return (row.get("type") == "part"
-            and re.fullmatch(r"/dev/sd[a-z]+[0-9]+", row.get("name", "")) is not None
-            and row.get("fstype") == "vfat"
-            and (row.get("label") or "").upper() == "ANOSVPN"
-            and str(ANOSVPN_MOUNT) in (row.get("mountpoints") or [])
-            and checked_mount(str(ANOSVPN_MOUNT)))
-
-
 def safe_volume(row):
     name = row.get("name", "")
     if re.fullmatch(r"/dev/sd[a-z]+[0-9]*", name) is None:
         return False
-    if (row.get("label") or "").upper() == "ANOSVPN":
-        return anosvpn_volume(row)
     return row.get("fstype") in DRIVERS
 
 
@@ -113,14 +101,6 @@ def run():
         for key, row in present.items():
             if key in active or len(active) >= 6:
                 continue
-            if (row.get("label") or "").upper() == "ANOSVPN":
-                if not anosvpn_volume(row):
-                    continue
-                volume_id = uuid.uuid4().hex
-                point = ROOT / ("vol-" + volume_id)
-                point.symlink_to(ANOSVPN_MOUNT, target_is_directory=True)
-                active[key] = (point, volume_id, False)
-                continue
             mounted = [Path(point) for point in (row.get("mountpoints") or []) if point]
             for point in mounted:
                 if point.parent == ROOT and re.fullmatch(r"vol-[a-f0-9]{32}", point.name) and checked_mount(point):
@@ -142,15 +122,7 @@ def run():
         for key, (point, volume_id, owned_mount) in active.items():
             label = present[key].get("label") or "USB"
             try:
-                if label.upper() == "ANOSVPN":
-                    row = present[key]
-                    if (not anosvpn_volume(row) or not point.is_symlink()
-                            or point.resolve(strict=True) != ANOSVPN_MOUNT):
-                        continue
-                    view = inventory(point, label, volume_id, allowed_formats={".pdf"},
-                                     mountpoint=ANOSVPN_MOUNT, count_only_allowed=True)
-                else:
-                    view = inventory(point, label, volume_id)
+                view = inventory(point, label, volume_id)
             except OSError:
                 continue
             if view is not None:

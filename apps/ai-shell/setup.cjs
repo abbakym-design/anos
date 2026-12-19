@@ -18,7 +18,6 @@ const hiddifyProxy = 'http://127.0.0.1:' + proxyPort;
 const hiddify = process.env.ANOS_HIDDIFY || '/opt/anos/bin/hiddify-core';
 const nmcli = '/usr/bin/nmcli';
 const subscriptionLimit = 65_536;
-const usbImportDirectory = '/run/anos/import';
 
 function splitFields(line) {
   return [...line.matchAll(/((?:\\.|[^:\\])*)(?::|$)/g)]
@@ -66,19 +65,20 @@ function wifiHardwareStatus() {
   }).join(' ');
 }
 
-function readUsbImport(filename, maxBytes) {
+function readUsbFile(filePath, maxBytes) {
+  if (typeof filePath !== 'string' || !filePath) throw new Error('Файл не выбран.');
   let descriptor;
   try {
-    descriptor = openSync(join(usbImportDirectory, filename),
+    descriptor = openSync(filePath,
       constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   } catch {
-    throw new Error('Вставьте флешку ANOSVPN с файлом ' + filename + ' и повторите импорт.');
+    throw new Error('Не удалось открыть выбранный файл. Выберите файл на подключённой USB-флешке.');
   }
   try {
     const file = fstatSync(descriptor);
-    if (!file.isFile() || file.size > maxBytes) throw new Error('Проверьте размер и формат файла ' + filename + '.');
+    if (!file.isFile() || file.size > maxBytes) throw new Error('Проверьте размер и формат выбранного файла.');
     const buffer = Buffer.alloc(file.size);
-    if (readSync(descriptor, buffer) !== file.size) throw new Error('Не удалось прочитать файл ' + filename + '.');
+    if (readSync(descriptor, buffer) !== file.size) throw new Error('Не удалось прочитать выбранный файл.');
     return buffer.toString('utf8');
   } finally {
     closeSync(descriptor);
@@ -293,8 +293,8 @@ function createSetup(runtime, probeSession, externalProxy, vault) {
       writeVaultState(vault, 'vpn.json', null);
     },
     initialStatus: () => ({ ...snapshot(), ready: false, message: snapshotLinks().link ? 'Проверка подключения к OpenCode…' : 'Нет сети. Подключите кабель или выберите Wi-Fi.' }),
-    importVpn: () => connectVpn(readUsbImport('hiddify.txt', subscriptionLimit)),
-    readOpenCodeKey: () => readUsbImport('opencode.txt', 1024).trim(),
+    importVpn: filePath => connectVpn(readUsbFile(filePath, subscriptionLimit)),
+    readOpenCodeKey: filePath => readUsbFile(filePath, 1024).trim(),
   };
 }
 

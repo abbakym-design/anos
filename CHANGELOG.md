@@ -33,6 +33,9 @@ for its public preview releases.
   /dev/md*, /dev/disk/by-uuid, /proc/partitions to console and waits for a photo.
 - v83: wrap the initrd md* rescan loop with `set +f` (set -efu enables
   noglob, so the loop never expanded and partx was not executed).
+- v84: USB VPN/OpenCode import via user file picker (any USB label/filename;
+  ANOSVPN fixed-label mount removed); systemd-boot menu timeout plus a copied
+  Windows Boot Manager entry; duplicate ANOS NVRAM entries are removed.
 
 ## [0.1.0-alpha.2] — 2026-12-18 — pre-release
 
