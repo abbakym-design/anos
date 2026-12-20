@@ -75,3 +75,5 @@ systemd-boot → vault → complete. gen 297992ff…, root 1492f85c….
 20.12: v86 дважды поставлен, Wi-Fi есть, SSH-строки нет. USB подтверждён как v86. Причина: /etc/anos-ssh 0700 → anos-kiosk existsSync false → sshAddress undefined. v87: dir 0755, sshAddress без existsSync (любой IPv4). Ждём установку v87 и IP для SSH.
 
 20.12: SSH 192.168.50.102 отвечает, но Permission denied (publickey): authorized_keys не записали (неверный путь ~/.ssh в build). v88: правильный путь, файл 87B. Ждём установки v88 для SSH-диагностики VPN/OpenCode.
+
+20.12: предложение по штатным обновлениям — reports/stage-11/update-proposal.md (нет update.json/UI, TLS off, delta base, staging /run, GitHub Releases).
