@@ -83,3 +83,5 @@ systemd-boot → vault → complete. gen 297992ff…, root 1492f85c….
 20.12: ПЕРВЫЙ РЕАЛЬНЫЙ OTA S5: v88→v89 через LAN; confirm после PIN, v88 удалён, v89 активен. По пути исправлены: рекурсивный _vfat_partitions (md126p8) и per-generation initrd/ vmlinuz в ESP (systemd_boot_sync). Опубликован GitHub release anos-updates; update.json прописан; check по HTTPS → current v89.
 
 20.12: v90 = v89 + UI блок «Обновление ANOS» (IPC status/check/install/reboot через anos-root), /etc/anos/update.json по умолчанию GitHub; ассеты anos-updates заменены на v90 (check v89→доступно v90). Ждём PIN для install/rollback-теста.
+
+20.12: ОТКАТ ПОДТВЕРЖДЁН на S5: v90 candidate → PIN не вводился → power cycle → v89 (313e), one-shot потреблён. candidate отменён; LAN watcher ждёт PIN для повторного arm v90.
