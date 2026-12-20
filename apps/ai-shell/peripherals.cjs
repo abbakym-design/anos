@@ -11,7 +11,6 @@ const { promisify } = require('node:util');
 
 const run = promisify(execFile);
 const max = 16 * 1024 * 1024;
-const fileTypes = new Set(['.jpg', '.jpeg', '.pdf', '.mp4']);
 
 function endpoint(value, schemes) {
   if (typeof value !== 'string' || value.length > 1000) throw new Error('Проверьте адрес устройства.');
@@ -188,7 +187,7 @@ function usbFiles(inventory) {
       .map(volume => ({ id: volume.id, label: String(volume.label).slice(0, 60), total: volume.total,
         files: volume.files.slice(0, 80).filter(file => typeof file.name === 'string' &&
           file.name.length <= 180 && !/[\/\\\p{Cc}]/u.test(file.name) &&
-          fileTypes.has(extname(file.name).toLowerCase()) && Number.isInteger(file.size) && file.size > 0 && file.size <= max),
+          Number.isInteger(file.size) && file.size > 0 && file.size <= max),
       }));
   } catch { return []; }
 }

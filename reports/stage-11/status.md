@@ -69,3 +69,5 @@ systemd-boot → vault → complete. gen 297992ff…, root 1492f85c….
 19.12: v83 загрузился на реальном S5 (ANOS заработал). v84: USB-импорт через выбор файла (любая флешка/имя), удалён ANOSVPN special-case; loader timeout 5 + копия EFI/Microsoft для Windows Boot Manager; удаление дублей ANOS. Требуется переустановка p7 с v84.
 
 20.12: после v84: меню есть только при выборе ANOS в F12, BootOrder не изменён, 4 ANOS и 2 Windows. Причина: efibootmgr не понимает --bootorder/--delete. v85: -o и -b XXXX -B. USB: обычная панель documents-only; новый диалог импорта проверить.
+
+20.12: v85: меню работает, чистка ANOS — сообщение видел. Флешка после переформатирования видна в диалоге, но VPN/OpenCode не стартуют без ошибки. v86: USB-панель показывает все файлы; SSH возвращён (anos-lab-sshd, старый host key, key-only, Wi-Fi IP в UI). Ждём установку v86 для SSH-диагностики.

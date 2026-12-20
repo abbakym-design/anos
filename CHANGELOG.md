@@ -38,6 +38,8 @@ for its public preview releases.
   Windows Boot Manager entry; duplicate ANOS NVRAM entries are removed.
 - v85: use efibootmgr -o and -b XXXX -B (the long --bootorder/--delete
   options do not exist, so BootOrder and de-duplication silently did not apply).
+- v86: USB panel lists all files (not only PDF/JPG/MP4); restore lab SSH
+  (key-only, old host key) and show Wi-Fi IP in setup for diagnosis.
 
 ## [0.1.0-alpha.2] — 2026-12-18 — pre-release
 

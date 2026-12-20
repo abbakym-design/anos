@@ -103,8 +103,8 @@ function snapshotLinks() {
     return list.length ? disconnected : 'Устройство не найдено';
   };
   const sshAddress = existsSync('/etc/anos-ssh/sshd_config')
-    ? devices.ethernet.flatMap(name => addressesByInterface[name] || [])
-      .find(address => address.family === 'IPv4' && /^192\.168\.50\./.test(address.address))?.address || ''
+    ? Object.values(addressesByInterface).flat()
+      .find(address => address.family === 'IPv4' && !address.internal && !/^169\.254\./.test(address.address))?.address || ''
     : undefined;
   return {
     ethernet: label(devices.ethernet, 'Кабель не подключён'),

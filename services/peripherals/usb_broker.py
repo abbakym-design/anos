@@ -40,30 +40,21 @@ def checked_mount(point):
     return MOUNT_OPTIONS.issubset(options)
 
 
-def inventory(point, label, volume_id, allowed_formats=FORMATS, mountpoint=None,
-              count_only_allowed=False):
-    if not checked_mount(mountpoint or point):
+def inventory(point, label, volume_id):
+    if not checked_mount(point):
         return None
     files = []
-    count = 0
     with os.scandir(point) as directory:
         for index, row in enumerate(directory):
             if index >= 1024:
                 break
             if (not row.name.startswith(".") and row.is_file(follow_symlinks=False)
                     and all(ch.isprintable() for ch in row.name)):
-                if not count_only_allowed:
-                    count += 1
-                suffix = Path(row.name).suffix.lower()
-                if suffix not in allowed_formats or len(files) >= 80:
-                    continue
                 size = row.stat(follow_symlinks=False).st_size
-                if 0 < size <= MAX_SIZE:
-                    if count_only_allowed:
-                        count += 1
+                if 0 < size <= MAX_SIZE and len(files) < 80:
                     files.append({"name": row.name, "size": size})
     files.sort(key=lambda row: row["name"].casefold())
-    return {"id": volume_id, "label": label, "total": count, "files": files}
+    return {"id": volume_id, "label": label, "total": len(files), "files": files}
 
 
 def write_state(volumes, root=ROOT):
