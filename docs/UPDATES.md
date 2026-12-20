@@ -76,3 +76,5 @@ and systemd-boot entries: `arm` adds `anos-candidate.conf` and sets
 `cancel` (or an unconsumed one-shot after a failed boot) leaves the default
 on the previous generation.  A unit test covers this state machine;
 a real reboot cycle is still to be exercised.
+
+In the AI Shell v90+ the «Первый запуск» → «Обновление ANOS» block shows the active version and offers «Проверить обновления», «Установить vN» and «Перезагрузить». The UI calls `anos-update` through the existing `anos-root` broker. Publishing a release: `lab/publish-update-github.sh <version>` replaces the five assets in the rolling `anos-updates` gate.

@@ -1,0 +1,37 @@
+#!/bin/bash
+# Publish built image/out/anos-acer-ab-v<N> as rolling GitHub release anos-updates.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+VER="${1:?usage: publish-update-github.sh VERSION [PACKAGE_DIR]}"
+PKG="${2:-image/out/anos-acer-ab-v$VER}"
+TOK=$(cat .secrets/github-token)
+REPO=abbakym-design/anos
+TAG=anos-updates
+API="https://api.github.com/repos/$REPO"
+for f in manifest.json manifest.sig vmlinuz initrd.img root.delta.gz; do test -f "$PKG/$f"; done
+code=$(curl -sS --max-time 30 -o /tmp/gh-rel.json -w '%{http_code}' -H "Authorization: Bearer $TOK" -H 'Accept: application/vnd.github+json' "$API/releases/tags/$TAG")
+if [ "$code" = 404 ]; then
+  curl -sS --max-time 30 -X POST -H "Authorization: Bearer $TOK" -H 'Accept: application/vnd.github+json' -H 'Content-Type: application/json' \
+    -d '{"tag_name":"anos-updates","target_commitish":"main","name":"ANOS update channel","body":"Rolling signed A/B update channel. Assets replaced per release; verify manifest.json + manifest.sig.","prerelease":true}' \
+    "$API/releases" -o /tmp/gh-rel.json
+else
+  test "$code" = 200
+fi
+RID=$(python3 -c 'import json;print(json.load(open("/tmp/gh-rel.json"))["id"])')
+python3 -c 'import json; d=json.load(open("/tmp/gh-rel.json")); print("\n".join(str(a["id"]) for a in d.get("assets",[])))' > /tmp/gh-asset-ids
+while read -r id; do [ -n "$id" ] || continue; curl -sS --max-time 30 -o /dev/null -X DELETE -H "Authorization: Bearer $TOK" "$API/releases/assets/$id"; done < /tmp/gh-asset-ids
+for f in manifest.json manifest.sig vmlinuz initrd.img root.delta.gz; do
+  out=$(curl -sS --max-time 300 -o /tmp/gh-asset.json -w '%{http_code}' -X POST -H "Authorization: Bearer $TOK" \
+    -H 'Content-Type: application/octet-stream' --data-binary "@$PKG/$f" \
+    "https://uploads.github.com/repos/$REPO/releases/$RID/assets?name=$f")
+  echo "$f -> $out"
+  test "$out" = 201
+done
+for i in 1 2 3 4 5 6; do
+  code=$(curl -sS -L --max-time 60 -o /tmp/gh-man-served -w '%{http_code}' "https://github.com/$REPO/releases/download/$TAG/manifest.json")
+  echo "url try $i: $code"
+  [ "$code" = 200 ] && break
+  sleep 10
+done
+cmp -s /tmp/gh-man-served "$PKG/manifest.json"
+echo "Published update channel $TAG: $PKG"
