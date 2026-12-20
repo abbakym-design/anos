@@ -42,6 +42,8 @@ for its public preview releases.
   (key-only, old host key) and show Wi-Fi IP in setup for diagnosis.
 - v87: make /etc/anos-ssh 0755 (anos-kiosk could not existsSync it at 0700)
   and always compute the SSH IPv4 for display.
+- v88: write authorized_keys from the real ~/.ssh path (v87 build had a bogus
+  path so root publickey auth was denied).
 
 ## [0.1.0-alpha.2] — 2026-12-18 — pre-release
 
