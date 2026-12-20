@@ -328,7 +328,7 @@ function displayNetwork(result) {
   byId('ethernet').textContent = 'Кабель · ' + result.ethernet;
   const ssh = byId('lab-ssh');
   ssh.hidden = result.sshAddress === undefined;
-  ssh.textContent = result.sshAddress ? 'SSH · root@' + result.sshAddress : 'SSH · подключите Ethernet';
+  ssh.textContent = result.sshAddress ? 'SSH · root@' + result.sshAddress : 'SSH · подключите Wi-Fi или Ethernet';
   byId('wifi').textContent = 'Wi-Fi · ' + result.wifi;
   byId('vpn').textContent = result.hiddifyAvailable ? result.vpn : 'Клиент в образе отсутствует';
   byId('connection-status').textContent = result.message;

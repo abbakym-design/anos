@@ -40,6 +40,8 @@ for its public preview releases.
   options do not exist, so BootOrder and de-duplication silently did not apply).
 - v86: USB panel lists all files (not only PDF/JPG/MP4); restore lab SSH
   (key-only, old host key) and show Wi-Fi IP in setup for diagnosis.
+- v87: make /etc/anos-ssh 0755 (anos-kiosk could not existsSync it at 0700)
+  and always compute the SSH IPv4 for display.
 
 ## [0.1.0-alpha.2] — 2026-12-18 — pre-release
 

@@ -71,3 +71,5 @@ systemd-boot → vault → complete. gen 297992ff…, root 1492f85c….
 20.12: после v84: меню есть только при выборе ANOS в F12, BootOrder не изменён, 4 ANOS и 2 Windows. Причина: efibootmgr не понимает --bootorder/--delete. v85: -o и -b XXXX -B. USB: обычная панель documents-only; новый диалог импорта проверить.
 
 20.12: v85: меню работает, чистка ANOS — сообщение видел. Флешка после переформатирования видна в диалоге, но VPN/OpenCode не стартуют без ошибки. v86: USB-панель показывает все файлы; SSH возвращён (anos-lab-sshd, старый host key, key-only, Wi-Fi IP в UI). Ждём установку v86 для SSH-диагностики.
+
+20.12: v86 дважды поставлен, Wi-Fi есть, SSH-строки нет. USB подтверждён как v86. Причина: /etc/anos-ssh 0700 → anos-kiosk existsSync false → sshAddress undefined. v87: dir 0755, sshAddress без existsSync (любой IPv4). Ждём установку v87 и IP для SSH.
