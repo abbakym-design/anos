@@ -85,3 +85,5 @@ systemd-boot → vault → complete. gen 297992ff…, root 1492f85c….
 20.12: v90 = v89 + UI блок «Обновление ANOS» (IPC status/check/install/reboot через anos-root), /etc/anos/update.json по умолчанию GitHub; ассеты anos-updates заменены на v90 (check v89→доступно v90). Ждём PIN для install/rollback-теста.
 
 20.12: ОТКАТ ПОДТВЕРЖДЁН на S5: v90 candidate → PIN не вводился → power cycle → v89 (313e), one-shot потреблён. candidate отменён; LAN watcher ждёт PIN для повторного arm v90.
+
+20.12: v90 подтверждён на S5 после PIN/chat-ready (ba6f…): active=90, candidate=null, слот v89 удалён. UI обновления включён в v90; state сохранён. Откат v90→v89 до этого также подтверждён.
