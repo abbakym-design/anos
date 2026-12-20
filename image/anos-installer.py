@@ -664,7 +664,7 @@ def register_uefi_boot_entry(parent, esp_path, entry):
             keep = names[-1]
             for number in names:
                 if number != keep:
-                    subprocess.run([tool, "--delete", number], stdout=subprocess.DEVNULL,
+                    subprocess.run([tool, "-b", number, "-B"], stdout=subprocess.DEVNULL,
                                    stderr=subprocess.DEVNULL)
             say("Removed %d duplicate ANOS boot entries." % (len(names) - 1))
             show = subprocess.run([tool], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -674,7 +674,7 @@ def register_uefi_boot_entry(parent, esp_path, entry):
         if number and order:
             old = [x for x in order.group(1).split(",") if x and x.lower() != number.group(1).lower()]
             wanted = ",".join([number.group(1)] + old)
-            changed = subprocess.run([tool, "--bootorder", wanted], stdout=subprocess.PIPE,
+            changed = subprocess.run([tool, "-o", wanted], stdout=subprocess.PIPE,
                                      stderr=subprocess.STDOUT, text=True, check=False)
             if changed.returncode == 0:
                 say("UEFI BootOrder: ANOS first.")

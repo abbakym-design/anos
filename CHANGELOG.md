@@ -36,6 +36,8 @@ for its public preview releases.
 - v84: USB VPN/OpenCode import via user file picker (any USB label/filename;
   ANOSVPN fixed-label mount removed); systemd-boot menu timeout plus a copied
   Windows Boot Manager entry; duplicate ANOS NVRAM entries are removed.
+- v85: use efibootmgr -o and -b XXXX -B (the long --bootorder/--delete
+  options do not exist, so BootOrder and de-duplication silently did not apply).
 
 ## [0.1.0-alpha.2] — 2026-12-18 — pre-release
 
