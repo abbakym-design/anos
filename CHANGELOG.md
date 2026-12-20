@@ -44,6 +44,8 @@ for its public preview releases.
   and always compute the SSH IPv4 for display.
 - v88: write authorized_keys from the real ~/.ssh path (v87 build had a bogus
   path so root publickey auth was denied).
+- v89: update hardening: TLS verification, disk-backed staging, recursive
+  vfat ESP lookup, per-generation initrd/vmlinuz on ESP; first real A/B OTA on S5.
 
 ## [0.1.0-alpha.2] — 2026-12-18 — pre-release
 

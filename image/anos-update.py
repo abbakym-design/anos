@@ -32,15 +32,8 @@ CONFIG_FIELDS = {"url", "user", "password"}
 
 
 def _context():
-    context = ssl.create_default_context()
-    try:
-        context.load_verify_locations("/run/anos-ac23-ca.pem")
-    except (OSError, ssl.SSLError):
-        pass
-    # Лабораторный стенд: самоподписанный сертификат локального WebDAV.
-    context.check_hostname = False
-    context.verify_mode = ssl.CERT_NONE
-    return context
+    # Production updates use the system CA store and verify the hostname.
+    return ssl.create_default_context()
 
 
 def _read_json(path, default=None):
@@ -224,7 +217,7 @@ def cmd_install(source_url=None):
     if manifest["version"] <= active_version:
         print("ANOS: обновлений нет (v%d)." % active_version)
         return 0
-    with tempfile.TemporaryDirectory(prefix="anos-update-", dir="/run" if os.access("/run", os.W_OK) else None) as work:
+    with tempfile.TemporaryDirectory(prefix=".anos-update-", dir=str(CARRIER)) as work:
         package = Path(work)
         (package / "manifest.json").write_bytes(raw)
         (package / "manifest.sig").write_bytes(signature)

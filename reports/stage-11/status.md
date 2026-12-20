@@ -79,3 +79,5 @@ systemd-boot → vault → complete. gen 297992ff…, root 1492f85c….
 20.12: предложение по штатным обновлениям — reports/stage-11/update-proposal.md (нет update.json/UI, TLS off, delta base, staging /run, GitHub Releases).
 
 20.12: SSH на S5 работает (192.168.50.102, v88). Файлы на флешке валидны: VPN vless→ hiddify proxy 204; OpenCode key→ models API 200, модель есть. Записаны в vault, перезапуск → PIN → hiddify и чат работают. UI-кнопка после v88 не проверена.
+
+20.12: ПЕРВЫЙ РЕАЛЬНЫЙ OTA S5: v88→v89 через LAN; confirm после PIN, v88 удалён, v89 активен. По пути исправлены: рекурсивный _vfat_partitions (md126p8) и per-generation initrd/ vmlinuz в ESP (systemd_boot_sync). Опубликован GitHub release anos-updates; update.json прописан; check по HTTPS → current v89.

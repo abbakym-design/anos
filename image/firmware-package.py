@@ -340,7 +340,7 @@ def publish_config(base, active, candidate=None, active_root=None, candidate_roo
             os.fsync(output.fileno())
         temporary.replace(base / "boot.cfg")
         sync_directory(base)
-    systemd_boot_sync(active, candidate, active_root, candidate_root)
+    systemd_boot_sync(active, candidate, active_root, candidate_root, base)
 
 
 
@@ -387,8 +387,10 @@ def _vfat_partitions():
     except (OSError, subprocess.CalledProcessError, ValueError):
         return []
     found = []
-    for disk in data.get("blockdevices", []) or []:
-        for part in disk.get("children", []) or []:
+    seen = set()
+
+    def walk(children):
+        for part in children or []:
             path = part.get("path") or ("/dev/" + part.get("name", ""))
             kind = (part.get("fstype") or "").lower()
             if not kind:
@@ -398,8 +400,13 @@ def _vfat_partitions():
                         stderr=subprocess.DEVNULL, text=True).strip().lower()
                 except (OSError, subprocess.CalledProcessError):
                     kind = ""
-            if kind in ("vfat", "fat", "fat32"):
+            if kind in ("vfat", "fat", "fat32") and path not in seen:
+                seen.add(path)
                 found.append(path)
+            walk(part.get("children") or [])
+
+    for disk in data.get("blockdevices", []) or []:
+        walk(disk.get("children") or [])
     return found
 
 
@@ -423,7 +430,7 @@ def _find_esp():
     return None, False
 
 
-def systemd_boot_sync(active, candidate=None, active_root=None, candidate_root=None):
+def systemd_boot_sync(active, candidate=None, active_root=None, candidate_root=None, slots=None):
     """Keep systemd-boot entries in step with the signed A/B slot state."""
     esp, temporary = _find_esp()
     if esp is None:
@@ -434,6 +441,23 @@ def systemd_boot_sync(active, candidate=None, active_root=None, candidate_root=N
         if not carrier or not active_root:
             return
 
+        def stage_boot_files(generation):
+            """Copy per-generation kernel/initrd to the ESP.
+
+            The shared /ANOS/initrd.img has a verity descriptor for one root
+            only; a candidate must not boot it with a different root hash.
+            """
+            if slots is None:
+                return
+            source = Path(slots) / generation
+            target = esp / "ANOS" / generation
+            target.mkdir(parents=True, exist_ok=True)
+            for name in ("vmlinuz", "initrd.img"):
+                temporary = target / (name + ".tmp")
+                shutil.copyfile(source / name, temporary)
+                os.chmod(temporary, 0o644)
+                os.replace(temporary, target / name)
+
         def write_entry(name, generation, root_hash, title):
             options = (
                 "ro systemd.volatile=state root=/dev/mapper/anos-root "
@@ -442,12 +466,15 @@ def systemd_boot_sync(active, candidate=None, active_root=None, candidate_root=N
                 % (generation, carrier, root_hash)
             )
             (entries / name).write_text(
-                "title %s\nlinux /ANOS/vmlinuz\ninitrd /ANOS/initrd.img\noptions %s\n"
-                % (title, options), encoding="utf-8")
+                "title %s\nlinux /ANOS/%s/vmlinuz\ninitrd /ANOS/%s/initrd.img\noptions %s\n"
+                % (title, generation, generation, options), encoding="utf-8")
+
+        stage_boot_files(active)
 
         write_entry("anos.conf", active, active_root, "ANOS")
         candidate_entry = entries / "anos-candidate.conf"
         if candidate and candidate_root:
+            stage_boot_files(candidate)
             write_entry("anos-candidate.conf", candidate, candidate_root, "ANOS candidate")
             _bootctl(esp, "set-oneshot", "anos-candidate.conf")
         else:
