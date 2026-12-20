@@ -460,12 +460,80 @@ setupAction('import-provider', async () => {
   if (result?.canceled) return result;
   return displayProvider(result);
 });
+const updateSummary = byId('update-summary');
+const updateState = byId('update-state');
+const updateInstall = byId('update-install');
+const updateReboot = byId('update-reboot');
+
+function paintUpdate(snapshot) {
+  if (!snapshot || snapshot.error) {
+    updateSummary.textContent = 'Обновление ANOS: ' + (snapshot?.error || 'статус недоступен.');
+    updateInstall.hidden = true;
+    updateReboot.hidden = true;
+    return;
+  }
+  const active = snapshot.activeVersion ? 'v' + snapshot.activeVersion : 'неизвестно';
+  updateSummary.textContent = 'Установлена ANOS ' + active;
+  const check = snapshot.lastCheck || {};
+  const available = check.status === 'available' && Number.isInteger(check.version) && check.version > snapshot.activeVersion;
+  if (snapshot.candidateVersion) {
+    updateSummary.textContent += ' · кандидат v' + snapshot.candidateVersion + ' готов';
+    updateInstall.hidden = true;
+    updateReboot.hidden = false;
+    updateState.textContent = 'Перезагрузите и введите PIN. При успешном запуске слот подтвердится, иначе вернётся ' + active + '.';
+  } else if (available) {
+    updateSummary.textContent += ' · доступно v' + check.version;
+    updateInstall.hidden = false;
+    updateInstall.textContent = 'Установить v' + check.version;
+    updateReboot.hidden = true;
+  } else {
+    updateInstall.hidden = true;
+    updateReboot.hidden = true;
+    if (check.status === 'current') updateState.textContent = 'Обновлений нет.';
+    else if (check.status === 'unconfigured') updateState.textContent = 'Источник обновлений не настроен.';
+    else if (!updateState.dataset.busy) updateState.textContent = '';
+  }
+  if (!snapshot.candidateVersion && !available) updateState.textContent = check.status === 'unconfigured' ? 'Источник обновлений не настроен.' : (check.status === 'current' ? 'Обновлений нет.' : (check.status === 'available' ? '' : 'Проверьте обновления.'));
+}
+async function refreshUpdate() {
+  const snapshot = await window.shell.updateStatus();
+  paintUpdate(snapshot);
+}
+window.shell.updateStatus().then(paintUpdate).catch(() => paintUpdate({ error: 'Служба обновлений не ответила.' }));
+byId('update-check').addEventListener('click', async event => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  updateState.dataset.busy = '1';
+  updateState.textContent = 'Проверяю обновления…';
+  try {
+    const result = await window.shell.updateCheck();
+    if (result?.error) { updateState.textContent = result.error; }
+    else { paintUpdate(result); updateState.textContent = result.message || updateState.textContent; }
+  } catch { updateState.textContent = 'Проверка обновлений не удалась.'; }
+  finally { delete updateState.dataset.busy; button.disabled = false; }
+});
+updateInstall.addEventListener('click', async () => {
+  updateInstall.disabled = true;
+  updateState.dataset.busy = '1';
+  updateState.textContent = 'Скачиваю и устанавливаю обновление…';
+  try {
+    const result = await window.shell.updateInstall();
+    if (result?.error) updateState.textContent = result.error;
+    else { paintUpdate(result); if (!result.candidateVersion) updateState.textContent = result.message || updateState.textContent; }
+  } catch { updateState.textContent = 'Не удалось установить обновление.'; }
+  finally { delete updateState.dataset.busy; updateInstall.disabled = false; }
+});
+updateReboot.addEventListener('click', async () => {
+  updateReboot.disabled = true;
+  updateState.textContent = 'Перезагрузка…';
+  await window.shell.updateReboot();
+});
 function keepSettings() {
   allowAutoEntry = false;
   automaticEntry = false;
 }
 for (const id of ['provider', 'model-choice', 'reserve-model', 'usage-limit', 'provider-key', 'subscription', 'save-provider', 'import-provider',
-  'verify-provider', 'connect-vpn', 'import-vpn', 'disconnect-vpn']) {
+  'verify-provider', 'connect-vpn', 'import-vpn', 'disconnect-vpn', 'update-check', 'update-install', 'update-reboot']) {
   byId(id).addEventListener('focus', keepSettings);
   byId(id).addEventListener('click', keepSettings);
 }

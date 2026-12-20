@@ -1,7 +1,7 @@
 'use strict';
 
 const { app, BrowserWindow, dialog, ipcMain, powerMonitor, session } = require('electron');
-const { spawn } = require('node:child_process');
+const { execFile, spawn } = require('node:child_process');
 const { once } = require('node:events');
 const { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } = require('node:fs');
 const { createServer } = require('node:net');
@@ -447,6 +447,42 @@ app.whenReady().then(async () => {
     limitUSD: usage.snapshot().limitUSD,
   });
   setupHandler('usage:status', usage.snapshot);
+  function runUpdateRoot(args, timeout = 600000) {
+    return new Promise(resolve => {
+      execFile('/usr/local/bin/anos-root',
+        ['--timeout', String(Math.ceil(timeout / 1000) - 1), '/opt/anos/bin/anos-update.py', ...args],
+        { timeout: timeout + 30000, maxBuffer: 1024 * 1024, killSignal: 'SIGKILL' },
+        (error, stdout, stderr) => {
+          const rc = error ? (typeof error.code === 'number' ? error.code : 1) : 0;
+          resolve({ rc, stdout: stdout || '', stderr: stderr || '' });
+        });
+    });
+  }
+  async function updateStatusSnapshot() {
+    const result = await runUpdateRoot(['status'], 30000);
+    if (result.rc) return { error: result.stderr.trim() || 'Не удалось получить статус обновления.' };
+    try { return JSON.parse(result.stdout); } catch { return { error: 'Некорректный ответ службы обновления.' }; }
+  }
+  function updateFailure(result, fallback) {
+    const text = (result.stderr || result.stdout || '').trim();
+    return text.split('\n').filter(Boolean).slice(-1)[0] || fallback;
+  }
+  setupHandler('update:status', () => updateStatusSnapshot());
+  setupHandler('update:check', async () => {
+    const result = await runUpdateRoot(['check'], 120000);
+    if (result.rc) return { error: updateFailure(result, 'Проверка обновлений не удалась.') };
+    return { ...(await updateStatusSnapshot()), message: result.stdout.trim().split('\n').filter(Boolean).slice(-1)[0] || '' };
+  });
+  setupHandler('update:install', async () => {
+    const result = await runUpdateRoot(['install'], 600000);
+    if (result.rc) return { error: updateFailure(result, 'Не удалось установить обновление.') };
+    return { ...(await updateStatusSnapshot()), message: result.stdout.trim().split('\n').filter(Boolean).slice(-1)[0] || '' };
+  });
+  setupHandler('update:reboot', () => {
+    setTimeout(() => execFile('/usr/local/bin/anos-root',
+      ['--timeout', '60', 'systemctl reboot --no-block'], () => {}), 300);
+    return { accepted: true };
+  });
   setupHandler('setup:check', () => setup.check());
   let finishVideoCheck;
   const videoCheck = new Promise(resolve => { finishVideoCheck = resolve; });

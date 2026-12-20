@@ -29,6 +29,8 @@ function page(network, provider = Promise.resolve({ model: 'test', mode: 'free' 
       videoStatus: async () => ({}), connectWifi: async () => ({}),
       onText() {}, onModel() {}, onTabs() {}, onVoiceStatus() {}, showSetup: async () => {},
       usageStatus: async () => ({}),
+      updateStatus: async () => ({ activeVersion: 89, candidateVersion: null, lastCheck: { status: "current", version: 89 } }),
+      updateCheck: async () => ({}), updateInstall: async () => ({}), updateReboot: async () => ({}),
       loadChat: async () => [], saveChat: async () => {},
       reportStartup: async r => reports.push({...r}),
     }},

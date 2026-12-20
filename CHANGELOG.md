@@ -46,6 +46,8 @@ for its public preview releases.
   path so root publickey auth was denied).
 - v89: update hardening: TLS verification, disk-backed staging, recursive
   vfat ESP lookup, per-generation initrd/vmlinuz on ESP; first real A/B OTA on S5.
+- v90: built-in «Обновление ANOS» UI block (check/install/reboot); default
+  GitHub update channel config.
 
 ## [0.1.0-alpha.2] — 2026-12-18 — pre-release
 

@@ -20,6 +20,11 @@ The endpoint serves `manifest.json` and the detached Ed25519 signature
 `manifest.sig`.  The manifest is signed with the release key whose public
 part is installed as `/etc/anos/firmware-release.pem`.
 
+The default v90+ channel is the rolling GitHub release `anos-updates`:
+`https://github.com/abbakym-design/anos/releases/download/anos-updates`.
+Kernel and initrd are stored per generation in `/ANOS/<generation>/` on
+the ESP (never one shared initrd: its verity descriptor differs per root).
+
 ## Operator commands
 
 ```sh
