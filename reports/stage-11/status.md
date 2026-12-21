@@ -93,3 +93,5 @@ systemd-boot → vault → complete. gen 297992ff…, root 1492f85c….
 21.12: VDS elba-hel: реальные ресурсы 3 vCPU/3.8GiB/20GB (апгрейд не применился). Установлены qemu/ovmf, pavel в kvm, runner v2.339.1 online labels anos-vds; env-check workflow success (run 50757039193).
 
 21.12: VDS обновлён (3 vCPU/7.8G RAM/60G SSD). Runner online; v91 root+v91 pkg загружены; Linux-сборка v92 (test key) успешна, manifest 92 verify OK. Далее QEMU smoke.
+
+21.12: цель целиком «полноценная система обновления» создана (goal-5b37…); план — reports/stage-11/update-system-plan.md. v92 Linux build test key OK; далее QEMU harness.

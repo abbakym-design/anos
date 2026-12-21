@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANOS — AI Terminal OS: компьютер, у которого один интерфейс — разговор</title>
+<meta name="description" data-i18n-content="meta.description" content="ANOS — открытый Linux-образ, который загружается в единственное AI-рабочее пространство: чат, живой холст и управляемый браузер. Неизменяемый подписанный root, зашифрованный сейф сессий, zero-local-data.">
+<meta name="theme-color" content="#07090c">
+<meta name="color-scheme" content="dark">
+<!-- TODO: заменить домен на выбранный (см. site/README.md) -->
+<link rel="canonical" href="https://getanos.io/">
+<link rel="alternate" hreflang="ru" href="https://getanos.io/">
+<link rel="alternate" hreflang="en" href="https://getanos.io/en/">
+<link rel="alternate" hreflang="x-default" href="https://getanos.io/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANOS">
+<meta property="og:title" data-i18n-content="meta.og_title" content="ANOS — AI Terminal OS">
+<meta property="og:description" data-i18n-content="meta.description" content="ANOS — открытый Linux-образ, который загружается в единственное AI-рабочее пространство: чат, живой холст и управляемый браузер.">
+<meta property="og:url" content="https://getanos.io/">
+<meta property="og:image" content="https://getanos.io/assets/og.svg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin-wght-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/jetbrains-mono-latin-wght-normal.woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#idea" data-i18n="a.skip">К содержанию</a>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav" id="top">
+  <div class="wrap nav__in">
+    <a class="brand" href="#top" aria-label="ANOS">
+      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 21.5 16 10l7 11.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="21.5" r="1.7" fill="currentColor"/></svg>
+      <span class="brand__name">ANOS</span>
+      <span class="brand__tag" data-i18n="brand.tag">AI Terminal OS</span>
+    </a>
+    <nav class="nav__links" aria-label="Разделы">
+      <a href="#idea" data-i18n="nav.idea">Идея</a>
+      <a href="#inside" data-i18n="nav.inside">Что внутри</a>
+      <a href="#boot" data-i18n="nav.boot">Загрузка</a>
+      <a href="#security" data-i18n="nav.security">Безопасность</a>
+      <a href="#evidence" data-i18n="nav.evidence">Железо</a>
+      <a href="#compare" data-i18n="nav.compare">Сравнение</a>
+    </nav>
+    <div class="nav__actions">
+      <button class="kbtn" type="button" data-open-palette aria-label="Поиск по странице (Ctrl+K)"><kbd>⌘K</kbd></button>
+      <a class="lang" href="en/" data-lang-link hreflang="en" aria-label="English version">EN</a>
+      <a class="btn btn--ghost btn--sm" href="https://github.com/abbakym-design/anos" rel="noopener">GitHub</a>
+      <a class="btn btn--primary btn--sm" href="#get" data-i18n="nav.get">Скачать</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap hero__grid">
+    <div class="hero__text">
+      <p class="badge"><span class="dot"></span><span data-i18n="hero.badge">v0.1.0-alpha.3 · pre-release · Apache-2.0</span></p>
+      <h1 class="h1" data-i18n="hero.title">Компьютер, у которого один интерфейс — разговор</h1>
+      <p class="lead" data-i18n="hero.lead">ANOS — открытый Linux-образ, который загружается не в рабочий стол, а в единственное AI-рабочее пространство: чат, живой холст и управляемый браузер. Система зашита как прошивка, состояние сессии зашифровано PIN-кодом, пользовательских файлов на диске нет.</p>
+      <div class="cta">
+        <a class="btn btn--primary" href="#get" data-i18n="hero.cta1">Собрать и установить</a>
+        <a class="btn btn--ghost" href="https://github.com/abbakym-design/anos" rel="noopener" data-i18n="hero.cta2">Исходники на GitHub</a>
+      </div>
+      <ul class="meta">
+        <li data-i18n="hero.meta1">x86-64 · UEFI · Debian 13</li>
+        <li data-i18n="hero.meta2">A/B-обновления с подписью Ed25519</li>
+        <li data-i18n="hero.meta3">LUKS2-сейф сессий · PIN 10–32 цифр</li>
+      </ul>
+    </div>
+
+    <div class="term card" aria-label="Загрузка ANOS">
+      <div class="term__bar">
+        <span class="term__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="term__title">anos · boot</span>
+        <button class="term__replay" type="button" data-term-replay aria-label="Повторить загрузку">↻</button>
+      </div>
+      <div class="term__body" id="boot-log" role="log" aria-live="polite" aria-atomic="false"></div>
+      <div class="term__pin" id="boot-pin" hidden>
+        <span class="term__pin-label" data-i18n="term.pin">PIN сейфа сессий</span>
+        <span class="term__pin-dots" id="boot-pin-dots" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="stage" id="demo" aria-labelledby="demo-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-i18n="demo.eyebrow">Один экран вместо рабочего стола</p>
+      <h2 class="h2" id="demo-h" data-i18n="demo.title">AI Shell: чат слева, холст справа</h2>
+      <p class="sub" data-i18n="demo.sub">Никаких окон, папок и панелей настроек. Задача формулируется словами, агент исполняет её на холсте — а необратимое действие всегда останавливается на подтверждении человеком.</p>
+    </div>
+
+    <div class="shell" data-shell>
+      <div class="shell__bar">
+        <span class="shell__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <div class="shell__tabs" role="tablist" aria-label="Сценарии">
+          <button class="shell__tab" role="tab" type="button" data-scenario="video" aria-selected="true" data-i18n="demo.tab1">Открой YouTube</button>
+          <button class="shell__tab" role="tab" type="button" data-scenario="photos" aria-selected="false" data-i18n="demo.tab2">Разбери фото в облаке</button>
+          <button class="shell__tab" role="tab" type="button" data-scenario="pay" aria-selected="false" data-i18n="demo.tab3">Оплати счёт</button>
+        </div>
+        <button class="shell__stop" type="button" data-shell-stop><kbd>Esc</kbd> <span data-i18n="demo.stop">Стоп</span></button>
+      </div>
+      <div class="shell__body">
+        <div class="shell__chat">
+          <div class="chat-log" id="chat-log" aria-live="polite"></div>
+          <div class="chat-input">
+            <span class="chat-input__mic" aria-hidden="true"></span>
+            <span class="chat-input__text" id="chat-input-text" data-i18n="demo.placeholder">Скажите или напишите задачу…</span>
+          </div>
+        </div>
+        <div class="shell__canvas" id="canvas" aria-live="polite"></div>
+      </div>
+    </div>
+    <p class="note" data-i18n="demo.note">Демонстрация сценария, а не запись экрана: интерфейс собран из тех же блоков, что и AI Shell в репозитории (чат, холст, карточка подтверждения).</p>
+  </div>
+</section>
+<section class="sec" id="idea" aria-labelledby="idea-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-i18n="idea.eyebrow">Идея</p>
+      <h2 class="h2" id="idea-h" data-i18n="idea.title">Три постулата, из которых следует всё остальное</h2>
+      <p class="sub" data-i18n="idea.sub">ANOS не добавляет ИИ к привычной системе, а выбрасывает привычную систему целиком. Остаётся то, что действительно нужно человеку: сказать, чего он хочет, и увидеть результат.</p>
+    </div>
+
+    <div class="postulates" data-spotlight>
+      <article class="card post">
+        <span class="post__n">01</span>
+        <h3 class="h3" data-i18n="idea.p1t">Нулевое локальное хранение</h3>
+        <p data-i18n="idea.p1b">На компьютере нет пользовательских файлов и документов. Всё значимое живёт в облачных хранилищах, почте и веб-сервисах. Локальное железо только показывает интерфейс и незаметно обрабатывает тяжёлое.</p>
+        <p class="post__foot" data-i18n="idea.p1f">Zero-Local-Data</p>
+      </article>
+      <article class="card post">
+        <span class="post__n">02</span>
+        <h3 class="h3" data-i18n="idea.p2t">Система зашита как прошивка</h3>
+        <p data-i18n="idea.p2b">Базовый root неизменяем и подписан, как BIOS или прошивка роутера. Его нельзя засорить, заразить или сломать неудачной настройкой: любой программный сбой устраняется обычной перезагрузкой.</p>
+        <p class="post__foot" data-i18n="idea.p2f">Firmware-like OS</p>
+      </article>
+      <article class="card post">
+        <span class="post__n">03</span>
+        <h3 class="h3" data-i18n="idea.p3t">Интернет — условие работы</h3>
+        <p data-i18n="idea.p3b">Система не создаёт иллюзию офлайн-компьютера. Нет связи — на экране остаётся только окно подключения к сети. Всё остальное появляется вместе с интернетом.</p>
+        <p class="post__foot" data-i18n="idea.p3f">Internet-native</p>
+      </article>
+    </div>
+
+    <div class="contrast">
+      <div class="card contrast__col contrast__col--old">
+        <h3 class="h3" data-i18n="idea.oldt">Обычный компьютер</h3>
+        <ul>
+          <li data-i18n="idea.old1">Рабочий стол, папки, окна, панели настроек</li>
+          <li data-i18n="idea.old2">Файлы лежат на диске годами и ждут бэкапа</li>
+          <li data-i18n="idea.old3">Система стареет: драйверы, чистка, переустановка</li>
+          <li data-i18n="idea.old4">Вирусы и шифровальщики имеют смысл</li>
+          <li data-i18n="idea.old5">«Я что-то сломал» — и непонятно, как вернуть</li>
+        </ul>
+      </div>
+      <div class="card contrast__col contrast__col--new">
+        <h3 class="h3" data-i18n="idea.newt">ANOS</h3>
+        <ul>
+          <li data-i18n="idea.new1">Один экран: чат + живой холст</li>
+          <li data-i18n="idea.new2">Данные — в облаках, локально только зашифрованный сейф</li>
+          <li data-i18n="idea.new3">Обновления подписаны, ставятся целиком и откатываются</li>
+          <li data-i18n="idea.new4">Перезагрузка возвращает эталонное состояние</li>
+          <li data-i18n="idea.new5">Авторизации в сервисах переживают перезагрузку</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="sec" id="inside" aria-labelledby="inside-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-i18n="inside.eyebrow">Что внутри</p>
+      <h2 class="h2" id="inside-h" data-i18n="inside.title">Шесть кирпичей одного образа</h2>
+      <p class="sub" data-i18n="inside.sub">Всё это уже есть в репозитории в виде прототипа стадии 11: оболочка, сейф, агентское ядро, обновления, установщик и облачное состояние.</p>
+    </div>
+
+    <div class="bento" data-spotlight>
+      <article class="card bento__i bento__i--wide">
+        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></div>
+        <h3 class="h3" data-i18n="inside.c1t">AI Shell</h3>
+        <p data-i18n="inside.c1b">Единственное приложение системы. Чат текстом и голосом, живой холст, верстак документов и PDF, веб-вкладки, настройки провайдера модели.</p>
+        <ul class="tags">
+          <li data-i18n="inside.c1t1">чат + голос ru/en</li>
+          <li data-i18n="inside.c1t2">холст</li>
+          <li data-i18n="inside.c1t3">верстак</li>
+          <li data-i18n="inside.c1t4">веб-вкладки</li>
+        </ul>
+      </article>
+
+      <article class="card bento__i">
+        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+        <h3 class="h3" data-i18n="inside.c2t">Сейф сессий</h3>
+        <p data-i18n="inside.c2b">LUKS2-контейнер, который открывается PIN-кодом из 10–32 цифр. Внутри — Wi-Fi, ключ модели и авторизации браузера: после перезагрузки не нужно входить заново.</p>
+      </article>
+
+      <article class="card bento__i">
+        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg></div>
+        <h3 class="h3" data-i18n="inside.c3t">Агент и инструменты</h3>
+        <p data-i18n="inside.c3b">Локальный сервер OpenCode и набор инструментов: холст, верстак, веб-вкладка, периферия. Модель по умолчанию — бесплатная облачная, провайдер меняется в настройках.</p>
+      </article>
+
+      <article class="card bento__i">
+        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></div>
+        <h3 class="h3" data-i18n="inside.c4t">Подписанные A/B-обновления</h3>
+        <p data-i18n="inside.c4b">Манифест с подписью Ed25519, проверка хэшей, кандидат в отдельном слоте. Оператор подтверждает обновление после перезагрузки — или возвращается на предыдущую версию.</p>
+      </article>
+
+      <article class="card bento__i">
+        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 7l5 5-5 5M12 17h7"/></svg></div>
+        <h3 class="h3" data-i18n="inside.c5t">UEFI-установщик</h3>
+        <p data-i18n="inside.c5b">Текстовый мастер для x86-64. Форматирует только выбранный раздел, спрашивает PIN и при необходимости ужимает NTFS, не загружая Windows.</p>
+      </article>
+
+      <article class="card bento__i">
+        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9.5 4.25 4.25 0 0 1 17.5 18z"/></svg></div>
+        <h3 class="h3" data-i18n="inside.c6t">Облачное состояние</h3>
+        <p data-i18n="inside.c6b">Подписанные версионируемые снимки конфигурации и бинарников: настройки не привязаны к конкретному носителю и переносятся между машинами.</p>
+      </article>
+
+      <article class="card bento__i bento__i--wide">
+        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v6M12 15v6M4.2 7.5l3 5.2M16.8 7.5l-3 5.2M4.2 16.5l3-5.2M16.8 16.5l-3-5.2"/></svg></div>
+        <h3 class="h3" data-i18n="inside.c7t">Периферия без проводника</h3>
+        <p data-i18n="inside.c7b">ИИ видит подключение устройства и сам предлагает действие в чате. Флешка — «мост в облако»: «Подключена флешка, 24 фото и 1 документ. Загрузить в ваше облако или показать здесь?». Печать и сканирование — только по бездрайверным стандартам.</p>
+      </article>
+    </div>
+  </div>
+</section>
+<section class="sec sec--alt" id="boot" aria-labelledby="boot-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-i18n="boot.eyebrow">Загрузка</p>
+      <h2 class="h2" id="boot-h" data-i18n="boot.title">От кнопки питания до чата — пять шагов</h2>
+      <p class="sub" data-i18n="boot.sub">Ни одного шага, где пользователю нужно что-то выбрать, кроме PIN. Всё, что можно проверить, проверяется до появления интерфейса.</p>
+    </div>
+
+    <div class="chain" data-chain>
+      <div class="chain__viz card">
+        <svg class="chain__line" viewBox="0 0 24 400" preserveAspectRatio="none" aria-hidden="true">
+          <path class="chain__track" d="M12 16 V384"/>
+          <path class="chain__prog" d="M12 16 V384" pathLength="1"/>
+        </svg>
+        <ol class="chain__nodes">
+          <li class="chain__node" data-node="1"><span class="chain__dot"></span><span class="chain__label" data-i18n="boot.n1">UEFI → systemd-boot</span></li>
+          <li class="chain__node" data-node="2"><span class="chain__dot"></span><span class="chain__label" data-i18n="boot.n2">Проверка манифеста</span></li>
+          <li class="chain__node" data-node="3"><span class="chain__dot"></span><span class="chain__label" data-i18n="boot.n3">Read-only root</span></li>
+          <li class="chain__node" data-node="4"><span class="chain__dot"></span><span class="chain__label" data-i18n="boot.n4">PIN → LUKS2-сейф</span></li>
+          <li class="chain__node" data-node="5"><span class="chain__dot"></span><span class="chain__label" data-i18n="boot.n5">AI Shell</span></li>
+        </ol>
+      </div>
+
+      <div class="chain__steps">
+        <article class="chain__step" data-step="1">
+          <span class="chain__num">01</span>
+          <h3 class="h3" data-i18n="boot.s1t">UEFI и systemd-boot</h3>
+          <p data-i18n="boot.s1b">Прошивка запускает BOOTX64.EFI с ESP. Загрузчик читает ядро, initrd и командную строку с UUID носителя и SHA-256 корня.</p>
+          <code class="chain__code">EFI/BOOT/BOOTX64.EFI · loader/entries/an-installer.conf</code>
+        </article>
+        <article class="chain__step" data-step="2">
+          <span class="chain__num">02</span>
+          <h3 class="h3" data-i18n="boot.s2t">Проверка до старта</h3>
+          <p data-i18n="boot.s2b">initrd находит раздел ANOS, проверяет подпись манифеста и хэш корневой ФС, подключает dm-verity и только затем переключается на проверенный root.</p>
+          <code class="chain__code">slots/&lt;generation&gt;/{manifest.json, manifest.sig, root.ext4}</code>
+        </article>
+        <article class="chain__step" data-step="3">
+          <span class="chain__num">03</span>
+          <h3 class="h3" data-i18n="boot.s3t">Неизменяемый root</h3>
+          <p data-i18n="boot.s3b">Поколение адресуется SHA-256 подписанного manifest.json. Кандидат никогда не выбирается, пока подпись и хэши всех файлов не проверены.</p>
+        </article>
+        <article class="chain__step" data-step="4">
+          <span class="chain__num">04</span>
+          <h3 class="h3" data-i18n="boot.s4t">PIN и сейф сессий</h3>
+          <p data-i18n="boot.s4b">Брокер anos-vault открывает LUKS2-контейнер (argon2id) по PIN и применяет слой состояния. Без PIN оболочка не стартует — на экране остаётся только гейт.</p>
+          <code class="chain__code">ANOS/session-vault/vault.luks → /run/anos-vault/session</code>
+        </article>
+        <article class="chain__step" data-step="5">
+          <span class="chain__num">05</span>
+          <h3 class="h3" data-i18n="boot.s5t">AI Shell на весь экран</h3>
+          <p data-i18n="boot.s5b">Electron-оболочка через cage на Wayland, локальный сервер OpenCode, голосовой ввод. Дальше — только диалог и холст.</p>
+        </article>
+      </div>
+    </div>
+
+    <div class="fails" data-spotlight>
+      <article class="card fail">
+        <h3 class="h3" data-i18n="boot.f1t">Нет интернета</h3>
+        <p data-i18n="boot.f1b">Рабочий интерфейс сворачивается до экрана подключения к сети. Никакой имитации офлайн-работы.</p>
+      </article>
+      <article class="card fail">
+        <h3 class="h3" data-i18n="boot.f2t">Любой сбой</h3>
+        <p data-i18n="boot.f2b">Перезагрузка возвращает эталонное состояние прошивки. Авторизации в сервисах и Wi-Fi остаются в сейфе.</p>
+      </article>
+      <article class="card fail">
+        <h3 class="h3" data-i18n="boot.f3t">Неудачное обновление</h3>
+        <p data-i18n="boot.f3b">Кандидат не подтверждён — система загружается с предыдущего слота. Откат проверен на реальном железе.</p>
+      </article>
+    </div>
+  </div>
+</section>
+<section class="sec" id="disk" aria-labelledby="disk-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-i18n="disk.eyebrow">Архитектура</p>
+      <h2 class="h2" id="disk-h" data-i18n="disk.title">Пользователь не видит дисков. Внутри — три изолированные зоны</h2>
+      <p class="sub" data-i18n="disk.sub">Никакой файловой системы в привычном смысле: то, что нельзя менять, защищено от записи; то, что принадлежит человеку, зашифровано; то, что нужно для работы, исчезает само.</p>
+    </div>
+
+    <div class="disk">
+      <div class="card zones" data-spotlight>
+        <article class="zone">
+          <div class="zone__head">
+            <h3 class="h3" data-i18n="disk.z1t">Прошивка</h3>
+            <span class="zone__size" data-i18n="disk.z1s">6–8 ГБ · read-only · A/B</span>
+          </div>
+          <p data-i18n="disk.z1b">Минимальный Linux, драйверы, локальный модуль голосового ввода, движок Chromium, агентское ядро OpenCode и утилиты обработки. Защищена от записи и обновляется целиком, как прошивка Smart TV — ради актуальности браузера и сертификатов безопасности.</p>
+          <div class="zone__bar"><i style="--w:58%"></i><i style="--w:58%" class="zone__bar-b"></i></div>
+        </article>
+
+        <article class="zone">
+          <div class="zone__head">
+            <h3 class="h3" data-i18n="disk.z2t">Сейф сессий</h3>
+            <span class="zone__size" data-i18n="disk.z2s">2–4 ГБ · LUKS2 · PIN</span>
+          </div>
+          <p data-i18n="disk.z2b">Единственное, что переживает перезагрузку. Пароли от Wi-Fi, настройки OpenCode и авторизованные сессии встроенного браузера — чтобы не входить в облака, почту и банки заново.</p>
+          <div class="zone__bar zone__bar--enc"><i style="--w:26%"></i></div>
+        </article>
+
+        <article class="zone">
+          <div class="zone__head">
+            <h3 class="h3" data-i18n="disk.z3t">Верстак</h3>
+            <span class="zone__size" data-i18n="disk.z3s">4–8 ГБ · эфемерный</span>
+          </div>
+          <p data-i18n="disk.z3b">Временный буфер для тяжёлых задач: ИИ скачивает файл из облака, обрабатывает его локальным процессором, выгружает результат обратно и стирает копию. При каждой перезагрузке буфер гарантированно обнуляется.</p>
+          <div class="zone__bar zone__bar--tmp"><i style="--w:42%"></i></div>
+        </article>
+      </div>
+
+      <div class="card carrier">
+        <div class="carrier__head">
+          <h3 class="h3" data-i18n="disk.ct">Разметка носителя ANOS</h3>
+          <button class="copy" type="button" data-copy="ANOS/&#10;  slots/&lt;generation&gt;/&#10;    manifest.json&#10;    manifest.sig&#10;    vmlinuz&#10;    initrd.img&#10;    root.ext4&#10;  session-vault/vault.luks&#10;  state/…" data-i18n="common.copy">Копировать</button>
+        </div>
+        <pre class="code"><code>ANOS/
+  slots/&lt;generation&gt;/
+    manifest.json
+    manifest.sig
+    vmlinuz
+    initrd.img
+    root.ext4
+  session-vault/vault.luks
+  state/…</code></pre>
+        <p class="carrier__note" data-i18n="disk.cb">Поколение — это SHA-256 подписанного манифеста. Два слота позволяют ставить кандидат, не трогая рабочую систему, и возвращаться назад одной перезагрузкой.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="sec sec--alt" id="security" aria-labelledby="sec-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-i18n="sec.eyebrow">Безопасность</p>
+      <h2 class="h2" id="sec-h" data-i18n="sec.title">Защищать нужно не систему, а данные и деньги</h2>
+      <p class="sub" data-i18n="sec.sub">Когда root неизменяем, а локальных файлов нет, вирусы и шифровальщики теряют смысл. Единственный объект защиты — облачные данные и финансы, которыми управляет агент.</p>
+    </div>
+
+    <div class="guards" data-spotlight>
+      <article class="card guard">
+        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12s3.6-6 9-6 9 6 9 6-3.6 6-9 6-9-6-9-6z"/><path d="M4 4l16 16"/></svg></div>
+        <h3 class="h3" data-i18n="sec.g1t">Слепой ввод секретов</h3>
+        <p data-i18n="sec.g1b">Когда пользователь впервые входит в банк, почту или облако, вкладка входа передаётся человеку. В этот момент ИИ «отворачивается»: не читает вводимые символы и не снимает экран. Пароли никогда не уходят в облачную модель и хранятся только в зашифрованном сейфе.</p>
+        <p class="guard__tag" data-i18n="sec.g1f">Blind Auth</p>
+      </article>
+
+      <article class="card guard">
+        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 8h14M7 21h10"/></svg></div>
+        <h3 class="h3" data-i18n="sec.g2t">Человеческий стоп-кран</h3>
+        <p data-i18n="sec.g2b">Рутину агент делает сам, но перед списанием денег, безвозвратным удалением данных или отправкой файлов третьим лицам система показывает карточку «Кому / Сколько / Что делаем» и ждёт подтверждения. Так гасятся скрытые инструкции внутри чужих писем и PDF-счетов.</p>
+        <p class="guard__tag" data-i18n="sec.g2f">Prompt injection → подтверждение</p>
+      </article>
+
+      <article class="card guard">
+        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 12h8M8 15h5"/></svg></div>
+        <h3 class="h3" data-i18n="sec.g3t">Прозрачность и перехват</h3>
+        <p data-i18n="sec.g3b">Когда агент управляет браузером, пользователь видит процесс на холсте. Клавиша Esc или голосовая команда «Стоп» мгновенно останавливает агента и передаёт управление человеку.</p>
+        <p class="guard__tag" data-i18n="sec.g3f">Esc · «Стоп»</p>
+      </article>
+    </div>
+
+    <div class="card warn">
+      <h3 class="h3" data-i18n="sec.wt">Что ещё не проверено — и почему это важно</h3>
+      <ul>
+        <li data-i18n="sec.w1">Secure Boot отдельно не проверялся.</li>
+        <li data-i18n="sec.w2">Загрузка Windows из меню systemd-boot — pre-release путь.</li>
+        <li data-i18n="sec.w3">Обзор безопасности в отчётах не завершён.</li>
+        <li data-i18n="sec.w4">Установщик не делает резервную копию: он форматирует только выбранный раздел, но бэкапа нет.</li>
+      </ul>
+      <p class="warn__note" data-i18n="sec.wn">Это экспериментальное ПО. Проверяйте на некритичной машине и сохраняйте важные данные.</p>
+    </div>
+  </div>
+</section>
+<section class="sec" id="evidence" aria-labelledby="ev-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-i18n="ev.eyebrow">Проверено на железе</p>
+      <h2 class="h2" id="ev-h" data-i18n="ev.title">Не только в QEMU: установлено, обновлено и откачено на реальном ноутбуке</h2>
+      <p class="sub" data-i18n="ev.sub">Acer Aspire S5, Intel IMSM RAID0, Windows во второй загрузке. Английский мастер установки, отдельный ANOS ESP и меню systemd-boot с двумя системами.</p>
+    </div>
+
+    <div class="stats" data-spotlight>
+      <article class="card stat"><span class="stat__v">S5</span><span class="stat__l" data-i18n="ev.s1">Acer Aspire S5 · Intel IMSM RAID0 · Windows dual boot</span></article>
+      <article class="card stat"><span class="stat__v">v88→v89</span><span class="stat__l" data-i18n="ev.s2">подписанное OTA-обновление, подтверждено после PIN</span></article>
+      <article class="card stat"><span class="stat__v">v90→v89</span><span class="stat__l" data-i18n="ev.s3">откат: кандидат не подтверждён — загрузка с предыдущего слота</span></article>
+      <article class="card stat"><span class="stat__v">35/35</span><span class="stat__l" data-i18n="ev.s4">сценариев облачного состояния проходят в тестах</span></article>
+    </div>
+
+    <div class="gallery">
+      <figure class="shot shot--wide">
+        <img src="assets/aishell.png" width="1280" height="800" loading="lazy" decoding="async" alt="Экран AI Shell после подтверждённого обновления">
+        <figcaption data-i18n="ev.c1">AI Shell после подтверждённого обновления (QEMU, v65)</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="assets/pin-gate.png" width="1280" height="800" loading="lazy" decoding="async" alt="PIN-гейт сейфа сессий">
+        <figcaption data-i18n="ev.c2">PIN-гейт: без PIN оболочка не стартует</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="assets/installer.png" width="1280" height="800" loading="lazy" decoding="async" alt="Меню установщика ANOS">
+        <figcaption data-i18n="ev.c3">Меню установщика: выбор раздела</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="assets/canvas.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="Холст с таймлайном фотографий на экране Acer">
+        <figcaption data-i18n="ev.c4">Холст: таймлайн фотографий из облака на экране Acer</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="assets/workbench.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="Верстак документов на экране Acer">
+        <figcaption data-i18n="ev.c5">Верстак: документы и файлы из облака</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="assets/confirmation.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="Карточка подтверждения перед оплатой">
+        <figcaption data-i18n="ev.c6">Карточка подтверждения перед необратимым действием</figcaption>
+      </figure>
+    </div>
+    <p class="note" data-i18n="ev.note">Снимки взяты из отчётов репозитория: reports/stage-3…stage-11. Три последних кадра сняты с экрана Acer Aspire S5.</p>
+  </div>
+</section>
+<section class="sec sec--alt" id="compare" aria-labelledby="cmp-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-i18n="cmp.eyebrow">Сравнение</p>
+      <h2 class="h2" id="cmp-h" data-i18n="cmp.title">ANOS не изобретает детали по отдельности — он впервые скрещивает четыре слоя</h2>
+      <p class="sub" data-i18n="cmp.sub">Дисциплина ChromeOS, приватность Tails, агентское ядро и управляемый браузер — в одной оболочке. Ближайшие соседи закрывают по два-три слоя из четырёх.</p>
+    </div>
+
+    <div class="legend" aria-hidden="true">
+      <span><b class="yes">✓</b> <span data-i18n="cmp.l1">есть</span></span>
+      <span><b class="part">~</b> <span data-i18n="cmp.l2">частично</span></span>
+      <span><b class="no">✗</b> <span data-i18n="cmp.l3">нет</span></span>
+    </div>
+
+    <div class="table-scroll card">
+      <table class="cmp">
+        <caption class="sr" data-i18n="cmp.caption">Сравнение ANOS с близкими проектами</caption>
+        <thead>
+          <tr>
+            <th scope="col" data-i18n="cmp.h0">Признак</th>
+            <th scope="col" class="cmp__anos">ANOS</th>
+            <th scope="col"><a href="https://github.com/papercomputeco/stereOS" rel="noopener">stereOS</a></th>
+            <th scope="col"><a href="https://github.com/SecAI-Hub/SecAI_OS" rel="noopener">SecAI OS</a></th>
+            <th scope="col">ChromeOS</th>
+            <th scope="col">Tails</th>
+            <th scope="col" data-i18n="cmp.h6">AI-агенты</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" data-i18n="cmp.r1">Загрузка сразу в AI-пространство: чат + холст + браузер</th>
+            <td class="cmp__anos yes">✓</td><td class="no">✗</td><td class="part">~</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td>
+          </tr>
+          <tr>
+            <th scope="row" data-i18n="cmp.r2">Подписанный неизменяемый root + A/B-обновления</th>
+            <td class="cmp__anos yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="part">~</td><td class="no">✗</td>
+          </tr>
+          <tr>
+            <th scope="row" data-i18n="cmp.r3">UEFI-установщик на реальное железо</th>
+            <td class="cmp__anos yes">✓</td><td class="no">✗</td><td class="yes">✓</td><td class="yes">✓</td><td class="part">~</td><td class="no">✗</td>
+          </tr>
+          <tr>
+            <th scope="row" data-i18n="cmp.r4">Зашифрованный сейф сессий с PIN</th>
+            <td class="cmp__anos yes">✓</td><td class="no">✗</td><td class="yes">✓</td><td class="part">~</td><td class="no">✗</td><td class="no">✗</td>
+          </tr>
+          <tr>
+            <th scope="row" data-i18n="cmp.r5">Zero-local-data: пользовательских файлов на диске нет</th>
+            <td class="cmp__anos yes">✓</td><td class="part">~</td><td class="part">~</td><td class="no">✗</td><td class="yes">✓</td><td class="no">✗</td>
+          </tr>
+          <tr>
+            <th scope="row" data-i18n="cmp.r6">Агентское ядро и голосовой ввод ru/en</th>
+            <td class="cmp__anos yes">✓</td><td class="part">~</td><td class="part">~</td><td class="no">✗</td><td class="no">✗</td><td class="part">~</td>
+          </tr>
+          <tr>
+            <th scope="row" data-i18n="cmp.r7">Открытый исходный код</th>
+            <td class="cmp__anos yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">✗</td><td class="yes">✓</td><td class="part">~</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note" data-i18n="cmp.note">«AI-агенты» — Open Interpreter, browser-use, PiBot, LobsterAI и агентные браузеры: приложения внутри обычной ОС. Оценки основаны на публичных описаниях проектов на декабрь 2026.</p>
+  </div>
+</section>
+<section class="sec" id="requirements" aria-labelledby="req-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-i18n="req.eyebrow">Требования</p>
+      <h2 class="h2" id="req-h" data-i18n="req.title">Локальной модели нет — поэтому не нужны ни видеокарта, ни NPU</h2>
+      <p class="sub" data-i18n="req.sub">Реальные требования определяются тремя вещами: современным веб-движком, локальным модулем распознавания речи и временным верстаком для тяжёлых файлов.</p>
+    </div>
+
+    <div class="req">
+      <div class="table-scroll card">
+        <table class="spec">
+          <caption class="sr" data-i18n="req.caption">Аппаратные требования ANOS</caption>
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="req.h0">Параметр</th>
+              <th scope="col" data-i18n="req.h1">Минимум</th>
+              <th scope="col" data-i18n="req.h2">Рекомендуется</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row" data-i18n="req.r1">Процессор</th><td data-i18n="req.r1a">x86-64, 2 ядра от 1,4 ГГц (SSE4.2)</td><td data-i18n="req.r1b">2–4 ядра, AVX/AVX2</td></tr>
+            <tr><th scope="row" data-i18n="req.r2">Память</th><td data-i18n="req.r2a">4 ГБ RAM (со сжатием zram)</td><td data-i18n="req.r2b">8 ГБ и выше</td></tr>
+            <tr><th scope="row" data-i18n="req.r3">Графика</th><td data-i18n="req.r3a">Встроенная с декодированием H.264 (VA-API)</td><td data-i18n="req.r3b">H.264 / VP9 / AV1</td></tr>
+            <tr><th scope="row" data-i18n="req.r4">Накопитель</th><td data-i18n="req.r4a">16 ГБ, USB 3.0 и быстрее</td><td data-i18n="req.r4b">32–64 ГБ SSD</td></tr>
+            <tr><th scope="row" data-i18n="req.r5">Сеть</th><td data-i18n="req.r5a">Wi-Fi n или Ethernet, от 10 Мбит/с</td><td data-i18n="req.r5b">Wi-Fi 5/6 или гигабит, от 30 Мбит/с</td></tr>
+            <tr><th scope="row" data-i18n="req.r6">Ввод и звук</th><td data-i18n="req.r6a">Экран, клавиатура или мышь, аудиовыход, микрофон</td><td data-i18n="req.r6b">Микрофон с шумоподавлением, веб-камера</td></tr>
+            <tr><th scope="row" data-i18n="req.r7">Загрузка</th><td data-i18n="req.r7a">UEFI 64-bit или Legacy BIOS</td><td data-i18n="req.r7b">UEFI 64-bit</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card budget">
+        <h3 class="h3" data-i18n="req.bt">Бюджет памяти в рабочем режиме</h3>
+        <ul class="bars">
+          <li><span data-i18n="req.b1">Ядро Linux, сеть, звук, киоск</span><b>250–400 МБ</b><i style="--w:16%"></i></li>
+          <li><span data-i18n="req.b2">Локальный голосовой модуль</span><b>150–350 МБ</b><i style="--w:13%"></i></li>
+          <li><span data-i18n="req.b3">Агентское ядро и мосты</span><b>150–300 МБ</b><i style="--w:12%"></i></li>
+          <li><span data-i18n="req.b4">AI Shell и Chromium (1–3 тяжёлых сайта)</span><b>1,0–2,0 ГБ</b><i style="--w:59%"></i></li>
+        </ul>
+        <p class="budget__sum"><span data-i18n="req.bs">Итого</span> <b>1,6–3,0 ГБ</b></p>
+        <p class="budget__note" data-i18n="req.bn">Почему минимум 4 ГБ, а не 2: YouTube, облачные хранилища и интернет-банки в связке с браузером на 2 ГБ неизбежно роняют вкладки. Сжатие памяти zram делает 4 ГБ надёжным порогом.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="sec sec--alt" id="faq" aria-labelledby="faq-h">
+  <div class="wrap wrap--narrow">
+    <div class="sec-head">
+      <p class="eyebrow" data-i18n="faq.eyebrow">Вопросы</p>
+      <h2 class="h2" id="faq-h" data-i18n="faq.title">Что нужно знать перед установкой</h2>
+    </div>
+
+    <div class="faq">
+      <details class="card faq__i" open>
+        <summary data-i18n="faq.q1">Это уже можно использовать?</summary>
+        <p data-i18n="faq.a1">Пока нет. ANOS 0.1.0-alpha.3 — предрелиз: система установлена, обновлена и откачена на реальном Acer Aspire S5, но остаётся экспериментальным ПО. Проверяйте на некритичной машине и сохраняйте важные данные.</p>
+      </details>
+      <details class="card faq__i">
+        <summary data-i18n="faq.q2">Где взять образ?</summary>
+        <p data-i18n="faq.a2">Готового образа в релизе нет: установщик собирается из исходников по docs/BUILD.md, а обновления приходят по подписанному каналу GitHub-релиза anos-updates. Проверочные суммы обновления лежат в SHA256SUMS.txt.</p>
+      </details>
+      <details class="card faq__i">
+        <summary data-i18n="faq.q3">Где будут мои файлы?</summary>
+        <p data-i18n="faq.a3">В ваших облаках, почте и веб-сервисах. Локально остаётся только зашифрованный сейф: пароли от Wi-Fi, ключ модели и авторизованные сессии браузера.</p>
+      </details>
+      <details class="card faq__i">
+        <summary data-i18n="faq.q4">Что произойдёт без интернета?</summary>
+        <p data-i18n="faq.a4">Рабочий интерфейс свернётся до экрана подключения к сети. Это осознанное решение: система не притворяется офлайн-компьютером.</p>
+      </details>
+      <details class="card faq__i">
+        <summary data-i18n="faq.q5">Какие модели используются?</summary>
+        <p data-i18n="faq.a5">Агентское ядро — OpenCode. По умолчанию подключена бесплатная облачная модель, провайдера можно сменить в настройках или подставить свой ключ. Локальной LLM в системе нет ни на одном этапе.</p>
+      </details>
+      <details class="card faq__i">
+        <summary data-i18n="faq.q6">Зачем PIN и что будет, если его забыть?</summary>
+        <p data-i18n="faq.a6">PIN из 10–32 цифр открывает LUKS2-сейф сессий. Без него оболочка не запускается — на экране остаётся только гейт. PIN не хранится в открытом виде и не восстанавливается.</p>
+      </details>
+      <details class="card faq__i">
+        <summary data-i18n="faq.q7">Какая периферия поддерживается?</summary>
+        <p data-i18n="faq.a7">Экран, клавиатура, мышь, звук, веб-камера и Bluetooth работают сразу. Флешки и диски подключаются как «мост в облако». Печать и сканирование — только по бездрайверным стандартам (AirPrint / IPP Everywhere / eSCL). Старые проприетарные устройства не поддерживаются.</p>
+      </details>
+      <details class="card faq__i">
+        <summary data-i18n="faq.q8">Можно ли поставить рядом с Windows?</summary>
+        <p data-i18n="faq.a8">Да. Установщик форматирует только выбранный раздел и умеет ужимать NTFS без загрузки Windows. Загрузка Windows из меню systemd-boot — предрелизный путь, отдельно не проверявшийся.</p>
+      </details>
+      <details class="card faq__i">
+        <summary data-i18n="faq.q9">Какая лицензия?</summary>
+        <p data-i18n="faq.a9">Apache-2.0. Исходники, отчёты по этапам и документация — в репозитории abbakym-design/anos.</p>
+      </details>
+    </div>
+  </div>
+</section>
+<section class="sec sec--cta" id="get" aria-labelledby="get-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-i18n="get.eyebrow">Начать</p>
+      <h2 class="h2" id="get-h" data-i18n="get.title">Соберите образ и проверьте на своей машине</h2>
+      <p class="sub" data-i18n="get.sub">Сборка идёт на Debian 13 (trixie) x86-64 от root и требует dracut, e2fsprogs, zstd и openssl. Результат — raw-образ с GPT: EFI-раздел и носитель ANOS.</p>
+    </div>
+
+    <div class="get">
+      <div class="card get__code">
+        <div class="code-head">
+          <span data-i18n="get.code1t">Сборка и проверка</span>
+          <button class="copy" type="button" data-copy="git clone https://github.com/abbakym-design/anos&#10;cd anos&#10;bash recovery/build-v70.sh&#10;node --test tests/scenarios/*.test.cjs" data-i18n="common.copy">Копировать</button>
+        </div>
+        <pre class="code"><code><span class="c"># Debian 13 x86-64, от root</span>
+git clone https://github.com/abbakym-design/anos
+cd anos
+bash recovery/build-v70.sh
+
+<span class="c"># сценарии и статические проверки</span>
+node --test tests/scenarios/*.test.cjs
+python3 -m compileall -q image services tests</code></pre>
+      </div>
+
+      <div class="get__links">
+        <a class="card link" href="https://github.com/abbakym-design/anos/releases/tag/v0.1.0-alpha.3" rel="noopener">
+          <span class="link__t" data-i18n="get.l1t">Релиз v0.1.0-alpha.3</span>
+          <span class="link__d" data-i18n="get.l1d">Заметки о выпуске и SHA256SUMS.txt</span>
+        </a>
+        <a class="card link" href="https://github.com/abbakym-design/anos/blob/main/docs/BUILD.md" rel="noopener">
+          <span class="link__t" data-i18n="get.l2t">docs/BUILD.md</span>
+          <span class="link__d" data-i18n="get.l2d">Воспроизводимая сборка образа и тесты</span>
+        </a>
+        <a class="card link" href="https://github.com/abbakym-design/anos/blob/main/docs/INSTALL.md" rel="noopener">
+          <span class="link__t" data-i18n="get.l3t">docs/INSTALL.md</span>
+          <span class="link__d" data-i18n="get.l3d">Мастер установки, Disk tools и предупреждения</span>
+        </a>
+        <a class="card link" href="https://github.com/abbakym-design/anos/blob/main/docs/ARCHITECTURE.md" rel="noopener">
+          <span class="link__t" data-i18n="get.l4t">docs/ARCHITECTURE.md</span>
+          <span class="link__d" data-i18n="get.l4d">Цепочка загрузки, сейф, оболочка, обновления</span>
+        </a>
+        <a class="card link" href="https://github.com/abbakym-design/anos/issues" rel="noopener">
+          <span class="link__t" data-i18n="get.l5t">GitHub Issues</span>
+          <span class="link__d" data-i18n="get.l5d">Вопросы, баги и предложения — здесь</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__in">
+    <div class="footer__brand">
+      <span class="brand__name">ANOS</span>
+      <p data-i18n="footer.tag">AI Terminal OS — компьютер, у которого один интерфейс: разговор.</p>
+    </div>
+    <nav class="footer__cols" aria-label="Ссылки">
+      <div>
+        <h4 data-i18n="footer.c1">Проект</h4>
+        <a href="https://github.com/abbakym-design/anos" rel="noopener">GitHub</a>
+        <a href="https://github.com/abbakym-design/anos/releases" rel="noopener" data-i18n="footer.releases">Релизы</a>
+        <a href="https://github.com/abbakym-design/anos/blob/main/CHANGELOG.md" rel="noopener">CHANGELOG</a>
+      </div>
+      <div>
+        <h4 data-i18n="footer.c2">Документация</h4>
+        <a href="https://github.com/abbakym-design/anos/blob/main/docs/ARCHITECTURE.md" rel="noopener">ARCHITECTURE</a>
+        <a href="https://github.com/abbakym-design/anos/blob/main/docs/BUILD.md" rel="noopener">BUILD</a>
+        <a href="https://github.com/abbakym-design/anos/blob/main/docs/INSTALL.md" rel="noopener">INSTALL</a>
+        <a href="https://github.com/abbakym-design/anos/blob/main/docs/UPDATES.md" rel="noopener">UPDATES</a>
+      </div>
+      <div>
+        <h4 data-i18n="footer.c3">Сообщество</h4>
+        <a href="https://github.com/abbakym-design/anos/issues" rel="noopener">Issues</a>
+        <a href="https://github.com/abbakym-design/anos/blob/main/CONTRIBUTING.md" rel="noopener">CONTRIBUTING</a>
+        <a href="https://github.com/abbakym-design/anos/blob/main/SECURITY.md" rel="noopener">SECURITY</a>
+        <a href="https://github.com/abbakym-design/anos/blob/main/LICENSE" rel="noopener">Apache-2.0</a>
+      </div>
+    </nav>
+  </div>
+  <div class="wrap footer__bottom">
+    <span data-i18n="footer.copy">© 2026 ANOS contributors · Apache-2.0</span>
+    <span data-i18n="footer.warn">Предрелиз. Не используйте на машинах с важными данными.</span>
+  </div>
+</footer>
+
+<dialog class="palette" id="palette" aria-label="Быстрый переход">
+  <form method="dialog" class="palette__form">
+    <input type="search" id="palette-input" data-i18n-placeholder="palette.ph" placeholder="Перейти к разделу или ссылке…" autocomplete="off" spellcheck="false">
+  </form>
+  <ul class="palette__list" id="palette-list"></ul>
+  <p class="palette__hint"><kbd>↑</kbd><kbd>↓</kbd> <span data-i18n="palette.h1">выбор</span> · <kbd>Enter</kbd> <span data-i18n="palette.h2">перейти</span> · <kbd>Esc</kbd> <span data-i18n="palette.h3">закрыть</span></p>
+</dialog>
+
+<script src="app.js" defer></script>
+</body>
+</html>
