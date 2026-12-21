@@ -99,3 +99,5 @@ systemd-boot → vault → complete. gen 297992ff…, root 1492f85c….
 21.12: QEMU target v91 создан (GPT+ESP+carrier+known-PIN vault+systemd-boot). OVMF/KVM загрузка до PIN-гейта; sendkey PIN → chat-ready → anos-slot-confirm отработал. След: arm v92 test key + confirm/rollback.
 
 21.12: QEMU A/B пройден (test key): v91→v92 confirm (active 619ad…), rollback→v91 (2b50…). Следующий: оформить как GitHub Actions workflow на self-hosted runner.
+
+21.12: workflow anos-update-smoke.yml на self-hosted runner — run 50779500408 SUCCESS: автономно build v92→rebless→target→arm→confirm→rollback. Осталось: gate + canary/stable.

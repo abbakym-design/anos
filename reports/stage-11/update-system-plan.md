@@ -12,7 +12,7 @@
 - [ ] Воспроизводимая сборка кандидата на Linux (VDS), не на Mac.
       -> v92 собран (test key), manifest verify OK (21.12).
 - [x] QEMU/KVM smoke-harness v91→v92 (test key): arm → boot → PIN → confirm; rollback (21.12).
-- [ ] GitHub Actions self-hosted job (label anos-vds): build + verify + QEMU.
+- [x] GitHub Actions self-hosted job (label anos-vds): build + verify + QEMU — run 50779500408 success (21.12).
 - [ ] Gate перед публикацией: без зелёного job / verify / QEMU не публиковать;
       canary channel отдельно от stable.
 - [ ] Документация и финальный OTA-прогон на S5 (production key).
