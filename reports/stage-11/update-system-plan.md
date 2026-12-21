@@ -26,3 +26,5 @@
   initrd, vmlinuz, delta). Test key: ~/anos-ci/keys/test-{private,public}.pem.
 - v92 test build on VDS: manifest 92, root 792e718c…, initrd 0b4a0f75…
   (временный build-v92-ci.sh, без production signing key).
+
+- Production v92 прошёл gate (run 50783983293) и выложен canary→stable; ожидает установки на S5 (UI, затем PIN).
