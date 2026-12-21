@@ -5,7 +5,9 @@ for its public preview releases.
 
 ## [Unreleased]
 
-No unreleased changes.
+- v91: removed the diagnostic lab SSH from the image (keys, sshd config,
+  unit and test-only SSH address in setup). Normal OTA build; published on
+  the `anos-updates` channel.
 
 ## [0.1.0-alpha.3] — 2026-12-21 — pre-release
 

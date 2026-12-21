@@ -102,8 +102,10 @@ function snapshotLinks() {
     if (list.some(name => readLink(join('/sys/class/net', name, 'carrier')) === '1')) return 'Ожидание сетевого адреса';
     return list.length ? disconnected : 'Устройство не найдено';
   };
-  const sshAddress = Object.values(addressesByInterface).flat()
-    .find(address => address.family === 'IPv4' && !address.internal && !/^169\.254\./.test(address.address))?.address || '';
+  const sshAddress = existsSync('/etc/anos-ssh/sshd_config')
+    ? Object.values(addressesByInterface).flat()
+      .find(address => address.family === 'IPv4' && !address.internal && !/^169\.254\./.test(address.address))?.address || ''
+    : undefined;
   return {
     ethernet: label(devices.ethernet, 'Кабель не подключён'),
     wifi: label(devices.wifi, 'Не подключён'),

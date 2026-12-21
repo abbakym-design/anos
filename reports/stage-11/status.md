@@ -87,3 +87,5 @@ systemd-boot → vault → complete. gen 297992ff…, root 1492f85c….
 20.12: ОТКАТ ПОДТВЕРЖДЁН на S5: v90 candidate → PIN не вводился → power cycle → v89 (313e), one-shot потреблён. candidate отменён; LAN watcher ждёт PIN для повторного arm v90.
 
 20.12: v90 подтверждён на S5 после PIN/chat-ready (ba6f…): active=90, candidate=null, слот v89 удалён. UI обновления включён в v90; state сохранён. Откат v90→v89 до этого также подтверждён.
+
+21.12: v91 — убран lab-SSH (ключи, unit, sshAddress скрыт); OTA v91 (12e7…, root 0826…) в anos-updates; ассеты 200. Ждём PIN для установки на S5.
