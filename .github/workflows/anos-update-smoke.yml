@@ -1,0 +1,27 @@
+name: ANOS update smoke (VDS)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update-smoke:
+    runs-on: [self-hosted, Linux, X64, anos-vds]
+    timeout-minutes: 45
+    steps:
+      - name: Update persistent VDS checkout to this commit
+        run: |
+          git -C /home/pavel/anos-ci/repo fetch --all --prune
+          git -C /home/pavel/anos-ci/repo checkout --force "$GITHUB_SHA"
+      - name: Build + test-key QEMU confirm/rollback smoke
+        run: |
+          sudo -n python3 /home/pavel/anos-ci/repo/lab/ci/qemu_smoke_v92.py
+      - name: Publish harness logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: update-smoke-logs-${{ github.run_id }}
+          path: /home/pavel/anos-ci/work/smoke-logs
+          retention-days: 14

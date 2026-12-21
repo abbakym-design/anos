@@ -5,7 +5,7 @@
 set -euo pipefail
 export ANOS_MDADM=/home/pavel/anos-ci/deps/mdadm-files/usr/sbin/mdadm
 export ANOS_MDMON=/home/pavel/anos-ci/deps/mdadm-files/usr/sbin/mdmon
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 OUT="$PWD/image/out"
 SALT=7cf8218aea3fc62ae0f958a0b1ef37fed449e1dc5ba868db316895d3b1495e8e
 DBG=/usr/sbin/debugfs
