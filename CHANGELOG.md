@@ -5,6 +5,18 @@ for its public preview releases.
 
 ## [Unreleased]
 
+No unreleased changes.
+
+## [0.1.0-alpha.3] — 2026-12-21 — pre-release
+
+First real-hardware milestone. Validated on an Acer Aspire S5 (Intel IMSM
+RAID0, Windows dual boot): UEFI installation from the English wizard, a
+dedicated ANOS ESP and a systemd-boot menu with ANOS/Windows Boot Manager;
+signed A/B update v88→v89, rollback v90→v89 (no PIN), and v90 confirmed
+after PIN — user state (Wi‑Fi, VPN, OpenCode) preserved.  v90 adds the
+«Обновление ANOS» block (check/install/reboot) and the GitHub `anos-updates`
+channel.
+
 - Installer v73: menu option **D — Disk tools** to shrink an unmounted NTFS
   partition inside ANOS (ntfsresize preflight, parted resize and new ANOS
   partition); includes parted, ntfs-3g and libs in the live root.

@@ -56,7 +56,8 @@ unsigned manifests.  `install` downloads `vmlinuz`, `initrd.img` and
 
 The mechanism was verified against a synthetic v53 → v54 carrier and an
 unsigned/signed manifest test; see `reports/stage-11/update-mechanism.md`.
-The roll-out on real Acer hardware is still pending.
+It was then exercised on the real Acer Aspire S5: v88→v89 confirm, v90
+rollback (no PIN) and v90 confirm after PIN, with state preserved.
 
 ## Requirements for update publishers
 
@@ -69,12 +70,13 @@ The roll-out on real Acer hardware is still pending.
 
 ## systemd-boot installations (v60+)
 
-The UEFI installer uses systemd-boot and mounts the ESP at `/boot/efi`.
-For these installations `firmware-package` writes both the GRUB `boot.cfg`
-and systemd-boot entries: `arm` adds `anos-candidate.conf` and sets
-`LoaderEntryOneShot`, `confirm` promotes the candidate to `anos.conf`, and
-`cancel` (or an unconsumed one-shot after a failed boot) leaves the default
-on the previous generation.  A unit test covers this state machine;
-a real reboot cycle is still to be exercised.
+The UEFI installer uses systemd-boot on the ANOS ESP.  `firmware-package`
+finds that ESP by scanning vfat partitions (recursively, for IMSM RAID),
+mounts it temporarily and keeps entries under `loader/entries/`: `arm` adds
+`anos-candidate.conf` with the candidate's own `/ANOS/<generation>/vmlinuz`
+and `initrd.img` and sets `LoaderEntryOneShot`; `confirm` promotes the
+candidate to `anos.conf`; `cancel` (or a consumed one-shot after a failed
+boot) leaves the default on the previous generation.  The real S5 cycle
+(v88→v89 confirm, v90 rollback and confirm) exercised this state machine.
 
 In the AI Shell v90+ the «Первый запуск» → «Обновление ANOS» block shows the active version and offers «Проверить обновления», «Установить vN» and «Перезагрузить». The UI calls `anos-update` through the existing `anos-root` broker. Publishing a release: `lab/publish-update-github.sh <version>` replaces the five assets in the rolling `anos-updates` gate.

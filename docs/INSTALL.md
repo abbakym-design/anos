@@ -7,8 +7,10 @@ in Russian and English; the current AI Shell interface text is Russian.
 
 > **Warning:** the installer formats exactly the partition you select.
 > Other partitions (including a Windows partition) are left untouched, but
-> there is no boot-manager integration for Windows and no backup.  Test in
-> a virtual machine first.  This is a pre-release.
+> there is no backup.  The installer can add Windows Boot Manager to the
+> systemd-boot menu (copying EFI/Microsoft to the ANOS ESP); booting Windows
+> from that menu entry is a pre-release path.  Test in a virtual machine
+> first.  This is a pre-release.
 
 ## Prepare the installer and the target
 
@@ -51,8 +53,8 @@ This requires a **clean NTFS volume and a complete Windows shutdown**
 (hibernation / Fast Startup can make NTFS dirty, causing ntfsresize to
 refuse).  BitLocker-encrypted volumes are not supported.  Only the selected
 NTFS filesystem and the freed range are changed; other partitions stay
-untouched.  The guided shrink was added in v73 and has not yet been tested
-on a real Windows volume.
+untouched.  The guided shrink was added in v73 and was exercised on the Acer Aspire
+S5 Windows volume (v78–v79: 103 → 91 GiB → 90 GiB + ANOS partitions).
 
 ### Intel RAID0 (IMSM), e.g. Acer Aspire S5
 
@@ -61,7 +63,7 @@ Keep the firmware SATA mode at **RAID**.  The v74 installer and initrd ship
 `mdadm --assemble --scan --run` before listing partitions, and the initrd does
 the same before waiting for the ANOS carrier UUID.  Do **not** switch to AHCI
 on an IMSM RAID0 installation: it hides the RAID array and therefore Windows
-and its data.  This path has not yet been verified on real Aspire S5 hardware.
+and its data.  This path was verified on the Acer Aspire S5 (Intel IMSM RAID0).
 
 ## First boot
 
@@ -74,8 +76,10 @@ If the firmware does not pick up `EFI/BOOT/BOOTX64.EFI` from the ESP
 automatically, add a UEFI boot entry for it in the firmware boot menu.
 The installer (v58+) also calls `efibootmgr` to register an `ANOS` NVRAM
 boot entry when running on UEFI; if that fails it continues, and the
-`EFI/BOOT/BOOTX64.EFI` fallback still works.  Windows boot-manager
-integration is not implemented yet.
+`EFI/BOOT/BOOTX64.EFI` fallback still works.  When an existing Windows ESP
+is found, the installer copies EFI/Microsoft to the ANOS ESP so that the
+systemd-boot menu shows Windows Boot Manager.  This menu item was seen on
+S5; booting Windows through it has not been separately verified.
 
 ## Verified configurations so far
 
@@ -88,7 +92,10 @@ integration is not implemented yet.
   `reports/stage-11/v70-cycle-qemu.md` (v70 → v71 → v72).
 - QEMU (BIOS direct-kernel path) — smoke-tested before UEFI support.
 
-Real hardware (Acer Aspire S5), Windows partitions and Secure Boot have not
-been verified yet.  The 10 GiB minimum leaves room for two slots plus the
-2 GiB vault; the installer refuses smaller partitions.  See
-`reports/stage-11/` for the latest evidence.
+- Real hardware: **Acer Aspire S5** (Intel IMSM RAID0, Windows dual boot):
+  UEFI install (v83), separate ANOS ESP (md126p8), systemd-boot menu with
+  ANOS and Windows Boot Manager, NTFS shrink (C: 103→90 GiB), UEFI A/B
+  updates v88→v89, rollback v90→v89 and v90 confirmation after PIN.
+  Secure Boot was not enabled/verified.  The 10 GiB minimum leaves room for
+  two slots plus the 2 GiB vault; the installer refuses smaller partitions.
+  See `reports/stage-11/` for the latest evidence.

@@ -4,10 +4,12 @@ ANOS is an open-source, appliance-style Linux image that boots into a single
 AI workspace.  The prototype is built around an immutable, verified root,
 encrypted session state and a small Electron-based `AI Shell`.
 
-> **Pre-release.** The installer wizard and the signed A/B update path have
-> been exercised in QEMU/OVMF. Real-hardware verification is still in
-> progress. Do not use it for important data yet. Current state:
+> **Pre-release.** ANOS 0.1.0-alpha.3 has been installed, updated and rolled
+> back on a real Acer Aspire S5 (Intel IMSM RAID0, Windows dual boot). It is
+> still experimental software: back up important data and test on a
+> non-critical machine. Current state:
 > [reports/stage-11/status.md](reports/stage-11/status.md).
+> Latest release: [v0.1.0-alpha.3](https://github.com/abbakym-design/anos/releases/tag/v0.1.0-alpha.3).
 
 ## What is in the box
 
@@ -21,7 +23,9 @@ encrypted session state and a small Electron-based `AI Shell`.
   tab and peripheral tooling (`services/`, `agent/`).
 - **Signed A/B system image updates** — `anos-update` checks a signed
   manifest, stages a candidate system image and lets the operator confirm or
-  roll back after a reboot.  User state stays in the vault.
+  roll back after a reboot.  User state stays in the vault.  From v90 there
+  is an «Обновление ANOS» block in the first-run screen; the public channel
+  is the GitHub release `anos-updates` (see [docs/UPDATES.md](docs/UPDATES.md)).
 - **UEFI installer** — a text wizard for x86-64 UEFI systems.  It formats only
   the selected partition, asks for a PIN and an optional OpenCode key, writes
   systemd-boot to the ESP and creates the encrypted vault.
