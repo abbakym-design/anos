@@ -1,0 +1,30 @@
+name: VDS environment check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  environment:
+    runs-on: [self-hosted, Linux, X64, anos-vds]
+    timeout-minutes: 10
+    steps:
+      - name: Host tools
+        run: |
+          set -eux
+          uname -a
+          nproc
+          free -h
+          df -h /
+          id
+          test -r /dev/kvm
+          qemu-system-x86_64 --version
+          test -f /usr/share/OVMF/OVMF_CODE_4M.fd
+          sudo -n true
+          git --version
+          node --version
+      - uses: actions/checkout@v4
+      - name: Repository checkout works
+        run: git log -1 --oneline
