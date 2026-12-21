@@ -234,8 +234,14 @@
   }
 
   function pushCanvas(node) {
-    if (canvas.firstChild) canvas.appendChild(node);
-    else canvas.replaceChildren(node);
+    let content = node;
+    if (typeof node === 'string') {
+      const tpl = document.createElement('template');
+      tpl.innerHTML = node.trim();
+      content = tpl.content;
+    }
+    if (canvas.firstChild) canvas.appendChild(content);
+    else canvas.replaceChildren(content);
   }
 
   async function playScenario(name) {

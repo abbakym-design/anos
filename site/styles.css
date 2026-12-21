@@ -298,7 +298,7 @@ kbd{
 .chain__prog{stroke:var(--accent);stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--p,0));transition:stroke-dashoffset .55s var(--ease)}
 .chain__nodes{display:grid;gap:1.55rem}
 .chain__node{position:relative;display:flex;align-items:center;min-height:2.2rem}
-.chain__dot{position:absolute;left:calc(-0.75rem - 6px);top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--bg);border:2px solid var(--line-2);transition:background .3s,border-color .3s,box-shadow .3s}
+.chain__dot{position:absolute;left:calc(-0.75rem - 10px);top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--bg);border:2px solid var(--line-2);transition:background .3s,border-color .3s,box-shadow .3s}
 .chain__label{font-family:var(--mono);font-size:.84rem;color:var(--text-3);transition:color .3s}
 .chain__node.is-active .chain__dot{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 5px rgba(125,242,192,.16)}
 .chain__node.is-active .chain__label{color:var(--text)}
@@ -433,6 +433,7 @@ kbd{
 [data-reveal].is-in{opacity:1;transform:none}
 
 /* ---------- адаптив ---------- */
+.hero__grid > *,.postulates > *,.contrast > *,.bento > *,.chain > *,.chain__steps > *,.fails > *,.disk > *,.guards > *,.stats > *,.gallery > *,.req > *,.get > *,.footer__in > *,.footer__cols > *{min-width:0}
 @media (max-width:1040px){
   .nav__links{display:none}
   .hero__grid,.chain,.disk,.req,.get,.footer__in{grid-template-columns:minmax(0,1fr)}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ANOS — AI Terminal OS: компьютер, у которого один интерфейс — разговор</title>
+<title data-i18n="meta.title">ANOS — AI Terminal OS: компьютер, у которого один интерфейс — разговор</title>
 <meta name="description" data-i18n-content="meta.description" content="ANOS — открытый Linux-образ, который загружается в единственное AI-рабочее пространство: чат, живой холст и управляемый браузер. Неизменяемый подписанный root, зашифрованный сейф сессий, zero-local-data.">
 <meta name="theme-color" content="#07090c">
 <meta name="color-scheme" content="dark">
@@ -17,8 +17,11 @@
 <meta property="og:title" data-i18n-content="meta.og_title" content="ANOS — AI Terminal OS">
 <meta property="og:description" data-i18n-content="meta.description" content="ANOS — открытый Linux-образ, который загружается в единственное AI-рабочее пространство: чат, живой холст и управляемый браузер.">
 <meta property="og:url" content="https://getanos.io/">
-<meta property="og:image" content="https://getanos.io/assets/og.svg">
+<meta property="og:image" content="https://getanos.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getanos.io/assets/og.png">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin-wght-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/jetbrains-mono-latin-wght-normal.woff2" crossorigin>
@@ -35,7 +38,7 @@
       <span class="brand__name">ANOS</span>
       <span class="brand__tag" data-i18n="brand.tag">AI Terminal OS</span>
     </a>
-    <nav class="nav__links" aria-label="Разделы">
+    <nav class="nav__links" aria-label="Разделы" data-i18n-aria-label="a.nav">
       <a href="#idea" data-i18n="nav.idea">Идея</a>
       <a href="#inside" data-i18n="nav.inside">Что внутри</a>
       <a href="#boot" data-i18n="nav.boot">Загрузка</a>
@@ -44,7 +47,7 @@
       <a href="#compare" data-i18n="nav.compare">Сравнение</a>
     </nav>
     <div class="nav__actions">
-      <button class="kbtn" type="button" data-open-palette aria-label="Поиск по странице (Ctrl+K)"><kbd>⌘K</kbd></button>
+      <button class="kbtn" type="button" data-open-palette aria-label="Поиск по странице (Ctrl+K)" data-i18n-aria-label="a.search"><kbd>⌘K</kbd></button>
       <a class="lang" href="en/" data-lang-link hreflang="en" aria-label="English version">EN</a>
       <a class="btn btn--ghost btn--sm" href="https://github.com/abbakym-design/anos" rel="noopener">GitHub</a>
       <a class="btn btn--primary btn--sm" href="#get" data-i18n="nav.get">Скачать</a>
@@ -70,11 +73,11 @@
       </ul>
     </div>
 
-    <div class="term card" aria-label="Загрузка ANOS">
+    <div class="term card" aria-label="Загрузка ANOS" data-i18n-aria-label="a.term">
       <div class="term__bar">
         <span class="term__dots" aria-hidden="true"><i></i><i></i><i></i></span>
         <span class="term__title">anos · boot</span>
-        <button class="term__replay" type="button" data-term-replay aria-label="Повторить загрузку">↻</button>
+        <button class="term__replay" type="button" data-term-replay aria-label="Повторить загрузку" data-i18n-aria-label="a.replay">↻</button>
       </div>
       <div class="term__body" id="boot-log" role="log" aria-live="polite" aria-atomic="false"></div>
       <div class="term__pin" id="boot-pin" hidden>
@@ -95,7 +98,7 @@
     <div class="shell" data-shell>
       <div class="shell__bar">
         <span class="shell__dots" aria-hidden="true"><i></i><i></i><i></i></span>
-        <div class="shell__tabs" role="tablist" aria-label="Сценарии">
+        <div class="shell__tabs" role="tablist" aria-label="Сценарии" data-i18n-aria-label="a.scenarios">
           <button class="shell__tab" role="tab" type="button" data-scenario="video" aria-selected="true" data-i18n="demo.tab1">Открой YouTube</button>
           <button class="shell__tab" role="tab" type="button" data-scenario="photos" aria-selected="false" data-i18n="demo.tab2">Разбери фото в облаке</button>
           <button class="shell__tab" role="tab" type="button" data-scenario="pay" aria-selected="false" data-i18n="demo.tab3">Оплати счёт</button>
@@ -416,27 +419,27 @@
 
     <div class="gallery">
       <figure class="shot shot--wide">
-        <img src="assets/aishell.png" width="1280" height="800" loading="lazy" decoding="async" alt="Экран AI Shell после подтверждённого обновления">
+        <img src="assets/aishell.png" width="1280" height="800" loading="lazy" decoding="async" alt="Экран AI Shell после подтверждённого обновления" data-i18n-alt="a.img1">
         <figcaption data-i18n="ev.c1">AI Shell после подтверждённого обновления (QEMU, v65)</figcaption>
       </figure>
       <figure class="shot">
-        <img src="assets/pin-gate.png" width="1280" height="800" loading="lazy" decoding="async" alt="PIN-гейт сейфа сессий">
+        <img src="assets/pin-gate.png" width="1280" height="800" loading="lazy" decoding="async" alt="PIN-гейт сейфа сессий" data-i18n-alt="a.img2">
         <figcaption data-i18n="ev.c2">PIN-гейт: без PIN оболочка не стартует</figcaption>
       </figure>
       <figure class="shot">
-        <img src="assets/installer.png" width="1280" height="800" loading="lazy" decoding="async" alt="Меню установщика ANOS">
+        <img src="assets/installer.png" width="1280" height="800" loading="lazy" decoding="async" alt="Меню установщика ANOS" data-i18n-alt="a.img3">
         <figcaption data-i18n="ev.c3">Меню установщика: выбор раздела</figcaption>
       </figure>
       <figure class="shot">
-        <img src="assets/canvas.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="Холст с таймлайном фотографий на экране Acer">
+        <img src="assets/canvas.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="Холст с таймлайном фотографий на экране Acer" data-i18n-alt="a.img4">
         <figcaption data-i18n="ev.c4">Холст: таймлайн фотографий из облака на экране Acer</figcaption>
       </figure>
       <figure class="shot">
-        <img src="assets/workbench.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="Верстак документов на экране Acer">
+        <img src="assets/workbench.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="Верстак документов на экране Acer" data-i18n-alt="a.img5">
         <figcaption data-i18n="ev.c5">Верстак: документы и файлы из облака</figcaption>
       </figure>
       <figure class="shot">
-        <img src="assets/confirmation.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="Карточка подтверждения перед оплатой">
+        <img src="assets/confirmation.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="Карточка подтверждения перед оплатой" data-i18n-alt="a.img6">
         <figcaption data-i18n="ev.c6">Карточка подтверждения перед необратимым действием</figcaption>
       </figure>
     </div>
@@ -684,7 +687,7 @@ python3 -m compileall -q image services tests</code></pre>
   </div>
 </footer>
 
-<dialog class="palette" id="palette" aria-label="Быстрый переход">
+<dialog class="palette" id="palette" aria-label="Быстрый переход" data-i18n-aria-label="a.palette">
   <form method="dialog" class="palette__form">
     <input type="search" id="palette-input" data-i18n-placeholder="palette.ph" placeholder="Перейти к разделу или ссылке…" autocomplete="off" spellcheck="false">
   </form>

@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title >ANOS — AI Terminal OS: a computer whose only interface is a conversation</title>
+<meta name="description" content="ANOS is an open-source Linux image that boots into a single AI workspace: chat, a live canvas and a driven browser. Immutable signed root, encrypted session vault, zero-local-data.">
+<meta name="theme-color" content="#07090c">
+<meta name="color-scheme" content="dark">
+<!-- TODO: заменить домен на выбранный (см. site/README.md) -->
+<link rel="canonical" href="https://getanos.io/en/">
+<link rel="alternate" hreflang="ru" href="https://getanos.io/">
+<link rel="alternate" hreflang="en" href="https://getanos.io/en/">
+<link rel="alternate" hreflang="x-default" href="https://getanos.io/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ANOS">
+<meta property="og:title" content="ANOS — AI Terminal OS">
+<meta property="og:description" content="ANOS is an open-source Linux image that boots into a single AI workspace: chat, a live canvas and a driven browser. Immutable signed root, encrypted session vault, zero-local-data.">
+<meta property="og:url" content="https://getanos.io/en/">
+<meta property="og:image" content="https://getanos.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getanos.io/assets/og.png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="../assets/fonts/inter-latin-wght-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../assets/fonts/jetbrains-mono-latin-wght-normal.woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<a class="skip" href="#idea" >Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav" id="top">
+  <div class="wrap nav__in">
+    <a class="brand" href="#top" aria-label="ANOS">
+      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 21.5 16 10l7 11.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="21.5" r="1.7" fill="currentColor"/></svg>
+      <span class="brand__name">ANOS</span>
+      <span class="brand__tag" >AI Terminal OS</span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="#idea" >Idea</a>
+      <a href="#inside" >What’s inside</a>
+      <a href="#boot" >Boot</a>
+      <a href="#security" >Security</a>
+      <a href="#evidence" >Hardware</a>
+      <a href="#compare" >Comparison</a>
+    </nav>
+    <div class="nav__actions">
+      <button class="kbtn" type="button" data-open-palette aria-label="Search the page (Ctrl+K)"><kbd>⌘K</kbd></button>
+      <a class="lang" href="../" data-lang-link hreflang="en" aria-label="English version">EN</a>
+      <a class="btn btn--ghost btn--sm" href="https://github.com/abbakym-design/anos" rel="noopener">GitHub</a>
+      <a class="btn btn--primary btn--sm" href="#get" >Get it</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap hero__grid">
+    <div class="hero__text">
+      <p class="badge"><span class="dot"></span><span >v0.1.0-alpha.3 · pre-release · Apache-2.0</span></p>
+      <h1 class="h1" >A computer whose only interface is a conversation</h1>
+      <p class="lead" >ANOS is an open-source Linux image that boots not into a desktop but into a single AI workspace: chat, a live canvas and a driven browser. The system is sealed like firmware, session state is encrypted behind a PIN, and no user files live on the disk.</p>
+      <div class="cta">
+        <a class="btn btn--primary" href="#get" >Build and install</a>
+        <a class="btn btn--ghost" href="https://github.com/abbakym-design/anos" rel="noopener" >Source on GitHub</a>
+      </div>
+      <ul class="meta">
+        <li >x86-64 · UEFI · Debian 13</li>
+        <li >Ed25519-signed A/B updates</li>
+        <li >LUKS2 session vault · 10–32 digit PIN</li>
+      </ul>
+    </div>
+
+    <div class="term card" aria-label="ANOS boot">
+      <div class="term__bar">
+        <span class="term__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="term__title">anos · boot</span>
+        <button class="term__replay" type="button" data-term-replay aria-label="Replay the boot">↻</button>
+      </div>
+      <div class="term__body" id="boot-log" role="log" aria-live="polite" aria-atomic="false"></div>
+      <div class="term__pin" id="boot-pin" hidden>
+        <span class="term__pin-label" >Session vault PIN</span>
+        <span class="term__pin-dots" id="boot-pin-dots" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="stage" id="demo" aria-labelledby="demo-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" >One screen instead of a desktop</p>
+      <h2 class="h2" id="demo-h" >AI Shell: chat on the left, canvas on the right</h2>
+      <p class="sub" >No windows, folders or settings panels. You state the task in words, the agent performs it on the canvas — and anything irreversible always stops for human confirmation.</p>
+    </div>
+
+    <div class="shell" data-shell>
+      <div class="shell__bar">
+        <span class="shell__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <div class="shell__tabs" role="tablist" aria-label="Scenarios">
+          <button class="shell__tab" role="tab" type="button" data-scenario="video" aria-selected="true" >Open YouTube</button>
+          <button class="shell__tab" role="tab" type="button" data-scenario="photos" aria-selected="false" >Sort photos in the cloud</button>
+          <button class="shell__tab" role="tab" type="button" data-scenario="pay" aria-selected="false" >Pay an invoice</button>
+        </div>
+        <button class="shell__stop" type="button" data-shell-stop><kbd>Esc</kbd> <span >Stop</span></button>
+      </div>
+      <div class="shell__body">
+        <div class="shell__chat">
+          <div class="chat-log" id="chat-log" aria-live="polite"></div>
+          <div class="chat-input">
+            <span class="chat-input__mic" aria-hidden="true"></span>
+            <span class="chat-input__text" id="chat-input-text" >Say or type the task…</span>
+          </div>
+        </div>
+        <div class="shell__canvas" id="canvas" aria-live="polite"></div>
+      </div>
+    </div>
+    <p class="note" >This is a scripted scenario, not a screen recording: the interface is assembled from the same blocks as the AI Shell in the repository (chat, canvas, confirmation card).</p>
+  </div>
+</section>
+<section class="sec" id="idea" aria-labelledby="idea-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" >Idea</p>
+      <h2 class="h2" id="idea-h" >Three postulates everything else follows from</h2>
+      <p class="sub" >ANOS does not add AI to a familiar system — it throws the familiar system away. What remains is what a person actually needs: to say what they want and see the result.</p>
+    </div>
+
+    <div class="postulates" data-spotlight>
+      <article class="card post">
+        <span class="post__n">01</span>
+        <h3 class="h3" >Zero local storage</h3>
+        <p >There are no user files or documents on the computer. Everything that matters lives in cloud storage, mail and web services. Local hardware only displays the interface and quietly processes heavy work.</p>
+        <p class="post__foot" >Zero-Local-Data</p>
+      </article>
+      <article class="card post">
+        <span class="post__n">02</span>
+        <h3 class="h3" >Sealed like firmware</h3>
+        <p >The base root is immutable and signed, like a BIOS or a router firmware. It cannot be clogged, infected or broken by a bad setting: any software failure is fixed by a plain reboot.</p>
+        <p class="post__foot" >Firmware-like OS</p>
+      </article>
+      <article class="card post">
+        <span class="post__n">03</span>
+        <h3 class="h3" >Internet is a precondition</h3>
+        <p >The system does not pretend to be an offline computer. No connection — only a network setup screen remains. Everything else appears together with the internet.</p>
+        <p class="post__foot" >Internet-native</p>
+      </article>
+    </div>
+
+    <div class="contrast">
+      <div class="card contrast__col contrast__col--old">
+        <h3 class="h3" >An ordinary computer</h3>
+        <ul>
+          <li >Desktop, folders, windows, settings panels</li>
+          <li >Files sit on the disk for years waiting for a backup</li>
+          <li >The system ages: drivers, cleanup, reinstalls</li>
+          <li >Viruses and ransomware make sense</li>
+          <li >“I broke something” — and no clear way back</li>
+        </ul>
+      </div>
+      <div class="card contrast__col contrast__col--new">
+        <h3 class="h3" >ANOS</h3>
+        <ul>
+          <li >One screen: chat + a live canvas</li>
+          <li >Data stays in the cloud; locally only an encrypted vault</li>
+          <li >Updates are signed, installed as a whole and rolled back</li>
+          <li >A reboot restores the reference state</li>
+          <li >Service logins survive a reboot</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="sec" id="inside" aria-labelledby="inside-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" >What’s inside</p>
+      <h2 class="h2" id="inside-h" >Six building blocks of one image</h2>
+      <p class="sub" >All of this already exists in the repository as a stage-11 prototype: the shell, the vault, the agent core, updates, the installer and cloud state.</p>
+    </div>
+
+    <div class="bento" data-spotlight>
+      <article class="card bento__i bento__i--wide">
+        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></div>
+        <h3 class="h3" >AI Shell</h3>
+        <p >The only application in the system. Text and voice chat, a live canvas, a workbench for documents and PDFs, web tabs and model provider settings.</p>
+        <ul class="tags">
+          <li >chat + voice ru/en</li>
+          <li >canvas</li>
+          <li >workbench</li>
+          <li >web tabs</li>
+        </ul>
+      </article>
+
+      <article class="card bento__i">
+        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+        <h3 class="h3" >Session vault</h3>
+        <p >A LUKS2 container opened by a 10–32 digit PIN. Inside: Wi-Fi, the model key and browser authorisations — so you do not have to sign in again after a reboot.</p>
+      </article>
+
+      <article class="card bento__i">
+        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg></div>
+        <h3 class="h3" >Agent and tools</h3>
+        <p >A local OpenCode server and a set of tools: canvas, workbench, web tab, peripherals. The default model is a free cloud one; the provider can be changed in settings.</p>
+      </article>
+
+      <article class="card bento__i">
+        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></div>
+        <h3 class="h3" >Signed A/B updates</h3>
+        <p >An Ed25519-signed manifest, hash verification and a candidate in a separate slot. The operator confirms the update after a reboot — or goes back to the previous version.</p>
+      </article>
+
+      <article class="card bento__i">
+        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 7l5 5-5 5M12 17h7"/></svg></div>
+        <h3 class="h3" >UEFI installer</h3>
+        <p >A text wizard for x86-64. It formats only the selected partition, asks for a PIN and can shrink NTFS without booting Windows.</p>
+      </article>
+
+      <article class="card bento__i">
+        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9.5 4.25 4.25 0 0 1 17.5 18z"/></svg></div>
+        <h3 class="h3" >Cloud state</h3>
+        <p >Signed, versioned snapshots of configuration and binaries: settings are not tied to a particular carrier and move between machines.</p>
+      </article>
+
+      <article class="card bento__i bento__i--wide">
+        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v6M12 15v6M4.2 7.5l3 5.2M16.8 7.5l-3 5.2M4.2 16.5l3-5.2M16.8 16.5l-3-5.2"/></svg></div>
+        <h3 class="h3" >Peripherals without a file manager</h3>
+        <p >The AI sees a device appear and proposes an action in chat. A USB stick is a “bridge to the cloud”: “A USB stick is connected, 24 photos and 1 document. Upload to your cloud or show them here?”. Printing and scanning work only through driverless standards.</p>
+      </article>
+    </div>
+  </div>
+</section>
+<section class="sec sec--alt" id="boot" aria-labelledby="boot-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" >Boot</p>
+      <h2 class="h2" id="boot-h" >From the power button to chat in five steps</h2>
+      <p class="sub" >Not a single step where the user has to choose anything except the PIN. Everything verifiable is verified before the interface appears.</p>
+    </div>
+
+    <div class="chain" data-chain>
+      <div class="chain__viz card">
+        <svg class="chain__line" viewBox="0 0 24 400" preserveAspectRatio="none" aria-hidden="true">
+          <path class="chain__track" d="M12 16 V384"/>
+          <path class="chain__prog" d="M12 16 V384" pathLength="1"/>
+        </svg>
+        <ol class="chain__nodes">
+          <li class="chain__node" data-node="1"><span class="chain__dot"></span><span class="chain__label" >UEFI → systemd-boot</span></li>
+          <li class="chain__node" data-node="2"><span class="chain__dot"></span><span class="chain__label" >Manifest verification</span></li>
+          <li class="chain__node" data-node="3"><span class="chain__dot"></span><span class="chain__label" >Read-only root</span></li>
+          <li class="chain__node" data-node="4"><span class="chain__dot"></span><span class="chain__label" >PIN → LUKS2 vault</span></li>
+          <li class="chain__node" data-node="5"><span class="chain__dot"></span><span class="chain__label" >AI Shell</span></li>
+        </ol>
+      </div>
+
+      <div class="chain__steps">
+        <article class="chain__step" data-step="1">
+          <span class="chain__num">01</span>
+          <h3 class="h3" >UEFI and systemd-boot</h3>
+          <p >The firmware starts BOOTX64.EFI from the ESP. The loader reads the kernel, the initrd and a command line with the carrier UUID and the root SHA-256.</p>
+          <code class="chain__code">EFI/BOOT/BOOTX64.EFI · loader/entries/an-installer.conf</code>
+        </article>
+        <article class="chain__step" data-step="2">
+          <span class="chain__num">02</span>
+          <h3 class="h3" >Verification before start</h3>
+          <p >The initrd finds the ANOS partition, verifies the manifest signature and the root hash, attaches dm-verity and only then switches to the verified root.</p>
+          <code class="chain__code">slots/&lt;generation&gt;/{manifest.json, manifest.sig, root.ext4}</code>
+        </article>
+        <article class="chain__step" data-step="3">
+          <span class="chain__num">03</span>
+          <h3 class="h3" >Immutable root</h3>
+          <p >A generation is addressed by the SHA-256 of its signed manifest.json. A candidate is never selected until the signature and every file hash have been checked.</p>
+        </article>
+        <article class="chain__step" data-step="4">
+          <span class="chain__num">04</span>
+          <h3 class="h3" >PIN and the session vault</h3>
+          <p >The anos-vault broker opens the LUKS2 container (argon2id) with the PIN and applies the state layer. Without the PIN the shell does not start — only the gate stays on screen.</p>
+          <code class="chain__code">ANOS/session-vault/vault.luks → /run/anos-vault/session</code>
+        </article>
+        <article class="chain__step" data-step="5">
+          <span class="chain__num">05</span>
+          <h3 class="h3" >AI Shell, full screen</h3>
+          <p >An Electron shell through cage on Wayland, a local OpenCode server, voice input. From here on — only dialogue and canvas.</p>
+        </article>
+      </div>
+    </div>
+
+    <div class="fails" data-spotlight>
+      <article class="card fail">
+        <h3 class="h3" >No internet</h3>
+        <p >The workspace collapses to a network setup screen. No pretending to work offline.</p>
+      </article>
+      <article class="card fail">
+        <h3 class="h3" >Any failure</h3>
+        <p >A reboot restores the reference firmware state. Service logins and Wi-Fi stay in the vault.</p>
+      </article>
+      <article class="card fail">
+        <h3 class="h3" >A bad update</h3>
+        <p >The candidate was not confirmed — the system boots from the previous slot. Rollback has been verified on real hardware.</p>
+      </article>
+    </div>
+  </div>
+</section>
+<section class="sec" id="disk" aria-labelledby="disk-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" >Architecture</p>
+      <h2 class="h2" id="disk-h" >The user never sees disks. Inside there are three isolated zones</h2>
+      <p class="sub" >No file system in the usual sense: what must not change is write-protected, what belongs to the person is encrypted, and what is only needed for work disappears by itself.</p>
+    </div>
+
+    <div class="disk">
+      <div class="card zones" data-spotlight>
+        <article class="zone">
+          <div class="zone__head">
+            <h3 class="h3" >Firmware</h3>
+            <span class="zone__size" >6–8 GB · read-only · A/B</span>
+          </div>
+          <p >A minimal Linux, drivers, the local voice input module, the Chromium engine, the OpenCode agent core and processing utilities. Write-protected and updated as a whole, like a Smart TV firmware — to keep the browser and the security certificates current.</p>
+          <div class="zone__bar"><i style="--w:58%"></i><i style="--w:58%" class="zone__bar-b"></i></div>
+        </article>
+
+        <article class="zone">
+          <div class="zone__head">
+            <h3 class="h3" >Session vault</h3>
+            <span class="zone__size" >2–4 GB · LUKS2 · PIN</span>
+          </div>
+          <p >The only thing that survives a reboot. Wi-Fi passwords, OpenCode settings and authorised sessions of the built-in browser — so you do not sign in to clouds, mail and banks again.</p>
+          <div class="zone__bar zone__bar--enc"><i style="--w:26%"></i></div>
+        </article>
+
+        <article class="zone">
+          <div class="zone__head">
+            <h3 class="h3" >Workbench</h3>
+            <span class="zone__size" >4–8 GB · ephemeral</span>
+          </div>
+          <p >A temporary buffer for heavy work: the AI downloads a file from the cloud, processes it with the local CPU, uploads the result back and erases the copy. Every reboot wipes the buffer for good.</p>
+          <div class="zone__bar zone__bar--tmp"><i style="--w:42%"></i></div>
+        </article>
+      </div>
+
+      <div class="card carrier">
+        <div class="carrier__head">
+          <h3 class="h3" >ANOS carrier layout</h3>
+          <button class="copy" type="button" data-copy="ANOS/&#10;  slots/&lt;generation&gt;/&#10;    manifest.json&#10;    manifest.sig&#10;    vmlinuz&#10;    initrd.img&#10;    root.ext4&#10;  session-vault/vault.luks&#10;  state/…" >Copy</button>
+        </div>
+        <pre class="code"><code>ANOS/
+  slots/&lt;generation&gt;/
+    manifest.json
+    manifest.sig
+    vmlinuz
+    initrd.img
+    root.ext4
+  session-vault/vault.luks
+  state/…</code></pre>
+        <p class="carrier__note" >A generation is the SHA-256 of a signed manifest. Two slots make it possible to stage a candidate without touching the working system and to go back with a single reboot.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="sec sec--alt" id="security" aria-labelledby="sec-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" >Security</p>
+      <h2 class="h2" id="sec-h" >What needs protecting is not the system, but data and money</h2>
+      <p class="sub" >When the root is immutable and there are no local files, viruses and ransomware stop making sense. The only thing left to protect is the cloud data and the finances the agent operates.</p>
+    </div>
+
+    <div class="guards" data-spotlight>
+      <article class="card guard">
+        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12s3.6-6 9-6 9 6 9 6-3.6 6-9 6-9-6-9-6z"/><path d="M4 4l16 16"/></svg></div>
+        <h3 class="h3" >Blind secret entry</h3>
+        <p >When the user signs in to a bank, mail or cloud for the first time, the login tab is handed over to the person. At that moment the AI turns away: it does not read the typed characters and does not capture the screen. Passwords never reach the cloud model and are stored only in the encrypted vault.</p>
+        <p class="guard__tag" >Blind Auth</p>
+      </article>
+
+      <article class="card guard">
+        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 8h14M7 21h10"/></svg></div>
+        <h3 class="h3" >A human stop-crane</h3>
+        <p >The agent does the routine itself, but before charging money, deleting data irreversibly or sending files to third parties the system shows a “To / How much / What” card and waits for confirmation. That is how hidden instructions inside other people’s emails and PDF invoices are defused.</p>
+        <p class="guard__tag" >Prompt injection → confirmation</p>
+      </article>
+
+      <article class="card guard">
+        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 12h8M8 15h5"/></svg></div>
+        <h3 class="h3" >Transparency and takeover</h3>
+        <p >While the agent drives the browser, the user watches the process on the canvas. The Esc key or the spoken command “Stop” halts the agent instantly and hands control back to the person.</p>
+        <p class="guard__tag" >Esc · “Stop”</p>
+      </article>
+    </div>
+
+    <div class="card warn">
+      <h3 class="h3" >What has not been verified yet — and why it matters</h3>
+      <ul>
+        <li >Secure Boot has not been verified separately.</li>
+        <li >Booting Windows from the systemd-boot menu is a pre-release path.</li>
+        <li >The security review in the reports is not finished.</li>
+        <li >The installer makes no backup: it formats only the selected partition, but there is no backup.</li>
+      </ul>
+      <p class="warn__note" >This is experimental software. Test it on a non-critical machine and back up important data.</p>
+    </div>
+  </div>
+</section>
+<section class="sec" id="evidence" aria-labelledby="ev-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" >Proven on hardware</p>
+      <h2 class="h2" id="ev-h" >Not only in QEMU: installed, updated and rolled back on a real laptop</h2>
+      <p class="sub" >Acer Aspire S5, Intel IMSM RAID0, Windows in dual boot. An English installer wizard, a dedicated ANOS ESP and a systemd-boot menu with both systems.</p>
+    </div>
+
+    <div class="stats" data-spotlight>
+      <article class="card stat"><span class="stat__v">S5</span><span class="stat__l" >Acer Aspire S5 · Intel IMSM RAID0 · Windows dual boot</span></article>
+      <article class="card stat"><span class="stat__v">v88→v89</span><span class="stat__l" >signed OTA update, confirmed after the PIN</span></article>
+      <article class="card stat"><span class="stat__v">v90→v89</span><span class="stat__l" >rollback: the candidate was not confirmed — boot from the previous slot</span></article>
+      <article class="card stat"><span class="stat__v">35/35</span><span class="stat__l" >cloud-state scenarios pass in the test suite</span></article>
+    </div>
+
+    <div class="gallery">
+      <figure class="shot shot--wide">
+        <img src="../assets/aishell.png" width="1280" height="800" loading="lazy" decoding="async" alt="AI Shell screen after a confirmed update">
+        <figcaption >AI Shell after a confirmed update (QEMU, v65)</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="../assets/pin-gate.png" width="1280" height="800" loading="lazy" decoding="async" alt="Session vault PIN gate">
+        <figcaption >PIN gate: without the PIN the shell does not start</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="../assets/installer.png" width="1280" height="800" loading="lazy" decoding="async" alt="ANOS installer menu">
+        <figcaption >Installer menu: choosing a partition</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="../assets/canvas.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="Canvas with a photo timeline on the Acer screen">
+        <figcaption >Canvas: a timeline of cloud photos on the Acer screen</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="../assets/workbench.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="Document workbench on the Acer screen">
+        <figcaption >Workbench: documents and files from the cloud</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="../assets/confirmation.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="Confirmation card before a payment">
+        <figcaption >Confirmation card before an irreversible action</figcaption>
+      </figure>
+    </div>
+    <p class="note" >The screenshots come from the repository reports: reports/stage-3…stage-11. The last three frames were captured from the screen of the Acer Aspire S5.</p>
+  </div>
+</section>
+<section class="sec sec--alt" id="compare" aria-labelledby="cmp-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" >Comparison</p>
+      <h2 class="h2" id="cmp-h" >ANOS does not invent the parts — it is the first to cross four layers</h2>
+      <p class="sub" >ChromeOS discipline, Tails privacy, an agent core and a driven browser — in one shell. The closest neighbours cover two or three of the four layers.</p>
+    </div>
+
+    <div class="legend" aria-hidden="true">
+      <span><b class="yes">✓</b> <span >yes</span></span>
+      <span><b class="part">~</b> <span >partly</span></span>
+      <span><b class="no">✗</b> <span >no</span></span>
+    </div>
+
+    <div class="table-scroll card">
+      <table class="cmp">
+        <caption class="sr" >ANOS compared with related projects</caption>
+        <thead>
+          <tr>
+            <th scope="col" >Feature</th>
+            <th scope="col" class="cmp__anos">ANOS</th>
+            <th scope="col"><a href="https://github.com/papercomputeco/stereOS" rel="noopener">stereOS</a></th>
+            <th scope="col"><a href="https://github.com/SecAI-Hub/SecAI_OS" rel="noopener">SecAI OS</a></th>
+            <th scope="col">ChromeOS</th>
+            <th scope="col">Tails</th>
+            <th scope="col" >AI agents</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" >Boots straight into an AI workspace: chat + canvas + browser</th>
+            <td class="cmp__anos yes">✓</td><td class="no">✗</td><td class="part">~</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td>
+          </tr>
+          <tr>
+            <th scope="row" >Signed immutable root + A/B updates</th>
+            <td class="cmp__anos yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="part">~</td><td class="no">✗</td>
+          </tr>
+          <tr>
+            <th scope="row" >UEFI installer for real hardware</th>
+            <td class="cmp__anos yes">✓</td><td class="no">✗</td><td class="yes">✓</td><td class="yes">✓</td><td class="part">~</td><td class="no">✗</td>
+          </tr>
+          <tr>
+            <th scope="row" >Encrypted session vault behind a PIN</th>
+            <td class="cmp__anos yes">✓</td><td class="no">✗</td><td class="yes">✓</td><td class="part">~</td><td class="no">✗</td><td class="no">✗</td>
+          </tr>
+          <tr>
+            <th scope="row" >Zero-local-data: no user files on the disk</th>
+            <td class="cmp__anos yes">✓</td><td class="part">~</td><td class="part">~</td><td class="no">✗</td><td class="yes">✓</td><td class="no">✗</td>
+          </tr>
+          <tr>
+            <th scope="row" >Agent core and ru/en voice input</th>
+            <td class="cmp__anos yes">✓</td><td class="part">~</td><td class="part">~</td><td class="no">✗</td><td class="no">✗</td><td class="part">~</td>
+          </tr>
+          <tr>
+            <th scope="row" >Open source</th>
+            <td class="cmp__anos yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">✗</td><td class="yes">✓</td><td class="part">~</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note" >“AI agents” means Open Interpreter, browser-use, PiBot, LobsterAI and agentic browsers: applications inside an ordinary OS. The assessment is based on public project descriptions as of December 2026.</p>
+  </div>
+</section>
+<section class="sec" id="requirements" aria-labelledby="req-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" >Requirements</p>
+      <h2 class="h2" id="req-h" >There is no local model — so no discrete GPU and no NPU are needed</h2>
+      <p class="sub" >The real requirements come from three things: a modern web engine, the local speech recognition module and the temporary workbench for heavy files.</p>
+    </div>
+
+    <div class="req">
+      <div class="table-scroll card">
+        <table class="spec">
+          <caption class="sr" >ANOS hardware requirements</caption>
+          <thead>
+            <tr>
+              <th scope="col" >Parameter</th>
+              <th scope="col" >Minimum</th>
+              <th scope="col" >Recommended</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row" >Processor</th><td >x86-64, 2 cores from 1.4 GHz (SSE4.2)</td><td >2–4 cores, AVX/AVX2</td></tr>
+            <tr><th scope="row" >Memory</th><td >4 GB RAM (with zram compression)</td><td >8 GB and more</td></tr>
+            <tr><th scope="row" >Graphics</th><td >Integrated with H.264 decoding (VA-API)</td><td >H.264 / VP9 / AV1</td></tr>
+            <tr><th scope="row" >Storage</th><td >16 GB, USB 3.0 or faster</td><td >32–64 GB SSD</td></tr>
+            <tr><th scope="row" >Network</th><td >Wi-Fi n or Ethernet, from 10 Mbit/s</td><td >Wi-Fi 5/6 or gigabit, from 30 Mbit/s</td></tr>
+            <tr><th scope="row" >Input and audio</th><td >Screen, keyboard or mouse, audio output, microphone</td><td >Microphone with noise suppression, webcam</td></tr>
+            <tr><th scope="row" >Boot</th><td >UEFI 64-bit or Legacy BIOS</td><td >UEFI 64-bit</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card budget">
+        <h3 class="h3" >Memory budget in working mode</h3>
+        <ul class="bars">
+          <li><span >Linux kernel, network, audio, kiosk</span><b>250–400 МБ</b><i style="--w:16%"></i></li>
+          <li><span >Local voice module</span><b>150–350 МБ</b><i style="--w:13%"></i></li>
+          <li><span >Agent core and bridges</span><b>150–300 МБ</b><i style="--w:12%"></i></li>
+          <li><span >AI Shell and Chromium (1–3 heavy sites)</span><b>1,0–2,0 ГБ</b><i style="--w:59%"></i></li>
+        </ul>
+        <p class="budget__sum"><span >Total</span> <b>1,6–3,0 ГБ</b></p>
+        <p class="budget__note" >Why 4 GB and not 2: YouTube, cloud storage and online banking together with a browser inevitably crash tabs on 2 GB. zram memory compression makes 4 GB a reliable threshold.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="sec sec--alt" id="faq" aria-labelledby="faq-h">
+  <div class="wrap wrap--narrow">
+    <div class="sec-head">
+      <p class="eyebrow" >Questions</p>
+      <h2 class="h2" id="faq-h" >What to know before installing</h2>
+    </div>
+
+    <div class="faq">
+      <details class="card faq__i" open>
+        <summary >Can I use it already?</summary>
+        <p >Not yet. ANOS 0.1.0-alpha.3 is a pre-release: the system has been installed, updated and rolled back on a real Acer Aspire S5, but it remains experimental software. Test it on a non-critical machine and back up important data.</p>
+      </details>
+      <details class="card faq__i">
+        <summary >Where do I get the image?</summary>
+        <p >There is no ready image in the release: the installer is built from source following docs/BUILD.md, and updates arrive through the signed GitHub release channel anos-updates. Checksums for the update package are in SHA256SUMS.txt.</p>
+      </details>
+      <details class="card faq__i">
+        <summary >Where will my files be?</summary>
+        <p >In your clouds, mail and web services. Locally only the encrypted vault remains: Wi-Fi passwords, the model key and authorised browser sessions.</p>
+      </details>
+      <details class="card faq__i">
+        <summary >What happens without internet?</summary>
+        <p >The workspace collapses to a network setup screen. This is deliberate: the system does not pretend to be an offline computer.</p>
+      </details>
+      <details class="card faq__i">
+        <summary >Which models are used?</summary>
+        <p >The agent core is OpenCode. A free cloud model is connected by default; the provider can be changed in settings or replaced with your own key. There is no local LLM at any stage.</p>
+      </details>
+      <details class="card faq__i">
+        <summary >Why a PIN, and what if I forget it?</summary>
+        <p >A 10–32 digit PIN opens the LUKS2 session vault. Without it the shell does not start — only the gate remains on screen. The PIN is never stored in clear text and cannot be recovered.</p>
+      </details>
+      <details class="card faq__i">
+        <summary >Which peripherals are supported?</summary>
+        <p >Screen, keyboard, mouse, audio, webcam and Bluetooth work immediately. USB sticks and disks are mounted as a “bridge to the cloud”. Printing and scanning work only through driverless standards (AirPrint / IPP Everywhere / eSCL). Old proprietary devices are not supported.</p>
+      </details>
+      <details class="card faq__i">
+        <summary >Can I install it next to Windows?</summary>
+        <p >Yes. The installer formats only the selected partition and can shrink NTFS without booting Windows. Booting Windows from the systemd-boot menu is a pre-release path that has not been verified separately.</p>
+      </details>
+      <details class="card faq__i">
+        <summary >What is the licence?</summary>
+        <p >Apache-2.0. Sources, stage reports and documentation are in the abbakym-design/anos repository.</p>
+      </details>
+    </div>
+  </div>
+</section>
+<section class="sec sec--cta" id="get" aria-labelledby="get-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" >Get started</p>
+      <h2 class="h2" id="get-h" >Build the image and try it on your own machine</h2>
+      <p class="sub" >The build runs on Debian 13 (trixie) x86-64 as root and needs dracut, e2fsprogs, zstd and openssl. The result is a raw GPT image: an EFI partition and the ANOS carrier.</p>
+    </div>
+
+    <div class="get">
+      <div class="card get__code">
+        <div class="code-head">
+          <span >Build and verify</span>
+          <button class="copy" type="button" data-copy="git clone https://github.com/abbakym-design/anos&#10;cd anos&#10;bash recovery/build-v70.sh&#10;node --test tests/scenarios/*.test.cjs" >Copy</button>
+        </div>
+        <pre class="code"><code><span class="c"># Debian 13 x86-64, от root</span>
+git clone https://github.com/abbakym-design/anos
+cd anos
+bash recovery/build-v70.sh
+
+<span class="c"># сценарии и статические проверки</span>
+node --test tests/scenarios/*.test.cjs
+python3 -m compileall -q image services tests</code></pre>
+      </div>
+
+      <div class="get__links">
+        <a class="card link" href="https://github.com/abbakym-design/anos/releases/tag/v0.1.0-alpha.3" rel="noopener">
+          <span class="link__t" >Release v0.1.0-alpha.3</span>
+          <span class="link__d" >Release notes and SHA256SUMS.txt</span>
+        </a>
+        <a class="card link" href="https://github.com/abbakym-design/anos/blob/main/docs/BUILD.md" rel="noopener">
+          <span class="link__t" >docs/BUILD.md</span>
+          <span class="link__d" >Reproducible image build and tests</span>
+        </a>
+        <a class="card link" href="https://github.com/abbakym-design/anos/blob/main/docs/INSTALL.md" rel="noopener">
+          <span class="link__t" >docs/INSTALL.md</span>
+          <span class="link__d" >Installer wizard, Disk tools and warnings</span>
+        </a>
+        <a class="card link" href="https://github.com/abbakym-design/anos/blob/main/docs/ARCHITECTURE.md" rel="noopener">
+          <span class="link__t" >docs/ARCHITECTURE.md</span>
+          <span class="link__d" >Boot chain, vault, shell, updates</span>
+        </a>
+        <a class="card link" href="https://github.com/abbakym-design/anos/issues" rel="noopener">
+          <span class="link__t" >GitHub Issues</span>
+          <span class="link__d" >Questions, bugs and proposals go here</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__in">
+    <div class="footer__brand">
+      <span class="brand__name">ANOS</span>
+      <p >AI Terminal OS — a computer whose only interface is a conversation.</p>
+    </div>
+    <nav class="footer__cols" aria-label="Ссылки">
+      <div>
+        <h4 >Project</h4>
+        <a href="https://github.com/abbakym-design/anos" rel="noopener">GitHub</a>
+        <a href="https://github.com/abbakym-design/anos/releases" rel="noopener" >Releases</a>
+        <a href="https://github.com/abbakym-design/anos/blob/main/CHANGELOG.md" rel="noopener">CHANGELOG</a>
+      </div>
+      <div>
+        <h4 >Documentation</h4>
+        <a href="https://github.com/abbakym-design/anos/blob/main/docs/ARCHITECTURE.md" rel="noopener">ARCHITECTURE</a>
+        <a href="https://github.com/abbakym-design/anos/blob/main/docs/BUILD.md" rel="noopener">BUILD</a>
+        <a href="https://github.com/abbakym-design/anos/blob/main/docs/INSTALL.md" rel="noopener">INSTALL</a>
+        <a href="https://github.com/abbakym-design/anos/blob/main/docs/UPDATES.md" rel="noopener">UPDATES</a>
+      </div>
+      <div>
+        <h4 >Community</h4>
+        <a href="https://github.com/abbakym-design/anos/issues" rel="noopener">Issues</a>
+        <a href="https://github.com/abbakym-design/anos/blob/main/CONTRIBUTING.md" rel="noopener">CONTRIBUTING</a>
+        <a href="https://github.com/abbakym-design/anos/blob/main/SECURITY.md" rel="noopener">SECURITY</a>
+        <a href="https://github.com/abbakym-design/anos/blob/main/LICENSE" rel="noopener">Apache-2.0</a>
+      </div>
+    </nav>
+  </div>
+  <div class="wrap footer__bottom">
+    <span >© 2026 ANOS contributors · Apache-2.0</span>
+    <span >Pre-release. Do not use it on machines with important data.</span>
+  </div>
+</footer>
+
+<dialog class="palette" id="palette" aria-label="Quick jump">
+  <form method="dialog" class="palette__form">
+    <input type="search" id="palette-input" placeholder="Jump to a section or link…" autocomplete="off" spellcheck="false">
+  </form>
+  <ul class="palette__list" id="palette-list"></ul>
+  <p class="palette__hint"><kbd>↑</kbd><kbd>↓</kbd> <span >select</span> · <kbd>Enter</kbd> <span >go</span> · <kbd>Esc</kbd> <span >close</span></p>
+</dialog>
+
+<script src="../app.js" defer></script>
+</body>
+</html>

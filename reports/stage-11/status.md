@@ -95,3 +95,5 @@ systemd-boot → vault → complete. gen 297992ff…, root 1492f85c….
 21.12: VDS обновлён (3 vCPU/7.8G RAM/60G SSD). Runner online; v91 root+v91 pkg загружены; Linux-сборка v92 (test key) успешна, manifest 92 verify OK. Далее QEMU smoke.
 
 21.12: цель целиком «полноценная система обновления» создана (goal-5b37…); план — reports/stage-11/update-system-plan.md. v92 Linux build test key OK; далее QEMU harness.
+
+21.12: QEMU target v91 создан (GPT+ESP+carrier+known-PIN vault+systemd-boot). OVMF/KVM загрузка до PIN-гейта; sendkey PIN → chat-ready → anos-slot-confirm отработал. След: arm v92 test key + confirm/rollback.

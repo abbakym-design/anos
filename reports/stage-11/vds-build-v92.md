@@ -14,3 +14,17 @@
   тестовый Ed25519 ключ ~/anos-ci/keys/test-*.pem.
 - Следующий шаг: QEMU/KVM harness — собрать target диcк v91 (slot+vault+
   systemd-boot) → arm v92 тестовым ключом → reboot→PIN→confirm/rollback.
+
+## QEMU target v91 (21.12)
+
+- На VDS создан GPT-диск 12G (ESP + carrier ext4): firmware-package initialize
+  v91 (prod pub из root), known-PIN vault (create_vault, PIN для теста),
+  systemd-boot + EFI/BOOT/BOOTX64.EFI, loader/entries/anos.conf, per-generation
+  initrd/vmlinuz, UEFI vars.
+- QEMU: OVMF 4M, KVM, q35, 4G, virtio-vga, nic user → загрузка дошла до
+  PIN-гейта «Сейф сессий». Отправка PIN 1234567890 через monitor sendkey →
+  chat-ready → `anos-slot-confirm.service` запущен и завершён успешно.
+- Тем самым QEMU-harness для v91 работает; остаётся arm v92 тестовым ключом.
+  Нюанс: для confirm тестового кандидата нужен test public key в
+  /etc/anos/firmware-release.pem (сейчас prod) — это следующий шаг
+  (собрать test-base v91 + v92 с test-pub, либо ручной confirm).
