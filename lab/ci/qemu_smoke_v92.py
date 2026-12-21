@@ -6,7 +6,7 @@ target (known PIN vault), arm candidate, boot via OVMF with LoaderEntryOneShot,
 send PIN, assert confirm; rebuild target, arm, boot without PIN, reboot and
 assert rollback to v91.  Uses persistent VDS fixtures in /home/pavel/anos-ci.
 """
-import json, os, re, shutil, socket, subprocess, sys, time
+import hashlib, json, os, re, shutil, socket, subprocess, sys, time
 from pathlib import Path
 
 ROOT=Path('/home/pavel/anos-ci'); REPO=ROOT/'repo'; WORK=ROOT/'work'; KEYS=ROOT/'keys'
@@ -57,6 +57,10 @@ def send_pin(mon):
     for c in '1234567890': s.sendall(('sendkey '+c+'\n').encode())
     s.sendall(b'sendkey ret\n'); time.sleep(1); s.recv(8192); s.close()
 
+def screendump(mon, name):
+    s=socket.socket(socket.AF_UNIX); s.settimeout(10); s.connect(str(mon))
+    s.sendall(('screendump '+str(LOGS/name)+'\n').encode()); time.sleep(1); s.recv(8192); s.close()
+
 def stop(proc):
     if proc.poll() is None: proc.terminate()
     try: proc.wait(15)
@@ -72,16 +76,19 @@ def main():
     # 1. build candidate v92; 2. rebless both to test public key
     run(['bash',str(REPO/'lab/ci/build-v92-ci.sh')])
     run([sys.executable,str(REPO/'lab/ci/ci_rebless.py')])
+    global CAND, BASE
+    CAND=hashlib.sha256((WORK/'pkg-test-v92/manifest.json').read_bytes()).hexdigest()
+    BASE=hashlib.sha256((WORK/'pkg-test-v91/manifest.json').read_bytes()).hexdigest()
+    print('EXPECT',BASE,CAND,flush=True)
     # 3. confirm path: fresh target -> arm -> one-shot -> PIN -> chat ready -> confirm
     run([sys.executable,str(REPO/'lab/ci/ci_make_v91_target_test.py')]); run([sys.executable,str(REPO/'lab/ci/ci_arm_v92.py'),str(TARGET)])
     vp=LOGS/'vars-confirm.fd'; make_vars_one_shot(vp)
     proc, serial, mon=start_qemu(vp,'confirm')
     time.sleep(120)  # let Electron/ANOS first screen reach the PIN gate
+    screendump(mon,'confirm-before-pin.ppm')
     send_pin(mon)
-    for _ in range(12):
-        time.sleep(5)
-        # can't safely read disk while QEMU runs; wait for chat ready then force stop
-        if _==11: break
+    time.sleep(20); screendump(mon,'confirm-after-pin.ppm')
+    time.sleep(90)
     stop(proc)
     bc=boot_cfg(); active,cand=parse_state(bc)
     print('CONFIRM state',active,cand,flush=True)
