@@ -11,7 +11,7 @@
 - [x] GitHub channel `anos-updates`, UI-блок «Обновление ANOS», alpha.3 release.
 - [ ] Воспроизводимая сборка кандидата на Linux (VDS), не на Mac.
       -> v92 собран (test key), manifest verify OK (21.12).
-- [ ] QEMU/KVM smoke-harness: target vN-1 → arm vN → boot → confirm; rollback.
+- [x] QEMU/KVM smoke-harness v91→v92 (test key): arm → boot → PIN → confirm; rollback (21.12).
 - [ ] GitHub Actions self-hosted job (label anos-vds): build + verify + QEMU.
 - [ ] Gate перед публикацией: без зелёного job / verify / QEMU не публиковать;
       canary channel отдельно от stable.

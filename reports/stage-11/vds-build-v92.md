@@ -28,3 +28,18 @@
   Нюанс: для confirm тестового кандидата нужен test public key в
   /etc/anos/firmware-release.pem (сейчас prod) — это следующий шаг
   (собрать test-base v91 + v92 с test-pub, либо ручной confirm).
+
+## QEMU A/B smoke (21.12, test key)
+
+- Test-base v91 и v92 пересобраны с test-public.pem в /etc/anos/firmware-release.pem
+  (verity/initrd/manifest пересчитаны, подпись test key). v91 gen 2b50e8b2…,
+  v92 gen 619ad329…, v92 root 09dd3b57…
+- target test-v91 загружен → PIN 1234567890 → chat-ready.
+- arm v92 (update_slots arm-delta, test pub; host systemd_boot_sync с
+  подменой SYSTEMD_BOOT_ESP/carrier; LoaderEntryOneShot=anos-candidate.conf
+  записан в OVMF vars через virt-fw-vars) → boot v92 (anos.generation=619ad…).
+- PIN → AI Shell → авто-confirm: boot.cfg active=619ad…, candidate исчез,
+  остался один слот; active_root=09dd3b57….
+- Rollback: второй target с кандидатом v92, после chat UI и без подтверждения
+  (просто reboot, one-shot израсходован) → снова anos.generation=2b50… (v91),
+  boot.cfg candidate остался.  Оба пути подтверждены в QEMU/KVM.

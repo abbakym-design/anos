@@ -97,3 +97,5 @@ systemd-boot → vault → complete. gen 297992ff…, root 1492f85c….
 21.12: цель целиком «полноценная система обновления» создана (goal-5b37…); план — reports/stage-11/update-system-plan.md. v92 Linux build test key OK; далее QEMU harness.
 
 21.12: QEMU target v91 создан (GPT+ESP+carrier+known-PIN vault+systemd-boot). OVMF/KVM загрузка до PIN-гейта; sendkey PIN → chat-ready → anos-slot-confirm отработал. След: arm v92 test key + confirm/rollback.
+
+21.12: QEMU A/B пройден (test key): v91→v92 confirm (active 619ad…), rollback→v91 (2b50…). Следующий: оформить как GitHub Actions workflow на self-hosted runner.
