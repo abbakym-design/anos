@@ -101,3 +101,5 @@ systemd-boot → vault → complete. gen 297992ff…, root 1492f85c….
 21.12: QEMU A/B пройден (test key): v91→v92 confirm (active 619ad…), rollback→v91 (2b50…). Следующий: оформить как GitHub Actions workflow на self-hosted runner.
 
 21.12: workflow anos-update-smoke.yml на self-hosted runner — run 50779500408 SUCCESS: автономно build v92→rebless→target→arm→confirm→rollback. Осталось: gate + canary/stable.
+
+21.12: gate+каналы: lab/update_gate.py, publish-update-github.sh ANOS_CHANNEL=canary|stable, docs/UPDATES.md; надо прогнать smoke на новом HEAD.

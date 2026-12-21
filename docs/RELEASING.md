@@ -15,6 +15,10 @@ ANOS is at the pre-release stage.  Releases are small and deliberate.
 
 1. Run CI checks: `node --test tests/scenarios/*.test.cjs` and
    `python3 -m compileall -q image services tests`.
+   Then trigger the self-hosted `ANOS update smoke (VDS)` workflow at the
+   release commit and wait for green.  Publishing runs `lab/update_gate.py`
+   and refuses without it: publish first with `ANOS_CHANNEL=canary`, then
+   with `ANOS_CHANNEL=stable` (same manifest must already be in canary).
 2. Confirm no secrets, PINs, private keys or build outputs are staged.
 3. Update `CHANGELOG.md` and set the release date.
 4. Commit and tag:

@@ -13,8 +13,8 @@
       -> v92 собран (test key), manifest verify OK (21.12).
 - [x] QEMU/KVM smoke-harness v91→v92 (test key): arm → boot → PIN → confirm; rollback (21.12).
 - [x] GitHub Actions self-hosted job (label anos-vds): build + verify + QEMU — run 50779500408 success (21.12).
-- [ ] Gate перед публикацией: без зелёного job / verify / QEMU не публиковать;
-      canary channel отдельно от stable.
+- [x] Gate перед публикацией: lab/update_gate.py + ANOS_CHANNEL=canary/stable
+      (verify, тесты, зелёный self-hosted smoke на HEAD, canary→stable).
 - [ ] Документация и финальный OTA-прогон на S5 (production key).
 
 ## Текущая инфраструктура
