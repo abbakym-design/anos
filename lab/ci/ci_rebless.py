@@ -32,3 +32,7 @@ def rebless(version):
     run([sys.executable,str(REPO/'image/firmware-package.py'),'verify',str(out),str(PUB)])
     print('REBLESS_OK',version,hashlib.sha256(manifest.encode()).hexdigest(),pay,rh)
 for v in (91,92): rebless(v)
+# delta for arm-delta must be rebuilt for the new test v92 root (root is non-deterministic)
+run([sys.executable, str(REPO/'lab/make-root-delta.py'),
+     str(WORK/'pkg-test-v91/root.ext4'), str(WORK/'pkg-test-v92/root.ext4'),
+     str(WORK/'pkg-test-v92/root.delta.gz')])
