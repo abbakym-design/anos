@@ -103,3 +103,5 @@ systemd-boot → vault → complete. gen 297992ff…, root 1492f85c….
 21.12: workflow anos-update-smoke.yml на self-hosted runner — run 50779500408 SUCCESS: автономно build v92→rebless→target→arm→confirm→rollback. Осталось: gate + canary/stable.
 
 21.12: gate+каналы: lab/update_gate.py, publish-update-github.sh ANOS_CHANNEL=canary|stable, docs/UPDATES.md; надо прогнать smoke на новом HEAD.
+
+21.12: gate PASS на 80a0813 (run 50781704974), v91 опубликован через gate в canary+stable; каналы работают. Остался финальный production OTA на S5.

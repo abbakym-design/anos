@@ -15,7 +15,7 @@
 - [x] GitHub Actions self-hosted job (label anos-vds): build + verify + QEMU — run 50779500408 success (21.12).
 - [x] Gate перед публикацией: lab/update_gate.py + ANOS_CHANNEL=canary/stable
       (verify, тесты, зелёный self-hosted smoke на HEAD, canary→stable).
-- [ ] Документация и финальный OTA-прогон на S5 (production key).
+- [~] Документация/каналы/gate — сделаны (см. update-gate.md); остался финальный production OTA на S5.
 
 ## Текущая инфраструктура
 
