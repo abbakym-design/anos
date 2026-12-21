@@ -63,8 +63,9 @@ def stop(proc):
     except subprocess.TimeoutExpired: proc.kill(); proc.wait()
 
 def parse_state(text):
-    return (re.search(r'^# active=([0-9a-f]+)$',text,re.M).group(1),
-            (re.search(r'^# candidate=([0-9a-f]+)$',text,re.M) or [None,None])[1] if re.search(r'^# candidate=',text,re.M) else None)
+    a=re.search(r'^# active=([0-9a-f]+)$',text,re.M)
+    c=re.search(r'^# candidate=([0-9a-f]+)$',text,re.M)
+    return (a.group(1) if a else None, c.group(1) if c else None)
 
 def main():
     LOGS.mkdir(parents=True,exist_ok=True)
