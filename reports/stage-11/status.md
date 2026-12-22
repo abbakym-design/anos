@@ -107,3 +107,5 @@ systemd-boot → vault → complete. gen 297992ff…, root 1492f85c….
 21.12: gate PASS на 80a0813 (run 50781704974), v91 опубликован через gate в canary+stable; каналы работают. Остался финальный production OTA на S5.
 
 21.12: production v92 (manifest 4820fffa…) — smoke 50783983293 SUCCESS, gate PASS canary+stable, выложен; надо установить на S5 через UI и подтвердить PIN.
+
+22.12: S5 v92 подтверждён (UI «Установлена ANOS v92», candidate исчез). Цель закрыта. v93 — UI автоопрос+загруженная версия; smoke 50996239262 success, gate PASS, stable v93.
