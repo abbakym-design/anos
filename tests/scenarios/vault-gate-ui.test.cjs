@@ -17,6 +17,6 @@ test('PIN gate is English and offers only PIN entry and vault reset', () => {
   assert.doesNotMatch(html, /\p{Script=Cyrillic}/u);
   assert.doesNotMatch(script, /\p{Script=Cyrillic}/u);
   assert.doesNotMatch(html, /wifi-scan|boot-log|network-summary/);
-  assert.match(script, /window\.vault\.request\(\{ action: 'unlock', pin: value \}\)/);
+  assert.match(script, /action: state === 'new' \? 'enroll' : 'unlock', pin: value/);
   assert.match(script, /action: 'reset', confirmation: 'DELETE VAULT'/);
 });
