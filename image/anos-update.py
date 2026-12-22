@@ -74,13 +74,25 @@ def _version(generation):
     return value if isinstance(value, int) and value > 0 else None
 
 
+def running_generation():
+    try:
+        args = Path("/proc/cmdline").read_text().split()
+    except OSError:
+        return None
+    generations = [arg.split("=", 1)[1] for arg in args if arg.startswith("anos.generation=")]
+    return generations[0] if len(generations) == 1 else None
+
+
 def state():
     active, candidate = read_boot_config()
+    running = running_generation()
     result = {
         "active": active,
         "activeVersion": _version(active),
         "candidate": candidate,
         "candidateVersion": _version(candidate),
+        "running": running,
+        "runningVersion": _version(running) if running else None,
     }
     saved = _read_json(STATUS, {})
     if isinstance(saved, dict):

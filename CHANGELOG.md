@@ -144,3 +144,9 @@ signed update path.
 - Roll-out of the update mechanism and the catalog removal to the
   production Acer device.
 - System English defaults outside the installer and chat UI.
+
+## [Unreleased]
+
+- Update UI now polls status every 2 seconds and shows the actually booted
+  candidate version while awaiting automatic confirmation; no extra press of
+  «Проверить обновления» is needed to see the confirmed vN.

@@ -476,7 +476,12 @@ function paintUpdate(snapshot) {
   updateSummary.textContent = 'Установлена ANOS ' + active;
   const check = snapshot.lastCheck || {};
   const available = check.status === 'available' && Number.isInteger(check.version) && check.version > snapshot.activeVersion;
-  if (snapshot.candidateVersion) {
+  if (snapshot.candidateVersion && snapshot.runningVersion === snapshot.candidateVersion) {
+    updateSummary.textContent = 'Загружена ANOS v' + snapshot.runningVersion + ' · ожидает подтверждения';
+    updateInstall.hidden = true;
+    updateReboot.hidden = true;
+    updateState.textContent = 'Кандидат v' + snapshot.candidateVersion + ' загружен. Ждём готовности AI Shell — слот подтвердится автоматически, это может занять до пары минут.';
+  } else if (snapshot.candidateVersion) {
     updateSummary.textContent += ' · кандидат v' + snapshot.candidateVersion + ' готов';
     updateInstall.hidden = true;
     updateReboot.hidden = false;
@@ -500,6 +505,12 @@ async function refreshUpdate() {
   paintUpdate(snapshot);
 }
 window.shell.updateStatus().then(paintUpdate).catch(() => paintUpdate({ error: 'Служба обновлений не ответила.' }));
+// confirm runs asynchronously after chat-ready; refresh so the block does not stay at the old active version.
+setInterval(() => {
+  if (document.visibilityState === 'visible' && !updateState.dataset.busy) {
+    refreshUpdate().catch(() => {});
+  }
+}, 2000);
 byId('update-check').addEventListener('click', async event => {
   const button = event.currentTarget;
   button.disabled = true;
