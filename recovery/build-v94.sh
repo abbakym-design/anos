@@ -67,6 +67,27 @@ set_inode_field /usr/sbin/mdmon mode 0100755
 rm /usr/sbin/mkfs.vfat
 write /tmp/dosfstools-files/usr/sbin/mkfs.vfat /usr/sbin/mkfs.vfat
 set_inode_field /usr/sbin/mkfs.vfat mode 0100755
+rm /opt/anos/apps/ai-shell/startup-metrics.cjs
+write /Users/Pavel/KIMI/newmain/ANOS-final/apps/ai-shell/startup-metrics.cjs /opt/anos/apps/ai-shell/startup-metrics.cjs
+set_inode_field /opt/anos/apps/ai-shell/startup-metrics.cjs mode 0100644
+rm /opt/anos/apps/ai-shell/vault-gate.html
+write /Users/Pavel/KIMI/newmain/ANOS-final/apps/ai-shell/vault-gate.html /opt/anos/apps/ai-shell/vault-gate.html
+set_inode_field /opt/anos/apps/ai-shell/vault-gate.html mode 0100644
+rm /opt/anos/apps/ai-shell/vault-gate.js
+write /Users/Pavel/KIMI/newmain/ANOS-final/apps/ai-shell/vault-gate.js /opt/anos/apps/ai-shell/vault-gate.js
+set_inode_field /opt/anos/apps/ai-shell/vault-gate.js mode 0100644
+rm /opt/anos/apps/ai-shell/vault-gate.cjs
+write /Users/Pavel/KIMI/newmain/ANOS-final/apps/ai-shell/vault-gate.cjs /opt/anos/apps/ai-shell/vault-gate.cjs
+set_inode_field /opt/anos/apps/ai-shell/vault-gate.cjs mode 0100644
+rm /opt/anos/bin/anos-vault
+write /Users/Pavel/KIMI/newmain/ANOS-final/image/anos-vault.py /opt/anos/bin/anos-vault
+set_inode_field /opt/anos/bin/anos-vault mode 0100755
+rm /etc/systemd/system/anos-slot-confirm.path
+write /Users/Pavel/KIMI/newmain/ANOS-final/image/anos-slot-confirm.path /etc/systemd/system/anos-slot-confirm.path
+set_inode_field /etc/systemd/system/anos-slot-confirm.path mode 0100644
+rm /opt/anos/bin/anos-net-splash.py
+write /Users/Pavel/KIMI/newmain/ANOS-final/image/anos-net-splash.py /opt/anos/bin/anos-net-splash.py
+set_inode_field /opt/anos/bin/anos-net-splash.py mode 0100755
 CMDS
 for f in 01-md-raid-creating.rules 63-md-raid-arrays.rules 64-md-raid-assembly.rules 69-md-clustered-confirm-device.rules; do
   cat >> "$OUT/v94-debugfs.cmds" <<CMDS
