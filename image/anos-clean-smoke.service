@@ -4,7 +4,7 @@ After=anos-kiosk.service
 
 [Service]
 Type=oneshot
-ExecStart=/bin/sh -c 'sleep 180; test -f /run/anos-kiosk/chat-ready.json || systemctl reboot --no-block'
+ExecStart=/bin/sh -c 'sleep 180; test -f /run/anos-kiosk/ui-ready.json || systemctl reboot --no-block'
 TimeoutStartSec=240
 
 [Install]

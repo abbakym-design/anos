@@ -74,6 +74,7 @@ def network_up():
 
 def shell_frame_ready():
     return (os.path.exists("/run/anos-kiosk/vault-network-paint.json")
+            or os.path.exists("/run/anos-kiosk/ui-ready.json")
             or os.path.exists("/run/anos-kiosk/chat-ready.json"))
 
 

@@ -62,8 +62,8 @@ app.whenReady().then(async () => {
   let busy = false;
   let networkBusy = false;
   ipcMain.handle('vault:boot-log', async event => {
-    if (!trusted(event)) return { error: 'Запрос отклонён.' };
-    if (busy || networkBusy) return { error: 'Дождитесь завершения текущего действия.' };
+    if (!trusted(event)) return { error: 'Request denied.' };
+    if (busy || networkBusy) return { error: 'Please wait for the current action to finish.' };
     busy = true;
     try {
       return await request({ action: 'boot-log' });
@@ -74,9 +74,9 @@ app.whenReady().then(async () => {
     }
   });
   ipcMain.handle('vault:network', async (event, action, bssid, password) => {
-    if (!trusted(event)) return { error: 'Запрос отклонён.' };
+    if (!trusted(event)) return { error: 'Request denied.' };
     if (action === 'status') return snapshotLinks();
-    if (networkBusy || busy) return { error: 'Дождитесь завершения текущего действия.' };
+    if (networkBusy || busy) return { error: 'Please wait for the current action to finish.' };
     networkBusy = true;
     try {
       if (action === 'scan') return { networks: await setup.listWifi() };
@@ -84,23 +84,23 @@ app.whenReady().then(async () => {
         await setup.connectWifi(bssid, password, userInfo().username, false);
         return snapshotLinks();
       }
-      return { error: 'Запрос отклонён.' };
+      return { error: 'Request denied.' };
     } catch (error) {
-      return { error: error.code ? 'Сетевая служба недоступна.' : error.message };
+      return { error: error.code ? 'Network service is unavailable.' : error.message };
     } finally {
       networkBusy = false;
     }
   });
   ipcMain.handle('vault:request', async (event, payload) => {
-    if (!trusted(event)) return { error: 'Запрос отклонён.' };
-    if (busy || networkBusy) return { error: 'Дождитесь завершения текущего действия.' };
+    if (!trusted(event)) return { error: 'Request denied.' };
+    if (busy || networkBusy) return { error: 'Please wait for the current action to finish.' };
     busy = true;
     try {
       const result = await request(payload);
       if (result.state === 'open') app.exit(0);
       return result;
     } catch {
-      return { error: 'Служба Сейфа не отвечает. Повторите попытку.' };
+      return { error: 'The vault service is not responding. Please try again.' };
     } finally {
       busy = false;
     }

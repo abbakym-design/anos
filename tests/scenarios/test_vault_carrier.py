@@ -222,7 +222,7 @@ class FirmwareConfirmationTests(unittest.TestCase):
                 "version": 1,
                 "automatic": True,
                 "mainStartBootSeconds": 1,
-                "chatReadyBootSeconds": 2,
+                "uiReadyBootSeconds": 2,
             }).encode()),
             patch.object(firmware, "carrier_vault_active", return_value=vault_active),
             patch("builtins.open", return_value=LockFile()),

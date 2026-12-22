@@ -4,7 +4,7 @@
 Автопроверка: `anos-update check --quiet` (таймер systemd).
 Ручной запуск: `anos-update install` → скачать пакет, проверить подпись manifest
 и arm-delta во временный слот. Перезагрузка — вручную; подтверждение слота
-делает anos-slot-confirm после chat-ready, откат — обычный A/B trial.
+делает anos-slot-confirm после локальной готовности UI (ui-ready), откат — обычный A/B trial.
 """
 
 import argparse

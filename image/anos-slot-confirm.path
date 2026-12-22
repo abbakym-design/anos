@@ -3,7 +3,7 @@ Description=Wait for AI Shell chat readiness before confirming firmware
 ConditionKernelCommandLine=anos.firmware=1
 
 [Path]
-PathExists=/run/anos-kiosk/chat-ready.json
+PathExists=/run/anos-kiosk/ui-ready.json
 MakeDirectory=no
 
 [Install]

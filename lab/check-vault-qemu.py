@@ -64,7 +64,7 @@ def main():
     if private.exists():
         raise RuntimeError("private data is accessible while locked")
     rejected = request("unlock", pin="9000000000")
-    if rejected.get("error") != "Неверный PIN.":
+    if rejected.get("error") != "Incorrect PIN.":
         raise RuntimeError(f"incorrect PIN not rejected: {rejected}")
     retry = request("unlock", pin=pin).get("retry")
     if not isinstance(retry, int) or retry < 1:
@@ -74,7 +74,7 @@ def main():
     if private.read_bytes() != b"synthetic session":
         raise RuntimeError("session state did not survive the lock")
     lock()
-    expect_state(request("reset", confirmation="УДАЛИТЬ СЕЙФ"), "new")
+    expect_state(request("reset", confirmation="DELETE VAULT"), "new")
     if SESSION.is_mount() or private.exists() or (STORE / "vault.luks").exists():
         raise RuntimeError("reset left session data available")
     if outside.read_bytes() != original_config:

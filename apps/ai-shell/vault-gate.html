@@ -1,49 +1,31 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; form-action 'none'">
-  <title>Сейф сессий ANOS</title>
+  <title>ANOS Session Vault</title>
   <link rel="stylesheet" href="vault-gate.css">
   <script src="vault-gate.js" defer></script>
 </head>
 <body>
   <main>
-    <h1>Сейф сессий</h1>
-    <details id="network">
-      <summary id="network-summary">Проверяем сеть…</summary>
-      <p id="wifi-status" role="status"></p>
-      <button id="wifi-scan" type="button">Найти сети Wi-Fi</button>
-      <form id="wifi-form" hidden autocomplete="off">
-        <label for="wifi-network">Сеть Wi-Fi</label>
-        <select id="wifi-network" required></select>
-        <label for="wifi-password" id="wifi-password-label">Пароль Wi-Fi</label>
-        <input id="wifi-password" type="password" maxlength="64">
-        <button id="wifi-connect" type="submit">Подключить</button>
-      </form>
-    </details>
-    <details id="boot-log">
-      <summary>Журнал загрузки и сбоев</summary>
-      <p id="boot-log-status" role="status"></p>
-      <ol id="boot-log-events" hidden></ol>
-      <button id="boot-log-refresh" type="button">Обновить журнал</button>
-    </details>
-    <p id="status" role="status">Проверяем Сейф…</p>
+    <h1>Session Vault</h1>
+    <p id="status" role="status">Checking vault…</p>
     <form id="vault-form" hidden autocomplete="off">
       <label id="pin-label" for="pin">PIN</label>
       <input id="pin" type="password" inputmode="numeric" pattern="[0-9]{10,32}" required maxlength="32">
-      <label id="repeat-label" for="repeat" hidden>Повторите PIN</label>
+      <label id="repeat-label" for="repeat" hidden>Repeat PIN</label>
       <input id="repeat" type="password" inputmode="numeric" pattern="[0-9]{10,32}" maxlength="32" hidden>
-      <button id="submit">Открыть Сейф</button>
+      <button id="submit">Open Vault</button>
     </form>
-    <button id="retry" type="button" hidden>Повторить проверку</button>
+    <button id="retry" type="button" hidden>Try Again</button>
     <details id="vault-reset" hidden>
-      <summary>Забыли PIN?</summary>
-      <p>Сброс удалит местные настройки и входы. Придётся заново подключить сеть и войти в аккаунты.</p>
-      <label for="confirm">Для сброса введите «УДАЛИТЬ СЕЙФ».</label>
+      <summary>Forgot PIN?</summary>
+      <p>Resetting the vault erases local settings and sign-ins. You will need to reconnect the network and sign in again.</p>
+      <label for="confirm">Type “DELETE VAULT” to reset.</label>
       <input id="confirm" autocomplete="off">
-      <button id="reset" type="button">Сбросить Сейф</button>
+      <button id="reset" type="button">Reset Vault</button>
     </details>
   </main>
 </body>

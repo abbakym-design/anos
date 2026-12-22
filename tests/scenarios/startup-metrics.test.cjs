@@ -44,3 +44,18 @@ test('chat readiness is independent of first paint and excludes extra fields', t
   assert.equal(saved.automatic, true);
   assert.equal(saved.extra, undefined);
 });
+
+test('ui-ready is a separate local readiness signal', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'anos-ui-ready-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  let clock = 11;
+  const record = createStartupMetrics(dir, () => clock);
+  assert.equal(record({ kind: 'ui-ready', automatic: true }), true);
+  assert.equal(record({ kind: 'ui-ready', automatic: false }), false);
+  clock = 13;
+  assert.equal(record({ kind: 'chat-ready', automatic: true }), true);
+  const ui = JSON.parse(readFileSync(join(dir, 'ui-ready.json')));
+  assert.equal(ui.uiReadyBootSeconds, 11);
+  assert.equal(ui.automatic, true);
+  assert.equal(JSON.parse(readFileSync(join(dir, 'chat-ready.json'))).chatReadyBootSeconds, 13);
+});

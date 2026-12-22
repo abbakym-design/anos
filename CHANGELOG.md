@@ -147,6 +147,10 @@ signed update path.
 
 ## [Unreleased]
 
+- v94: update confirmation now uses the local `ui-ready` signal (chat screen
+  actually shown) instead of the network-dependent chat-ready; VPN/OpenCode
+  problems no longer block confirmation. The PIN gate is English and shows
+  only PIN entry plus vault reset (no network settings or boot log).
 - Update UI now polls status every 2 seconds and shows the actually booted
   candidate version while awaiting automatic confirmation; no extra press of
   «Проверить обновления» is needed to see the confirmed vN.

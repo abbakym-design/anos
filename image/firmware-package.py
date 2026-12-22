@@ -591,14 +591,14 @@ def confirm_ready(public_key):
     _, candidate, _, _ = read_boot_config(carrier / "ANOS" / "slots")
     if not candidate or running_generation() != candidate:
         return
-    ready = json.loads(read_small(Path("/run/anos-kiosk/chat-ready.json"), 8192))
+    ready = json.loads(read_small(Path("/run/anos-kiosk/ui-ready.json"), 8192))
     uptime = float(Path("/proc/uptime").read_text().split()[0])
     if (not isinstance(ready, dict) or ready.get("version") != 1
             or type(ready.get("automatic")) is not bool
             or type(ready.get("mainStartBootSeconds")) not in (int, float)
-            or type(ready.get("chatReadyBootSeconds")) not in (int, float)
-            or not 0 < ready["mainStartBootSeconds"] <= ready["chatReadyBootSeconds"] <= uptime + 1):
-        raise ValueError("AI Shell chat readiness report is invalid")
+            or type(ready.get("uiReadyBootSeconds")) not in (int, float)
+            or not 0 < ready["mainStartBootSeconds"] <= ready["uiReadyBootSeconds"] <= uptime + 1):
+        raise ValueError("AI Shell UI readiness report is invalid")
     with open("/run/anos-firmware-mount.lock", "a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         vault_active = carrier_vault_active()

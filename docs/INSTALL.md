@@ -87,7 +87,7 @@ S5; booting Windows through it has not been separately verified.
   target 10.7 GiB): English wizard → installation → reboot → PIN gate →
   AI Shell.  v70 installs an ANOS NVRAM boot entry first in BootOrder.
 - QEMU (q35, OVMF) — signed A/B update: arm candidate → reboot → PIN →
-  chat-ready → confirm; unconfirmed candidate falls back to active; after
+  ui-ready → confirm; unconfirmed candidate falls back to active; after
   confirm the superseded slot is removed automatically.  See
   `reports/stage-11/v70-cycle-qemu.md` (v70 → v71 → v72).
 - QEMU (BIOS direct-kernel path) — smoke-tested before UEFI support.

@@ -7,9 +7,26 @@ function createStartupMetrics(directory, readBootSeconds = uptime) {
   const mainStartBootSeconds = readBootSeconds();
   let recorded = false;
   let chatRecorded = false;
+  let uiRecorded = false;
   return sample => {
     // The setup screen may render long before Wi-Fi connects. Use IPC receipt
     // time after the enabled form has passed two renderer frames.
+    if (sample?.kind === 'ui-ready') {
+      if (uiRecorded || typeof sample.automatic !== 'boolean') return false;
+      const at = readBootSeconds();
+      if (at < mainStartBootSeconds) return false;
+      const report = {
+        version: 1, mainStartBootSeconds, uiReadyBootSeconds: at,
+        automatic: sample.automatic,
+        scope: 'Kernel uptime when the chat screen was actually shown, independent of OpenCode/VPN reachability.',
+      };
+      const destination = join(directory, 'ui-ready.json');
+      const temporary = destination + '.' + process.pid + '.tmp';
+      writeFileSync(temporary, JSON.stringify(report, null, 2), { mode: 0o600 });
+      renameSync(temporary, destination);
+      uiRecorded = true;
+      return true;
+    }
     if (sample?.kind === 'chat-ready') {
       if (chatRecorded || typeof sample.automatic !== 'boolean') return false;
       const report = {

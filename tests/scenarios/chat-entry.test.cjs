@@ -64,7 +64,7 @@ test('offline boot then Wi-Fi enables the chat once, respecting explicit setting
   await p.el('settings').fire('click');
   await p.flush();
   assert.equal(p.el('setup').hidden, false);
-  assert.deepEqual(p.reports.filter(r=>r.kind), [{kind:'chat-ready',automatic:true}]);
+  assert.deepEqual(p.reports.filter(r=>r.kind === 'chat-ready'), [{kind:'chat-ready',automatic:true}]);
 });
 
 test('a late successful probe cannot hide a credential editor', async () => {
@@ -75,7 +75,7 @@ test('a late successful probe cannot hide a credential editor', async () => {
     assert.equal(p.el('setup').hidden, false);
     await p.el('close-setup').fire('click');
     await p.flush();
-    assert.deepEqual(p.reports.filter(r=>r.kind), [{kind:'chat-ready',automatic:false}]);
+    assert.deepEqual(p.reports.filter(r=>r.kind === 'chat-ready'), [{kind:'chat-ready',automatic:false}]);
   }
 });
 
@@ -88,7 +88,17 @@ test('successful Wi-Fi join from first setup opens chat without a second click',
   await p.el('join').fire('click');
   await p.flush();
   assert.equal(p.el('form').hidden, false);
-  assert.deepEqual(p.reports.filter(r=>r.kind), [{kind:'chat-ready',automatic:true}]);
+  assert.deepEqual(p.reports.filter(r=>r.kind === 'chat-ready'), [{kind:'chat-ready',automatic:true}]);
+});
+
+test('offline chat screen reports local ui-ready without a gateway probe', async () => {
+  const p = page(async () => ({ready:false}));
+  await p.flush();
+  await p.el('close-setup').fire('click');
+  await p.flush();
+  assert.deepEqual(p.reports.filter(r=>r.kind), [{kind:'ui-ready', automatic:false}]);
+  assert.equal(p.el('setup').hidden, true);
+  assert.equal(p.el('[type=submit]').disabled, true);
 });
 
 test('online boot waits for provider status and never submits a request', async () => {

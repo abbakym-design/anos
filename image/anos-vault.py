@@ -405,14 +405,14 @@ def handle(request, uid, gid):
             return {"state": "open"}
         return {"state": "locked" if secure_file(VAULT, SIZE) else "new"}
     if action not in ("enroll", "unlock") and action != "reset":
-        return {"error": "Неизвестная операция."}
+        return {"error": "Unknown operation."}
 
     writable_store(reserve_vault=action == "enroll" and not VAULT.exists())
     keep_open = False
     try:
         if mounted(MOUNT) or DEVICE.exists():
             raise RuntimeError("vault already open")
-        if action == "reset" and request.get("confirmation") == "УДАЛИТЬ СЕЙФ" and secure_file(VAULT, SIZE):
+        if action == "reset" and request.get("confirmation") in ("DELETE VAULT", "УДАЛИТЬ СЕЙФ") and secure_file(VAULT, SIZE):
             run("cryptsetup", "erase", "--batch-mode", str(VAULT))
             VAULT.unlink()
             ATTEMPTS.unlink(missing_ok=True)
@@ -420,7 +420,7 @@ def handle(request, uid, gid):
             return {"state": "new"}
         pin = request.get("pin")
         if action not in ("enroll", "unlock") or not isinstance(pin, str) or not re.fullmatch(r"[0-9]{10,32}", pin):
-            return {"error": "Введите от 10 до 32 цифр."}
+            return {"error": "Enter a PIN with 10 to 32 digits."}
         pin = pin.encode("ascii")
         if action == "enroll" and not VAULT.exists():
             enroll(pin, uid, gid)
@@ -438,7 +438,7 @@ def handle(request, uid, gid):
         result = open_mapping(VAULT, pin)
         if result == 2:
             atomic_json(ATTEMPTS, {"count": count, "until": time.time() + min(300, 2 ** min(count, 9))})
-            return {"error": "Неверный PIN."}
+            return {"error": "Incorrect PIN."}
         if result:
             raise RuntimeError("opening the vault failed")
         try:
@@ -505,7 +505,7 @@ def main():
                         fcntl.flock(mutex, fcntl.LOCK_EX)
                         response = handle(request, uid, account.pw_gid)
                 except (OSError, ValueError, RuntimeError, subprocess.SubprocessError, AttributeError):
-                    response = {"error": "Сейф недоступен. Проверьте конфигурацию диска."}
+                    response = {"error": "Vault unavailable. Check the disk configuration."}
                 try:
                     conn.sendall(json.dumps(response).encode() + b"\n")
                 except OSError:

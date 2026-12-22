@@ -194,6 +194,8 @@ let wifiEditing = false;
 let automaticEntry = false;
 let chatFramePending = false;
 let chatReported = false;
+let uiReadyReported = false;
+let uiReadyPending = false;
 
 function updateSend() {
   send.disabled = !ready || !activeModel || sending || voiceBusy || !setup.hidden;
@@ -205,6 +207,17 @@ function updateSend() {
     if (send.disabled || form.hidden || prompt.disabled || !prompt.getClientRects().length) return;
     chatReported = true;
     window.shell.reportStartup({ kind: 'chat-ready', automatic: automaticEntry }).catch(() => {});
+  }));
+}
+
+function reportUiReady() {
+  if (uiReadyReported || uiReadyPending) return;
+  uiReadyPending = true;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    uiReadyPending = false;
+    if (!setup.hidden) return;
+    uiReadyReported = true;
+    window.shell.reportStartup({ kind: 'ui-ready', automatic: automaticEntry }).catch(() => {});
   }));
 }
 
@@ -228,6 +241,7 @@ function displaySetup(visible) {
   updateLayout();
   window.shell.showSetup(visible).catch(() => {});
   updateSend();
+  if (!visible) reportUiReady();
   if (!visible) prompt.focus();
 }
 
