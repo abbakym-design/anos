@@ -403,7 +403,54 @@ setupAction('connect-vpn', async () => {
   input.value = '';
   return reportVpn(await window.shell.connectVpn(subscription));
 });
-setupAction('import-vpn', async () => reportVpn(await window.shell.importVpn()));
+const usbImportDialog = byId('usb-import-dialog');
+const usbImportTitle = byId('usb-import-title');
+const usbImportStatus = byId('usb-import-status');
+const usbImportList = byId('usb-import-list');
+let usbImportResolve = null;
+
+function closeUsbImport(value) {
+  const resolve = usbImportResolve;
+  usbImportResolve = null;
+  if (usbImportDialog.open) usbImportDialog.close();
+  if (resolve) resolve(value);
+}
+
+function chooseUsbFile(title) {
+  return new Promise(async resolve => {
+    let volumes;
+    try { volumes = await window.shell.usbVolumes(); } catch { volumes = []; }
+    const items = [];
+    for (const volume of volumes || []) {
+      for (const file of volume.files || []) items.push({ volume: volume.id, name: file.name, label: volume.label || 'USB' });
+    }
+    if (!items.length) {
+      setupMessage.textContent = 'На USB-флешке нет доступных файлов. Вставьте флешку и попробуйте снова.';
+      resolve(null);
+      return;
+    }
+    usbImportTitle.textContent = title;
+    usbImportStatus.textContent = 'Файлы на флешке:';
+    usbImportList.replaceChildren(...items.map(item => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = item.label + ' · ' + item.name;
+      button.addEventListener('click', () => closeUsbImport({ volume: item.volume, name: item.name }));
+      return button;
+    }));
+    usbImportResolve = resolve;
+    usbImportDialog.showModal();
+  });
+}
+byId('usb-import-cancel').addEventListener('click', () => closeUsbImport(null));
+usbImportDialog.addEventListener('close', () => closeUsbImport(null));
+usbImportDialog.addEventListener('cancel', event => { event.preventDefault(); closeUsbImport(null); });
+
+setupAction('import-vpn', async () => {
+  const chosen = await chooseUsbFile('Выберите файл подписки Hiddify');
+  if (!chosen) return chosen;
+  return reportVpn(await window.shell.importVpnUsb(chosen.volume, chosen.name));
+});
 setupAction('disconnect-vpn', async () => {
   await window.shell.disconnectVpn();
   await refreshNetwork();
@@ -469,9 +516,9 @@ setupAction('save-provider', async () => {
   }));
 });
 setupAction('import-provider', async () => {
-  byId('provider-key').value = '';
-  const result = await window.shell.importProvider();
-  if (result?.canceled) return result;
+  const chosen = await chooseUsbFile('Выберите файл ключа OpenCode');
+  if (!chosen) return chosen;
+  const result = await window.shell.importProviderUsb(chosen.volume, chosen.name);
   return displayProvider(result);
 });
 const updateSummary = byId('update-summary');

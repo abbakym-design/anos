@@ -531,6 +531,15 @@ app.whenReady().then(async () => {
     const key = setup.readOpenCodeKey(picked.path);
     return key ? setProvider('key', key) : { error: 'Файл ключа пуст.' };
   });
+  setupHandler('setup:import-vpn-usb', async (volume, name) => {
+    const { bytes } = await usbRead(usbInventory, volume, name);
+    return setup.connectVpn(bytes.toString('utf8'));
+  });
+  setupHandler('setup:import-provider-usb', async (volume, name) => {
+    const { bytes } = await usbRead(usbInventory, volume, name);
+    const key = bytes.toString('utf8').trim();
+    return key ? setProvider('key', key) : { error: 'Файл ключа пуст.' };
+  });
   setupHandler('setup:verify-provider', async () => {
     const key = sessionKey;
     const proxy = setup.proxy();

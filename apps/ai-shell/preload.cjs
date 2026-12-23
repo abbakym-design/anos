@@ -19,6 +19,8 @@ contextBridge.exposeInMainWorld('shell', {
   setProvider: (mode, key, options) => ipcRenderer.invoke('setup:provider', mode, key, options),
   providerStatus: () => ipcRenderer.invoke('setup:provider-status'),
   importProvider: () => ipcRenderer.invoke('setup:import-provider'),
+  importVpnUsb: (volume, name) => ipcRenderer.invoke('setup:import-vpn-usb', volume, name),
+  importProviderUsb: (volume, name) => ipcRenderer.invoke('setup:import-provider-usb', volume, name),
   updateStatus: () => ipcRenderer.invoke('update:status'),
   updateCheck: () => ipcRenderer.invoke('update:check'),
   updateInstall: () => ipcRenderer.invoke('update:install'),
