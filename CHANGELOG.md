@@ -147,6 +147,8 @@ signed update path.
 
 ## [Unreleased]
 
+- v96: clear Chromium code caches at startup so a persistent vault Electron
+  profile cannot keep running the previous generation's renderer.
 - v95: system-wide interface language (English by default, Russian selectable,
 extensible `apps/ai-shell/locales/*.json`; language stored on the carrier
 and available to the PIN gate). English locale added, Russian kept.

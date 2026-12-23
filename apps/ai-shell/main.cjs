@@ -903,6 +903,15 @@ app.whenReady().then(async () => {
   });
   // The offline screen must not wait for an external server's eight-second deadline.
   const initialNetwork = isSmoke ? undefined : setup.initialStatus();
+  // The vault-backed Electron profile is persistent across A/B generations.
+  // Chromium can keep an old compiled-script cache for file:// resources;
+  // clear it so every new generation runs its own renderer code.  This was
+  // the v95 case: the new PIN gate loaded, but the main window kept the old
+  // renderer (no i18n / old native USB dialog).
+  try {
+    await win.webContents.session.clearCodeCaches({});
+    await win.webContents.session.clearCache();
+  } catch {}
   await win.loadFile(join(__dirname, 'index.html'), {
     query: initialNetwork ? { network: JSON.stringify(initialNetwork) } : {},
   });
