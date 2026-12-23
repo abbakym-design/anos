@@ -93,6 +93,11 @@
         </div>
         <p id="update-state" role="status"></p>
       </section>
+      <section>
+        <h3>Язык интерфейса</h3>
+        <label for="ui-language">Язык</label>
+        <select id="ui-language"></select>
+      </section>
     </div>
     <p id="connection-status" role="status">Проверка подключения…</p>
     <div class="actions">
@@ -237,10 +242,10 @@
   </div>
 </dialog>
 <dialog id="usb-import-dialog" aria-labelledby="usb-import-title">
-  <h2 id="usb-import-title">Choose a file from USB</h2>
+  <h2 id="usb-import-title">Выберите файл с USB</h2>
   <p id="usb-import-status" role="status"></p>
   <div id="usb-import-list"></div>
-  <button id="usb-import-cancel" type="button">Cancel</button>
+  <button id="usb-import-cancel" type="button">Отмена</button>
 </dialog>
 <dialog id="journal-dialog" aria-labelledby="journal-title">
   <h2 id="journal-title">Журнал действий</h2>

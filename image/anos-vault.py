@@ -18,6 +18,8 @@ import time
 BASE = Path("/run/anos-vault")
 DEDICATED_STORE = BASE / "store"
 CARRIER = Path("/run/anos-firmware")
+LANGUAGE = CARRIER / "ANOS/language.json"
+LOCALE_DIR = Path("/opt/anos/apps/ai-shell/locales")
 CARRIER_LOCK = Path("/run/anos-firmware-mount.lock")
 MOUNT = BASE / "session"
 DATA = MOUNT / "data"
@@ -387,6 +389,25 @@ def boot_log():
     return {"events": events[-20:]}
 
 
+def read_language():
+    try:
+        value = json.loads(LANGUAGE.read_text(encoding="utf-8")).get("language")
+        if isinstance(value, str) and value in {p.stem for p in LOCALE_DIR.glob("*.json")}:
+            return value
+    except (OSError, ValueError, AttributeError):
+        pass
+    return "en"
+
+
+def write_language(value):
+    if not isinstance(value, str) or not re.fullmatch(r"[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})?", value):
+        return None
+    if not (LOCALE_DIR / (value + ".json")).is_file():
+        return None
+    atomic_json(LANGUAGE, {"language": value})
+    return value
+
+
 def handle(request, uid, gid):
     action = request.get("action")
     if action == "lock":
@@ -398,12 +419,19 @@ def handle(request, uid, gid):
 
     if action == "boot-log":
         return boot_log()
+    if action == "language":
+        return {"language": read_language()}
+    if action == "set-language":
+        code = write_language(request.get("language"))
+        if code is None:
+            return {"error": "Unknown language."}
+        return {"language": code}
 
     storage()
     if action == "status":
         if mounted(MOUNT):
-            return {"state": "open"}
-        return {"state": "locked" if secure_file(VAULT, SIZE) else "new"}
+            return {"state": "open", "language": read_language()}
+        return {"state": "locked" if secure_file(VAULT, SIZE) else "new", "language": read_language()}
     if action not in ("enroll", "unlock") and action != "reset":
         return {"error": "Unknown operation."}
 

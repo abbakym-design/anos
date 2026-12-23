@@ -1,0 +1,17 @@
+# v95 — i18n + импорт с USB через встроенный список (в работе, 23.12.2026)
+
+- Системный язык: `/run/anos-firmware/ANOS/language.json` на carrier,
+  default `en`; `anos-vault` (root) читает/пишет через действия
+  `language` / `set-language`; PIN-гейт получает язык через vault IPC.
+  main → `i18n:get` / `i18n:set`; селектор `#ui-language` в настройках;
+  переключение → reload окна. `locales/en.json` (363 строки) и
+  `locales/ru.json`; новые языки — файлами locалей (docs/LOCALIZATION.md).
+- Renderer переводит статичный DOM и динамические textContent;Transcript
+  чата исключён из перевода. PIN-гейт также переводится (en/ru).
+- USB-импорт VPN/ключа: вместо системного dialog — `<dialog>` со списком
+  файлов из USB-инвентаризации; IPC `setup:import-vpn-usb` /
+  `setup:import-provider-usb`, чтение через `usbRead`; явные ошибки.
+- Сборка v95: manifest 3b4efa6b…; build-v95 + lab/ci/build-v92-ci.sh
+  включают locales и vault-preload.
+- Требуется: smoke workflow, gate, canary→stable, установка v95 на S5,
+  проверить переключение языка и импорт VPN/ключа с флешки.

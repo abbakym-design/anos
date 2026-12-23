@@ -147,6 +147,11 @@ signed update path.
 
 ## [Unreleased]
 
+- v95: system-wide interface language (English by default, Russian selectable,
+extensible `apps/ai-shell/locales/*.json`; language stored on the carrier
+and available to the PIN gate). English locale added, Russian kept.
+- v95: VPN and OpenCode-key import from USB uses an in-app file list instead
+of the native dialog, which could return canceled/empty silently.
 - v94: update confirmation now uses the local `ui-ready` signal (chat screen
   actually shown) instead of the network-dependent chat-ready; VPN/OpenCode
   problems no longer block confirmation. The PIN gate is English and shows

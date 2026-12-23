@@ -3,8 +3,8 @@
 const { app, BrowserWindow, dialog, ipcMain, powerMonitor, session } = require('electron');
 const { execFile, spawn } = require('node:child_process');
 const { once } = require('node:events');
-const { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } = require('node:fs');
-const { createServer } = require('node:net');
+const { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } = require('node:fs');
+const { createServer, createConnection } = require('node:net');
 const { tmpdir, userInfo } = require('node:os');
 const { dirname, join, resolve, sep } = require('node:path');
 const { createSetup } = require('./setup.cjs');
@@ -40,6 +40,32 @@ if (vault) {
 }
 app.setPath('userData', profile);
 app.setPath('sessionData', profile);
+const localeDirectory = join(__dirname, 'locales');
+function localeCatalog() {
+  try {
+    return readdirSync(localeDirectory)
+      .filter(name => /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})?\.json$/.test(name))
+      .map(name => {
+        const code = name.slice(0, -5);
+        let title = code;
+        try { title = String(JSON.parse(readFileSync(join(localeDirectory, name), 'utf8')).name || code); } catch {}
+        return { code, name: title };
+      });
+  } catch { return []; }
+}
+
+function vaultControlRequest(payload, timeoutMs = 4000) {
+  return new Promise((resolve, reject) => {
+    const socket = createConnection('/run/anos-vault-control.sock');
+    let reply = '';
+    socket.setEncoding('utf8');
+    socket.setTimeout(timeoutMs, () => socket.destroy(new Error('vault control timeout')));
+    socket.once('connect', () => socket.write(JSON.stringify(payload) + '\n'));
+    socket.once('error', reject);
+    socket.on('data', chunk => { reply += chunk; if (reply.length > 1024 * 1024) socket.destroy(new Error('vault control reply too large')); });
+    socket.once('end', () => { try { resolve(JSON.parse(reply)); } catch (error) { reject(error); } });
+  });
+}
 const preferences = { sandbox: true, contextIsolation: true, nodeIntegration: false };
 const opencodeProxy = process.env.ANOS_OPENCODE_PROXY;
 const localProxy = opencodeProxy?.match(/^http:\/\/127\.0\.0\.1:([1-9]\d{0,4})$/);
@@ -523,6 +549,27 @@ app.whenReady().then(async () => {
     reserveModel = nextReserve;
     return providerStatus();
   }
+  setupHandler('i18n:get', async () => {
+    let language = 'en';
+    try {
+      const answer = await vaultControlRequest({ action: 'language' });
+      if (typeof answer.language === 'string') language = answer.language;
+    } catch {}
+    const languages = localeCatalog();
+    if (!languages.some(item => item.code === language)) language = 'en';
+    try {
+      const locale = JSON.parse(readFileSync(join(localeDirectory, language + '.json'), 'utf8'));
+      return { language, languages, strings: locale.strings || {} };
+    } catch { return { language: 'en', languages, strings: {} }; }
+  });
+  setupHandler('i18n:set', async language => {
+    if (typeof language !== 'string' || !localeCatalog().some(item => item.code === language)) {
+      return { error: 'Unknown language.' };
+    }
+    const answer = await vaultControlRequest({ action: 'set-language', language });
+    if (answer.error) return answer;
+    return { language: answer.language || language };
+  });
   setupHandler('setup:provider', setProvider);
   setupHandler('setup:provider-status', providerStatus);
   setupHandler('setup:import-provider', async () => {

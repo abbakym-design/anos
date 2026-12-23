@@ -2,7 +2,7 @@
 
 const { app, BrowserWindow, ipcMain } = require('electron');
 const { connect } = require('node:net');
-const { mkdtempSync, rmSync, writeFileSync } = require('node:fs');
+const { mkdtempSync, readFileSync, rmSync, writeFileSync } = require('node:fs');
 const { uptime, userInfo } = require('node:os');
 const { join } = require('node:path');
 const { pathToFileURL } = require('node:url');
@@ -90,6 +90,18 @@ app.whenReady().then(async () => {
     } finally {
       networkBusy = false;
     }
+  });
+  ipcMain.handle('vault:locale', async event => {
+    if (!trusted(event)) return { error: 'Request denied.' };
+    let language = 'en';
+    try {
+      const answer = await request({ action: 'language' });
+      if (typeof answer.language === 'string') language = answer.language;
+    } catch {}
+    try {
+      const locale = JSON.parse(readFileSync(join(__dirname, 'locales', language + '.json'), 'utf8'));
+      return { language, strings: locale.strings || {} };
+    } catch { return { language: 'en', strings: {} }; }
   });
   ipcMain.handle('vault:request', async (event, payload) => {
     if (!trusted(event)) return { error: 'Request denied.' };

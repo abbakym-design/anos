@@ -6,4 +6,5 @@ contextBridge.exposeInMainWorld('vault', {
   network: (action, bssid, password) => ipcRenderer.invoke('vault:network', action, bssid, password),
   networkPaint: connected => ipcRenderer.invoke('vault:network-paint', connected),
   bootLog: () => ipcRenderer.invoke('vault:boot-log'),
+  locale: () => ipcRenderer.invoke('vault:locale'),
 });

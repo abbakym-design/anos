@@ -90,6 +90,15 @@ set_inode_field /etc/systemd/system/anos-slot-confirm.path mode 0100644
 rm /opt/anos/bin/anos-net-splash.py
 write /home/pavel/anos-ci/repo/image/anos-net-splash.py /opt/anos/bin/anos-net-splash.py
 set_inode_field /opt/anos/bin/anos-net-splash.py mode 0100755
+rm /opt/anos/apps/ai-shell/vault-preload.cjs
+write /home/pavel/anos-ci/repo/apps/ai-shell/vault-preload.cjs /opt/anos/apps/ai-shell/vault-preload.cjs
+set_inode_field /opt/anos/apps/ai-shell/vault-preload.cjs mode 0100644
+mkdir /opt/anos/apps/ai-shell/locales
+set_inode_field /opt/anos/apps/ai-shell/locales mode 040755
+write /home/pavel/anos-ci/repo/apps/ai-shell/locales/en.json /opt/anos/apps/ai-shell/locales/en.json
+set_inode_field /opt/anos/apps/ai-shell/locales/en.json mode 0100644
+write /home/pavel/anos-ci/repo/apps/ai-shell/locales/ru.json /opt/anos/apps/ai-shell/locales/ru.json
+set_inode_field /opt/anos/apps/ai-shell/locales/ru.json mode 0100644
 CMDS
 for f in 01-md-raid-creating.rules 63-md-raid-arrays.rules 64-md-raid-assembly.rules 69-md-clustered-confirm-device.rules; do
   cat >> "$OUT/v92-debugfs.cmds" <<CMDS

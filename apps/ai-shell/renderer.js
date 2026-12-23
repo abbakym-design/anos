@@ -1,5 +1,80 @@
 'use strict';
 
+let uiLanguage = 'en';
+let uiStrings = {};
+let uiEntries = [];
+let uiLocales = [];
+let uiLocaleLoaded = false;
+
+function translateUiText(value) {
+  const text = String(value);
+  if (!/[А-Яа-яЁё]/.test(text)) return text;
+  let out = text;
+  for (const [source, translated] of uiEntries) {
+    if (out.includes(source)) out = out.split(source).join(translated);
+  }
+  return out;
+}
+
+// Dynamic messages are assigned through textContent throughout the renderer
+// (and the auxiliary renderers). Translate them centrally once locales arrive.
+if (typeof Node !== 'undefined' && Node.prototype) {
+  const nativeText = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+  Object.defineProperty(Node.prototype, 'textContent', {
+    configurable: true, enumerable: nativeText.enumerable,
+    get() { return nativeText.get.call(this); },
+    set(value) {
+      let next = typeof value === 'string' ? value : value;
+      if (typeof next === 'string') {
+        const element = this.nodeType === 1 ? this : this.parentElement;
+        if (!(element && element.closest && element.closest('#transcript'))) next = translateUiText(next);
+      }
+      nativeText.set.call(this, next);
+    },
+  });
+}
+
+function translateDom(root = document) {
+  if (!uiLocaleLoaded || typeof document.createTreeWalker !== 'function') return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (!node.parentNode || ['SCRIPT', 'STYLE', 'NOSCRIPT'].includes(node.parentNode.tagName)) continue;
+    const text = node.nodeValue || '';
+    const translated = translateUiText(text);
+    if (translated !== text) { const value = text.trim(); if (value) node.nodeValue = text.replace(value, translated.trim()); }
+  }
+  for (const element of root.querySelectorAll ? root.querySelectorAll('[placeholder],[aria-label],[title]') : []) {
+    for (const name of ['placeholder', 'aria-label', 'title']) {
+      if (!element.hasAttribute(name)) continue;
+      const value = element.getAttribute(name);
+      const translated = translateUiText(value);
+      if (translated !== value) element.setAttribute(name, translated);
+    }
+  }
+  document.documentElement.lang = uiLanguage;
+}
+
+async function loadUiLocale() {
+  if (!window.shell || typeof window.shell.i18n !== 'function') return;
+  try {
+    const result = await window.shell.i18n();
+    if (!result || result.error) return;
+    uiLanguage = result.language || 'en';
+    uiLocales = Array.isArray(result.languages) ? result.languages : [];
+    uiStrings = result.strings && typeof result.strings === 'object' ? result.strings : {};
+    uiEntries = Object.entries(uiStrings).sort((a, b) => b[0].length - a[0].length);
+    uiLocaleLoaded = true;
+    const select = byId('ui-language');
+    if (select) {
+      select.replaceChildren(...uiLocales.map(locale => new Option(locale.name, locale.code)));
+      select.value = uiLanguage;
+    }
+    translateDom(document);
+  } catch {}
+}
+
 const form = document.querySelector('form');
 const prompt = document.querySelector('#prompt');
 const stop = document.querySelector('#stop');
@@ -612,6 +687,12 @@ for (const id of ['provider', 'model-choice', 'reserve-model', 'usage-limit', 'p
 for (const id of ['wifi-password', 'ssid']) {
   byId(id).addEventListener('focus', () => { wifiEditing = true; });
 }
+byId('ui-language').addEventListener('change', async event => {
+  const language = event.currentTarget.value;
+  const result = await window.shell.setLanguage(language).catch(() => null);
+  if (!result || result.error) { setupMessage.textContent = result?.error || 'Не удалось изменить язык.'; return; }
+  window.location.reload();
+});
 settings.addEventListener('click', () => {
   keepSettings();
   displaySetup(setup.hidden);
@@ -644,6 +725,7 @@ usageButton.addEventListener('click', async () => {
 });
 
 displaySetup(true);
+void loadUiLocale();
 window.shell.videoStatus().then(result => {
     byId('video-status').textContent = result?.status === 'hardware'
       ? 'Видео H.264 · аппаратное ускорение работает'

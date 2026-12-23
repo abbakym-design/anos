@@ -1,0 +1,32 @@
+{
+  "name": "Русский",
+  "strings": {
+    "Session Vault": "Сейф сессий",
+    "Checking vault…": "Проверяем Сейф…",
+    "Repeat PIN": "Повторите PIN",
+    "Open Vault": "Открыть Сейф",
+    "Try Again": "Повторить проверку",
+    "Forgot PIN?": "Забыли PIN?",
+    "Resetting the vault erases local settings and sign-ins. You will need to reconnect the network and sign in again.": "Сброс удалит местные настройки и входы. Придётся заново подключить сеть и войти в аккаунты.",
+    "Type “DELETE VAULT” to reset.": "Для сброса введите «DELETE VAULT».",
+    "Reset Vault": "Сбросить Сейф",
+    "Create Vault": "Создать Сейф",
+    "Create a PIN with 10 to 32 digits. Use a random sequence.": "Задайте PIN от 10 до 32 цифр. Используйте случайную последовательность.",
+    "Enter your PIN to open AI Shell.": "Введите PIN, чтобы открыть AI Shell.",
+    "Try again in ": "Повторите попытку через ",
+    " s.": " с.",
+    "Please wait…": "Подождите…",
+    "The vault service is not responding.": "Служба Сейфа не отвечает.",
+    "The PINs do not match.": "Введённые PIN не совпадают.",
+    "The vault service is not responding. Please try again.": "Служба Сейфа не отвечает. Повторите попытку.",
+    "Incorrect PIN.": "Неверный PIN.",
+    "Enter a PIN with 10 to 32 digits.": "Введите от 10 до 32 цифр.",
+    "Unknown operation.": "Неизвестная операция.",
+    "Vault unavailable. Check the disk configuration.": "Сейф недоступен. Проверьте конфигурацию диска.",
+    "Request denied.": "Запрос отклонён.",
+    "Please wait for the current action to finish.": "Дождитесь завершения текущего действия.",
+    "Unknown language.": "Неизвестный язык.",
+    "\nДоступные модели\n": "\nДоступные модели\n",
+    "\nЧтобы сменить модель, напишите /model и её имя.": "\nЧтобы сменить модель, напишите /model и её имя."
+  }
+}

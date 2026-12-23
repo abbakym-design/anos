@@ -49,9 +49,10 @@ PIN gate (`apps/ai-shell/vault-gate.cjs`) is the only UI.
 `ai-shell` is an Electron application shown through `cage` on Wayland.  It
 contains the chat UI, canvas, workbench (documents/PDF), web-tab tools and
 voice input.  The agent is a local OpenCode server started by the shell;
-models can be a free tier or a user-provided OpenCode key.  The shell’s UI
-text is currently Russian; chat replies and voice input accept Russian and
-English.  Boot messages and the installer wizard are English.
+models can be a free tier or a user-provided OpenCode key.  The shell UI is localized (English by default, Russian selectable via the
+Interface language setting in the setup screen; see docs/LOCALIZATION.md);
+chat replies and voice input accept Russian and English.  Boot messages and
+the installer wizard are English.
 
 ## Updating the base image
 
