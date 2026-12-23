@@ -34,3 +34,11 @@ Vault-control API: `state-guard-status`, `state-guard-policy`,
 - Юнит-тест `tests/scenarios/test_state_guard.py` (включён в gate) — default
   backup+apply, preserve mode и no-candidate.
 - v99 smoke и release expected.
+
+## Выпуск
+
+- Smoke 51349140865 (HEAD 033930ae) success; gate PASS canary и stable.
+- Опубликовано canary→stable, manifest 32da59d2….
+- Ожидает S5: установить v99, PIN → автоматический guard сохранит
+  пользовательские файлы v98→v99 и применит новый UI; в «Расширенных настройках»
+  должна быть строка о сохранённой версии и чекбокс кастомизации.
