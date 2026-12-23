@@ -26,3 +26,11 @@
 
 Публикация: smoke 51384152792 (HEAD aea1770), gate PASS canary/stable;
 canary и stable = v100, manifest sha df0d0105…
+
+## Подтверждение S5
+
+Владелец: «V100 — установлено». Переход v99→v100 выполнен с полного root
+через временный VDS --source; фоновая установка пережила 15‑минутный лимит
+чата и был создан кандидат. v101 стабильный опубликован, installer v101
+собран (4.3 ГБ raw, 936 МБ zst) и опубликован в отдельном release
+`anos-installer`; Quick install пройден end‑to‑end в QEMU (boot→PIN→AI Shell).
