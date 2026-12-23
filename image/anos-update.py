@@ -257,10 +257,31 @@ def cmd_install(source_url=None):
             _download(source, "root.delta.gz", package / "root.delta.gz")
             delta_ok = True
         except (OSError, urllib.error.URLError):
-            _download(source, "root.ext4", package / "root.ext4")
-        command = ["arm-delta", str(CARRIER), str(package), str(PUBLIC_KEY)] if delta_ok \
-            else ["arm", str(CARRIER), str(package), str(PUBLIC_KEY)]
-        result = subprocess.run([FIRMWARE, *command], text=True)
+            pass
+        result = None
+        if delta_ok:
+            result = subprocess.run(
+                [FIRMWARE, "arm-delta", str(CARRIER), str(package), str(PUBLIC_KEY)], text=True)
+        if result is None or result.returncode:
+            # A block delta is relative to one exact previous root.  A device
+            # that skipped releases must still be able to update: fall back to
+            # the complete signed root (published compressed by stable).
+            if delta_ok:
+                print("ANOS: дельта не подошла к активной версии — пробую полный образ.")
+            try:
+                _download(source, "root.ext4.zst", package / "root.ext4.zst")
+            except (OSError, urllib.error.URLError) as error:
+                if delta_ok:
+                    raise SystemExit("anos-update: дельта не подошла, полного образа нет: %s" % error)
+                raise
+            try:
+                subprocess.run(
+                    ["zstd", "-d", "-q", "-f", "-o", str(package / "root.ext4"),
+                     str(package / "root.ext4.zst")], check=True)
+            except (OSError, subprocess.CalledProcessError) as error:
+                raise SystemExit("anos-update: не удалось распаковать полный образ: %s" % error)
+            result = subprocess.run(
+                [FIRMWARE, "arm", str(CARRIER), str(package), str(PUBLIC_KEY)], text=True)
         if result.returncode:
             raise SystemExit("anos-update: firmware-package вернул %d" % result.returncode)
     print("Кандидат v%d подготовлен. Перезагрузите устройство и введите PIN; "
