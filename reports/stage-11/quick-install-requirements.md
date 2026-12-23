@@ -18,3 +18,17 @@
 
 Статус: п.2 реализован в v100 (smoke 51384152792, gate PASS, canary/stable);
 ожидает S5. П.1 и п.3 — следующие задачи.
+
+## Реализация 24.12.2026
+
+- Quick install добавлен в `image/anos-installer.py`: пункт меню 1, выбор диска,
+  ERASE, GPT + ESP 512 MiB + ANOS, затем тот же `install()` (слот, boot.cfg,
+  vault, UEFI entry). Unit-тест инвентаризации диска в
+  `test_installer_disk_tools.py`.
+- v101: стабильный релиз (manifest …; smoke 51402182639).
+- `lab/publish-installer-github.sh`: собирает installer из подписанного пакета
+  (`lab/build-installer.py`), сжимает zstd (936 MB), публикует в rolling
+  GitHub-релиз `anos-installer` (assets: img.zst + SHA256SUMS.txt).
+- `lab/publish-update-github.sh` после stable-публикации автоматически
+  запускает publish-installer (если Linux UEFI tools доступны).
+- Первый опубликованный installer: `anos-installer-v101.img.zst`.

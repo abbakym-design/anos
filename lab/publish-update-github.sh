@@ -43,3 +43,12 @@ for i in 1 2 3 4 5 6; do
 done
 cmp -s /tmp/gh-man-served "$PKG/manifest.json"
 echo "Published update channel $TAG: $PKG"
+if [ "$CHANNEL" = stable ]; then
+  # Every stable also ships a bootable Quick-install USB image.  Building needs
+  # Linux loop/UEFI tools; skip cleanly on a non-Linux host.
+  if [ -f /usr/lib/systemd/boot/efi/systemd-bootx64.efi ] && command -v sgdisk >/dev/null 2>&1; then
+    bash lab/publish-installer-github.sh "$VER" "$PKG" || echo "WARN: installer publish failed"
+  else
+    echo "Installer publish skipped: Linux UEFI tools are not installed on this host."
+  fi
+fi
