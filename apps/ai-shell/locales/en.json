@@ -388,6 +388,15 @@
     "Кастомизация выключена: обновление применится автоматически, изменённые файлы будут сохранены в резерв.": "Customization is off: the update is applied automatically and modified files are kept in reserve.",
     "Не удалось изменить настройку кастомизации.": "Could not change the customization setting.",
     "Файлы восстановлены. Перезагрузите ANOS.": "Files restored. Reboot ANOS.",
-    "Не удалось восстановить мою версию.": "Could not restore my version."
+    "Не удалось восстановить мою версию.": "Could not restore my version.",
+    "Кастомизация системных файлов": "System file customization",
+    "Настройки сети, VPN, ключи OpenCode, язык и интерфейс сохраняются при обновлении всегда — эта настройка их не затрагивает.": "Network, VPN, OpenCode keys, language and interface settings are always preserved on update — this option does not affect them.",
+    "Сохранённых пользовательских версий системных файлов пока нет.": "No saved user versions of system files yet.",
+    "Оставлять мои изменённые системные файлы при обновлении (кастомизация)": "Keep my modified system files on update (customization)",
+    "Выключено (по умолчанию): новые системные файлы применяются автоматически, а ваши прежние версии сохраняются в резерве. Включено: ваши изменённые файлы остаются в работе, новые версии этих файлов не применяются.": "Off (default): new system files are applied automatically and your previous versions are kept in reserve. On: your modified files stay in use and new versions of these files are not applied.",
+    "Сохранена ваша версия системных файлов ": "Your version of system files is saved ",
+    "Ваши изменённые системные файлы оставлены после обновления ": "Your modified system files were kept after the update ",
+    "Кастомизация включена: при следующем обновлении ваши системные файлы останутся в работе.": "Customization is on: your system files will stay in use on the next update.",
+    "Кастомизация выключена: обновление применится автоматически, изменённые системные файлы будут сохранены в резерв.": "Customization is off: the update is applied automatically and modified system files are kept in reserve."
   }
 }

@@ -808,7 +808,7 @@ function paintStateGuard(status) {
   stateGuardPreserve.checked = status?.preserveCustomizations === true;
   const record = status?.record;
   if (!record) {
-    stateGuardSummary.textContent = 'Сохранённых пользовательских версий файлов пока нет.';
+    stateGuardSummary.textContent = 'Сохранённых пользовательских версий системных файлов пока нет.';
     stateGuardRestore.hidden = true;
     stateGuardMessage.textContent = '';
     return;
@@ -816,13 +816,13 @@ function paintStateGuard(status) {
   const files = Array.isArray(record.files) ? record.files : [];
   const versions = 'v' + record.from + ' → v' + record.to;
   if (record.applied && record.backup) {
-    stateGuardSummary.textContent = 'Сохранена ваша версия файлов (' + versions + '): ' + files.join(', ');
+    stateGuardSummary.textContent = 'Сохранена ваша версия системных файлов (' + versions + '): ' + files.join(', ');
     stateGuardRestore.hidden = !files.length;
   } else if (record.preserved) {
-    stateGuardSummary.textContent = 'Ваши изменённые файлы сохранены при обновлении (' + versions + ').';
+    stateGuardSummary.textContent = 'Ваши изменённые системные файлы оставлены после обновления (' + versions + ').';
     stateGuardRestore.hidden = true;
   } else {
-    stateGuardSummary.textContent = 'Сохранённых пользовательских версий файлов пока нет.';
+    stateGuardSummary.textContent = 'Сохранённых пользовательских версий системных файлов пока нет.';
     stateGuardRestore.hidden = true;
   }
 }
@@ -839,8 +839,8 @@ stateGuardPreserve.addEventListener('change', async () => {
     return;
   }
   stateGuardMessage.textContent = wanted
-    ? 'Кастомизация включена: при следующем обновлении ваши файлы останутся.'
-    : 'Кастомизация выключена: обновление применится автоматически, изменённые файлы будут сохранены в резерв.';
+    ? 'Кастомизация включена: при следующем обновлении ваши системные файлы останутся в работе.'
+    : 'Кастомизация выключена: обновление применится автоматически, изменённые системные файлы будут сохранены в резерв.';
 });
 stateGuardRestore.addEventListener('click', async () => {
   stateGuardRestore.disabled = true;
