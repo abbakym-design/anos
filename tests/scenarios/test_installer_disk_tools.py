@@ -42,6 +42,24 @@ class ShrinkPlanTests(unittest.TestCase):
         self.assertGreaterEqual(freed, 12 * 1024 ** 3)
         self.assertGreaterEqual(new_count * 512, installer.MIN_INSTALL_BYTES)
 
+    def test_quick_install_disk_inventory_flags_mounted_disk(self):
+        old = installer.lsblk
+        installer.lsblk = lambda: {"blockdevices": [
+            {"name": "zzdisk", "path": "/dev/zzdisk", "type": "disk", "size": 20 * 1024**3,
+             "model": "TestDisk", "children": [
+                 {"name": "zzdisk1", "path": "/dev/zzdisk1", "type": "part", "mountpoints": [None]},
+                 {"name": "zzdisk2", "path": "/dev/zzdisk2", "type": "part", "mountpoints": ["/data"]},
+             ]},
+        ]}
+        try:
+            items = installer.all_disks()
+        finally:
+            installer.lsblk = old
+        self.assertEqual(len(items), 1)
+        self.assertTrue(items[0]["mounted"])
+        self.assertEqual(items[0]["path"], "/dev/zzdisk")
+
+
 
 if __name__ == "__main__":
     unittest.main()

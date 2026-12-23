@@ -513,6 +513,106 @@ def choose_target(items):
             say("Invalid selection.")
 
 
+def all_disks():
+    """Whole disks that are not the live installer medium, with mount state."""
+    data = lsblk()
+    live = set()
+    try:
+        for line in Path("/proc/mounts").read_text().splitlines():
+            device = line.split()[0]
+            if line.split()[1] in ("/", "/run/anos-firmware"):
+                live.add(Path(device).resolve().name)
+    except OSError:
+        pass
+    result = []
+    for disk in data.get("blockdevices", []):
+        if disk.get("type") != "disk":
+            continue
+        descendants = list(_walk_blockdevices([disk]))
+        if any((dev.get("name") or "") in live for dev, _ in descendants):
+            continue
+        mounted = any(part.get("mountpoints") and any(part["mountpoints"])
+                      for part, _ in descendants)
+        result.append({
+            "path": disk.get("path") or ("/dev/" + disk.get("name", "")),
+            "name": disk.get("name", ""), "size": disk.get("size", 0),
+            "model": disk.get("model") or "", "mounted": mounted,
+            "children": descendants,
+        })
+    return result
+
+
+def choose_quick_disk():
+    items = all_disks()
+    say("Quick install — choose a whole disk. ALL partitions and data on it will be erased.")
+    for i, item in enumerate(items, 1):
+        say("  %d) %s  %s  %s%s" % (i, item["path"], gib(item["size"]),
+                                    item["model"] or "-",
+                                    "  [mounted]" if item["mounted"] else ""))
+    if not items:
+        say("No usable disk found.")
+        return None
+    while True:
+        answer = ask("Select disk number (empty = back)", "")
+        if not answer:
+            return None
+        try:
+            return items[int(answer) - 1]
+        except (ValueError, IndexError):
+            say("Invalid selection.")
+
+
+def quick_install():
+    """Erase one whole disk, create GPT ESP + carrier, then reuse install()."""
+    chosen = choose_quick_disk()
+    if not chosen:
+        return 1
+    if chosen["mounted"]:
+        say("This disk has mounted partitions. Unmount them and retry.")
+        return 1
+    if int(chosen.get("size") or 0) < MIN_INSTALL_BYTES + 1024 ** 3:
+        say("Disk is too small for ANOS (need at least 11 GiB).")
+        return 1
+    say()
+    say("WARNING: the ENTIRE disk %s (%s) will be erased: all partitions and data."
+        % (chosen["path"], gib(chosen["size"])))
+    if ask("Type ERASE to continue").upper() != "ERASE":
+        say("Cancelled. Nothing changed.")
+        return 1
+    pin = read_pin()
+    key = read_key()
+    diskpath = chosen["path"]
+    say("Creating GPT, ANOS ESP (512 MiB) and ANOS carrier ...")
+    wipefs = shutil.which("wipefs")
+    if wipefs:
+        subprocess.run([wipefs, "-a", diskpath], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    run("/usr/sbin/parted", "-s", diskpath, "mklabel", "gpt",
+        "mkpart", "ANOS_ESP", "fat32", "1MiB", "513MiB", "set", "1", "esp", "on",
+        "mkpart", "ANOS", "ext4", "513MiB", "100%")
+    subprocess.run(["/usr/sbin/partprobe", diskpath], stdout=subprocess.DEVNULL,
+                   stderr=subprocess.DEVNULL)
+    subprocess.run(["udevadm", "settle", "--timeout=20"], timeout=25,
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(1)
+    data = lsblk()
+    disk = next((d for d in data.get("blockdevices", []) if d.get("path") == diskpath), None)
+    if not disk:
+        say("Disk disappeared after partitioning.")
+        return 1
+    parts = sorted([d for d, _ in _walk_blockdevices([disk]) if d.get("type") == "part"],
+                   key=lambda d: d.get("name", ""))
+    if len(parts) < 2:
+        say("Partitioning failed.")
+        return 1
+    esp, carrier = parts[0], parts[1]
+    run("/usr/sbin/mkfs.vfat", "-F", "32", "-n", "ANOSESP", esp["path"])
+    target = dict(carrier)
+    target["model"] = chosen.get("model") or ""
+    target.setdefault("fstype", "ext4")
+    say("Quick install target: %s; ESP: %s" % (target["path"], esp["path"]))
+    return install(target, pin, key)
+
+
 def confirm(target):
     say()
     say("WARNING: %s will be formatted to ext4." % target["path"])
@@ -787,6 +887,9 @@ def main():
     say("ANOS installer — English wizard")
     say("UEFI x86-64 computer; the screen is a text console.")
     assemble_raids()
+    mode = ask("Install mode: 1 = Quick install (whole disk, erases it), 2 = Advanced (select partition)", "1")
+    if mode.strip() == "1":
+        return quick_install()
     diagnosed = False
     while True:
         items = targets()
