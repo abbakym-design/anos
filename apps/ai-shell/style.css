@@ -149,3 +149,9 @@ body.web-fullscreen #web-toolbar { display: block; }
 body.web-fullscreen #web-toolbar .split-control { display: none; }
 
 #wb-text { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 50vh; overflow: auto; margin: 8px 0 8px; padding: 10px; border-radius: 7px; background: #f1f5f9; font-size: .9rem; }
+
+#advanced-settings { margin: 16px 0 8px; padding: 10px 14px; border: 1px solid #94a3b8; border-radius: 8px; }
+#advanced-settings summary { cursor: pointer; font-weight: 700; }
+#advanced-settings[open] summary { margin-bottom: 8px; }
+#advanced-settings .check-line { display: flex; align-items: flex-start; gap: 8px; }
+#advanced-settings .check-line input { width: auto; margin-top: 4px; flex: 0 0 auto; }

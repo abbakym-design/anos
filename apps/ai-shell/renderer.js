@@ -800,6 +800,59 @@ byId('ui-language').addEventListener('change', async event => {
   if (!result || result.error) { setupMessage.textContent = result?.error || 'Не удалось изменить язык.'; return; }
   window.location.reload();
 });
+const stateGuardSummary = byId('state-guard-summary');
+const stateGuardPreserve = byId('state-guard-preserve');
+const stateGuardMessage = byId('state-guard-message');
+const stateGuardRestore = byId('state-guard-restore');
+function paintStateGuard(status) {
+  stateGuardPreserve.checked = status?.preserveCustomizations === true;
+  const record = status?.record;
+  if (!record) {
+    stateGuardSummary.textContent = 'Сохранённых пользовательских версий файлов пока нет.';
+    stateGuardRestore.hidden = true;
+    stateGuardMessage.textContent = '';
+    return;
+  }
+  const files = Array.isArray(record.files) ? record.files : [];
+  const versions = 'v' + record.from + ' → v' + record.to;
+  if (record.applied && record.backup) {
+    stateGuardSummary.textContent = 'Сохранена ваша версия файлов (' + versions + '): ' + files.join(', ');
+    stateGuardRestore.hidden = !files.length;
+  } else if (record.preserved) {
+    stateGuardSummary.textContent = 'Ваши изменённые файлы сохранены при обновлении (' + versions + ').';
+    stateGuardRestore.hidden = true;
+  } else {
+    stateGuardSummary.textContent = 'Сохранённых пользовательских версий файлов пока нет.';
+    stateGuardRestore.hidden = true;
+  }
+}
+async function refreshStateGuard() {
+  if (typeof window.shell.stateGuardStatus !== 'function') return;
+  try { paintStateGuard(await window.shell.stateGuardStatus()); } catch {}
+}
+stateGuardPreserve.addEventListener('change', async () => {
+  const wanted = stateGuardPreserve.checked;
+  const result = await window.shell.setStateGuardPolicy(wanted).catch(() => null);
+  if (!result || result.error) {
+    stateGuardPreserve.checked = !wanted;
+    stateGuardMessage.textContent = 'Не удалось изменить настройку кастомизации.';
+    return;
+  }
+  stateGuardMessage.textContent = wanted
+    ? 'Кастомизация включена: при следующем обновлении ваши файлы останутся.'
+    : 'Кастомизация выключена: обновление применится автоматически, изменённые файлы будут сохранены в резерв.';
+});
+stateGuardRestore.addEventListener('click', async () => {
+  stateGuardRestore.disabled = true;
+  const result = await window.shell.restoreStateGuard().catch(() => null);
+  if (!result || result.error) {
+    stateGuardMessage.textContent = result?.error || 'Не удалось восстановить мою версию.';
+  } else {
+    stateGuardMessage.textContent = 'Файлы восстановлены. Перезагрузите ANOS.';
+    stateGuardPreserve.checked = true;
+  }
+  stateGuardRestore.disabled = false;
+});
 settings.addEventListener('click', () => {
   keepSettings();
   displaySetup(setup.hidden);
@@ -833,6 +886,7 @@ usageButton.addEventListener('click', async () => {
 
 displaySetup(true);
 void loadUiLocale();
+void refreshStateGuard();
 window.shell.videoStatus().then(result => {
     byId('video-status').textContent = result?.status === 'hardware'
       ? 'Видео H.264 · аппаратное ускорение работает'

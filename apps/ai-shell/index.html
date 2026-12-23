@@ -100,6 +100,15 @@
         <select id="ui-language"></select>
       </section>
     </div>
+    <details id="advanced-settings">
+      <summary>Расширенные настройки</summary>
+      <h3>Защита пользовательских файлов</h3>
+      <p id="state-guard-summary">Сохранённых пользовательских версий файлов пока нет.</p>
+      <label class="check-line"><input id="state-guard-preserve" type="checkbox"> Сохранять мои изменённые файлы при обновлении (кастомизация)</label>
+      <p>По умолчанию обновление идёт автоматически: новые файлы системы применяются, а ваши изменённые версии сохраняются в резерве.</p>
+      <p id="state-guard-message" role="status"></p>
+      <button id="state-guard-restore" type="button" hidden>Восстановить мою версию</button>
+    </details>
     <p id="connection-status" role="status">Проверка подключения…</p>
     <div class="actions">
       <button id="refresh" type="button">Проверить подключение</button>

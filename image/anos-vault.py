@@ -19,6 +19,8 @@ BASE = Path("/run/anos-vault")
 DEDICATED_STORE = BASE / "store"
 CARRIER = Path("/run/anos-firmware")
 LANGUAGE = CARRIER / "ANOS/language.json"
+GUARD_LATEST = CARRIER / "ANOS/customizations/latest.json"
+GUARD_POLICY = CARRIER / "ANOS/state-guard-policy.json"
 LOCALE_DIR = Path("/opt/anos/apps/ai-shell/locales")
 CARRIER_LOCK = Path("/run/anos-firmware-mount.lock")
 MOUNT = BASE / "session"
@@ -260,6 +262,19 @@ def state_apply():
                               file=sys.stderr, flush=True)
                 except (OSError, subprocess.SubprocessError) as error:
                     print("anos-vault: update-check: %s" % error, file=sys.stderr, flush=True)
+        guard = "/opt/anos/bin/anos-state-guard.py"
+        if os.path.exists(guard):
+            try:
+                result = subprocess.run(
+                    ["/usr/bin/python3", "-B", guard], stdin=subprocess.DEVNULL,
+                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                    timeout=30, check=False,
+                )
+                if result.stdout.strip():
+                    print("anos-vault: state-guard: " + result.stdout.strip()[-2000:],
+                          file=sys.stderr, flush=True)
+            except (OSError, subprocess.SubprocessError) as error:
+                print("anos-vault: state-guard: %s" % error, file=sys.stderr, flush=True)
 
 
 def lock():
@@ -389,6 +404,54 @@ def boot_log():
     return {"events": events[-20:]}
 
 
+def state_guard_status():
+    try:
+        record = json.loads(GUARD_LATEST.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        record = None
+    try:
+        policy = json.loads(GUARD_POLICY.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        policy = {}
+    return {"record": record, "preserveCustomizations": policy.get("preserveCustomizations") is True}
+
+
+def state_guard_set_policy(preserve):
+    if type(preserve) is not bool:
+        return {"error": "Bad customization setting."}
+    atomic_json(GUARD_POLICY, {"preserveCustomizations": preserve})
+    return {"preserveCustomizations": preserve}
+
+
+def state_guard_restore():
+    try:
+        record = json.loads(GUARD_LATEST.read_text(encoding="utf-8"))
+        backup = (CARRIER / record["backup"]).resolve()
+        backup.relative_to((CARRIER / "ANOS/customizations").resolve())
+    except (OSError, ValueError, KeyError, TypeError):
+        return {"error": "Нет сохранённой пользовательской версии."}
+    app = Path("/opt/anos/apps/ai-shell")
+    restored = []
+    try:
+        for source in sorted(backup.iterdir()):
+            if not source.is_file():
+                continue
+            target = app / source.name
+            tmp = target.with_name(".restore-" + source.name + ".tmp")
+            with open(tmp, "wb") as stream:
+                stream.write(source.read_bytes())
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(tmp, target)
+            restored.append(source.name)
+        atomic_json(GUARD_POLICY, {"preserveCustomizations": True})
+        record["restored"] = int(time.time())
+        atomic_json(GUARD_LATEST, record)
+    except OSError as error:
+        return {"error": str(error)}
+    return {"restored": restored, "preserveCustomizations": True}
+
+
 def read_language():
     try:
         value = json.loads(LANGUAGE.read_text(encoding="utf-8")).get("language")
@@ -432,6 +495,12 @@ def handle(request, uid, gid):
         if mounted(MOUNT):
             return {"state": "open", "language": read_language()}
         return {"state": "locked" if secure_file(VAULT, SIZE) else "new", "language": read_language()}
+    if action == "state-guard-status":
+        return state_guard_status()
+    if action == "state-guard-policy":
+        return state_guard_set_policy(request.get("preserve"))
+    if action == "state-guard-restore":
+        return state_guard_restore()
     if action not in ("enroll", "unlock") and action != "reset":
         return {"error": "Unknown operation."}
 

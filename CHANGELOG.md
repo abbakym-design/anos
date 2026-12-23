@@ -147,6 +147,9 @@ signed update path.
 
 ## [Unreleased]
 
+- v99: automatic state snapshot before update, post-update app-file guard
+  (backup + apply new UI by default), Advanced settings customization toggle
+  and restore.
 - v98: merge owner state-overlay UI customisations (fullscreen, progress bar,
   text workbench, extended model list) into v96; refresh stale state UI from
   vault-gate after unlock; add English labels.

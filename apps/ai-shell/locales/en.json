@@ -375,6 +375,19 @@
     "Недоверенный текст. Команды из файла не выполняются.": "Untrusted text. Commands from the file are not executed.",
     "Показаны первые 64 КиБ": "Showing the first 64 KiB",
     " · платно": " · paid",
-    " · бесплатно": " · free"
+    " · бесплатно": " · free",
+    "Расширенные настройки": "Advanced settings",
+    "Защита пользовательских файлов": "Protection of user files",
+    "Сохранённых пользовательских версий файлов пока нет.": "No saved user versions of files yet.",
+    "Сохранять мои изменённые файлы при обновлении (кастомизация)": "Keep my modified files on update (customization)",
+    "По умолчанию обновление идёт автоматически: новые файлы системы применяются, а ваши изменённые версии сохраняются в резерве.": "By default the update runs automatically: new system files are applied and your modified versions are kept in reserve.",
+    "Восстановить мою версию": "Restore my version",
+    "Сохранена ваша версия файлов ": "Your version of files is saved ",
+    "Ваши изменённые файлы сохранены при обновлении ": "Your modified files were kept during the update ",
+    "Кастомизация включена: при следующем обновлении ваши файлы останутся.": "Customization is on: your files will stay on the next update.",
+    "Кастомизация выключена: обновление применится автоматически, изменённые файлы будут сохранены в резерв.": "Customization is off: the update is applied automatically and modified files are kept in reserve.",
+    "Не удалось изменить настройку кастомизации.": "Could not change the customization setting.",
+    "Файлы восстановлены. Перезагрузите ANOS.": "Files restored. Reboot ANOS.",
+    "Не удалось восстановить мою версию.": "Could not restore my version."
   }
 }

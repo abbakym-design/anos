@@ -15,11 +15,11 @@ app.setPath('userData', profile);
 app.setPath('sessionData', profile);
 
 const uiRefreshFiles = ['index.html', 'main.cjs', 'preload.cjs', 'provider.cjs', 'renderer.js', 'style.css', 'workbench-renderer.js', 'workbench.cjs'];
-const uiRefreshDir = join(process.env.RUNTIME_DIRECTORY || profile, 'ui-v98');
+const uiRefreshDir = join(process.env.RUNTIME_DIRECTORY || profile, 'ui-root');
 let haveRootUi = false;
-// Before unlock the state overlay is not mounted: /opt is the fresh root (v98).
-// Snapshot its UI now, because after unlock an older state-overlay copy of
-// ai-shell may cover it.  Copied back through root after a successful unlock.
+// Before unlock the state overlay is not mounted: /opt is the fresh root.
+// Snapshot its UI now, because after unlock a state-overlay copy of ai-shell
+// may cover it.  Used by the state guard and the legacy v95 refresh.
 try {
   if (readFileSync(join(__dirname, 'index.html'), 'utf8').includes('ui-language')) {
     mkdirSync(uiRefreshDir, { recursive: true, mode: 0o700 });

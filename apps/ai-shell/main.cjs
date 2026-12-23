@@ -578,6 +578,9 @@ app.whenReady().then(async () => {
     if (answer.error) return answer;
     return { language: answer.language || language };
   });
+  setupHandler('state-guard-status', async () => vaultControlRequest({ action: 'state-guard-status' }));
+  setupHandler('state-guard-policy', async preserve => vaultControlRequest({ action: 'state-guard-policy', preserve }));
+  setupHandler('state-guard-restore', async () => vaultControlRequest({ action: 'state-guard-restore' }));
   setupHandler('setup:provider', setProvider);
   setupHandler('setup:provider-status', providerStatus);
   setupHandler('setup:import-provider', async () => {
