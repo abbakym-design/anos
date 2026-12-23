@@ -31,3 +31,10 @@
   Workbench / Journal / Connection, "AI Shell" hints, Send/Stop/Canvas/Usage,
   English update/pin strings; default language file is absent → en.
 - S5 после выпуска пока не в сети (ping fail); ожидаем установку v95.
+
+## QEMU visual check языка ru
+
+- На тестовом candidate v95 (новая PIN-страница без сети/логов) с
+  `/ANOS/language.json` = `{"language":"ru"}` PIN-гейт отображается
+  по-русски: «Сейф сессий», «Введите PIN…», «Открыть Сейф», «Забыли PIN?».
+- Значит выбор языка доступен до разблокировки и работает на новом gate.
