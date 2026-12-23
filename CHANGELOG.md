@@ -147,6 +147,9 @@ signed update path.
 
 ## [Unreleased]
 
+- v100: any-version update via full `root.ext4.zst` fallback; v99→v100 bridge
+  from VDS source (v100 has no incompatible delta); publish zstd full root;
+  clarify settings wording.
 - v99: automatic state snapshot before update, post-update app-file guard
   (backup + apply new UI by default), Advanced settings customization toggle
   and restore.
