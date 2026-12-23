@@ -10,14 +10,13 @@ python3 lab/update_gate.py "$VER" --channel "$CHANNEL"
 TOK=$(cat .secrets/github-token)
 REPO=abbakym-design/anos
 API="https://api.github.com/repos/$REPO"
-assets=(manifest.json manifest.sig vmlinuz initrd.img root.ext4.zst)
-[ -f "$PKG/root.delta.gz" ] && assets+=(root.delta.gz)
-for f in "${assets[@]}"; do test -f "$PKG/$f"; done
 # Compressed complete root is the fallback for a device that skipped releases.
 if [ ! -f "$PKG/root.ext4.zst" ]; then
   zstd -19 -T0 -q -f -o "$PKG/root.ext4.zst" "$PKG/root.ext4"
 fi
-test -f "$PKG/root.ext4.zst"
+assets=(manifest.json manifest.sig vmlinuz initrd.img root.ext4.zst)
+[ -f "$PKG/root.delta.gz" ] && assets+=(root.delta.gz)
+for f in "${assets[@]}"; do test -f "$PKG/$f"; done
 code=$(curl -sS --max-time 30 -o /tmp/gh-rel.json -w '%{http_code}' -H "Authorization: Bearer $TOK" -H 'Accept: application/vnd.github+json' "$API/releases/tags/$TAG")
 if [ "$code" = 404 ]; then
   curl -sS --max-time 30 -X POST -H "Authorization: Bearer $TOK" -H 'Accept: application/vnd.github+json' -H 'Content-Type: application/json' \
