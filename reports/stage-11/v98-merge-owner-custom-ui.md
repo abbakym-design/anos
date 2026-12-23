@@ -24,3 +24,11 @@ provider.cjs, renderer.js, style.css, workbench-renderer.js, workbench.cjs.
 
 Следующий шаг после подтверждения: проверить выбор языка/импорт VPN на S5
 и закрыть этап.
+
+## Выпуск
+
+- Smoke 51289114216 (HEAD 8ddda4f2) success; gate PASS canary+stable.
+- canary и stable опубликованы, стабильный manifest 9c3dc93f…, все 5 ассетов 201.
+- Ожидает S5: установить v98, PIN. vault-gate после unlock перезапишет
+  state-overlay ui файлами v98; English UI + Interface language + встроенный
+  USB-выбор должны появиться в этом же запуске.
