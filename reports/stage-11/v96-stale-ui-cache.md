@@ -14,3 +14,13 @@
 - v96 production manifest 28f0097c….
 - Требуется: smoke, gate, canary→stable и проверка на S5 (English UI,
   выбор языка, встроенный USB-список).
+
+## Выпуск
+
+- Smoke run 51276138561 (HEAD f553fbd2) — success; gate PASS canary и stable.
+- canary v96 опубликован. Первая stable-попытка оборвалась таймаутом GitHub
+  upload после manifest/sig; повторный `publish-update-github.sh 96` прошёл
+  полностью (все 5 ассетов 201, manifest served 200).
+- Ожидает проверки на S5: после установки v96 основной UI должен стать
+  English, появится «Interface language», а «Импорт с USB» — внутренний
+  список файлов.
