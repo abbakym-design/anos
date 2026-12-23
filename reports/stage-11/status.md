@@ -115,3 +115,8 @@ systemd-boot → vault → complete. gen 297992ff…, root 1492f85c….
 23.12: v95 выпущен (smoke 51266199668 success, gate PASS, stable manifest 3b4efa6b…). Ожидает проверки на S5: язык en/ru + USB-импорт.
 
 23.12: v96 (clear Electron code caches at startup) выпущен: smoke 51276138561 success, gate PASS; stable publish retry после upload timeout — 201. S5: устранит старый renderer из кэша? проверить.
+
+23.12 (v98): **S5 подтвердила** объединённый UI после слияния доработок
+владельца из state-слоя с v96: English по умолчанию, Interface language,
+встроенный USB-импорт; fullscreen, прогресс-бар, .txt-Верстак и расширенный
+каталог моделей сохранены. Владелец: «Все заработало!».

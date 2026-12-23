@@ -32,3 +32,9 @@ provider.cjs, renderer.js, style.css, workbench-renderer.js, workbench.cjs.
 - Ожидает S5: установить v98, PIN. vault-gate после unlock перезапишет
   state-overlay ui файлами v98; English UI + Interface language + встроенный
   USB-выбор должны появиться в этом же запуске.
+
+## Подтверждение S5 (23.12.2026)
+
+Владелец после установки v98: «Все заработало!» — новый English UI
+загрузился, state-overlay ai-shell заменён объединёнными файлами v98,
+выбор языка и встроенный USB-импорт доступны. Цель этапа подтверждена на S5.
