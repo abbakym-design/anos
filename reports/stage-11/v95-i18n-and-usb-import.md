@@ -15,3 +15,12 @@
   включают locales и vault-preload.
 - Требуется: smoke workflow, gate, canary→stable, установка v95 на S5,
   проверить переключение языка и импорт VPN/ключа с флешки.
+
+## Выпуск
+
+- QEMU smoke run 51266199668 (HEAD b9c1d44) — success.
+- Gate PASS canary + stable; v95 published in `anos-updates-canary` and
+  `anos-updates`. Manifest sha 3b4efa6b….
+- Осталось проверить на S5: установка v95; селектор Interface language
+  (default English → Russian); импорт VPN и OpenCode-ключа с USB через
+  новый список. После проверки закрыть цель.
