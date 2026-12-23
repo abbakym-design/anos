@@ -147,6 +147,8 @@ signed update path.
 
 ## [Unreleased]
 
+- v97: one-shot boot unit moves a stale state-overlay copy of the AI Shell UI
+  out of the way after vault unlock so the new root generation's UI loads.
 - v96: clear Chromium code caches at startup so a persistent vault Electron
   profile cannot keep running the previous generation's renderer.
 - v95: system-wide interface language (English by default, Russian selectable,

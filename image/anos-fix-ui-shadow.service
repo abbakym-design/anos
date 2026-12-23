@@ -1,0 +1,8 @@
+[Unit]
+Description=Move a stale state-overlay AI Shell UI out of the way once
+Requires=anos-vault.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/anos/bin/anos-fix-ui-shadow.sh
+RemainAfterExit=yes

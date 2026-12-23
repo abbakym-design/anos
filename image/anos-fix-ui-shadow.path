@@ -1,0 +1,9 @@
+[Unit]
+Description=Wait for the unlocked ANOS session to repair a stale UI overlay
+
+[Path]
+PathExists=/run/anos-vault/session/data
+Unit=anos-fix-ui-shadow.service
+
+[Install]
+WantedBy=multi-user.target
