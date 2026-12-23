@@ -10,7 +10,9 @@ python3 lab/update_gate.py "$VER" --channel "$CHANNEL"
 TOK=$(cat .secrets/github-token)
 REPO=abbakym-design/anos
 API="https://api.github.com/repos/$REPO"
-for f in manifest.json manifest.sig vmlinuz initrd.img root.delta.gz; do test -f "$PKG/$f"; done
+assets=(manifest.json manifest.sig vmlinuz initrd.img root.ext4.zst)
+[ -f "$PKG/root.delta.gz" ] && assets+=(root.delta.gz)
+for f in "${assets[@]}"; do test -f "$PKG/$f"; done
 # Compressed complete root is the fallback for a device that skipped releases.
 if [ ! -f "$PKG/root.ext4.zst" ]; then
   zstd -19 -T0 -q -f -o "$PKG/root.ext4.zst" "$PKG/root.ext4"
@@ -27,7 +29,7 @@ fi
 RID=$(python3 -c 'import json;print(json.load(open("/tmp/gh-rel.json"))["id"])')
 python3 -c 'import json; d=json.load(open("/tmp/gh-rel.json")); print("\n".join(str(a["id"]) for a in d.get("assets",[])))' > /tmp/gh-asset-ids
 while read -r id; do [ -n "$id" ] || continue; curl -sS --max-time 30 -o /dev/null -X DELETE -H "Authorization: Bearer $TOK" "$API/releases/assets/$id"; done < /tmp/gh-asset-ids
-for f in manifest.json manifest.sig vmlinuz initrd.img root.delta.gz root.ext4.zst; do
+for f in "${assets[@]}"; do
   out=$(curl -sS --max-time 1800 --retry 3 --retry-delay 5 -o /tmp/gh-asset.json -w '%{http_code}' -X POST -H "Authorization: Bearer $TOK" \
     -H 'Content-Type: application/octet-stream' --data-binary "@$PKG/$f" \
     "https://uploads.github.com/repos/$REPO/releases/$RID/assets?name=$f")
