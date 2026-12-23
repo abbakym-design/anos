@@ -312,6 +312,8 @@ app.whenReady().then(async () => {
   const isSmoke = ['--smoke', '--agent-smoke', '--mcp-smoke', '--video-smoke'].some(flag => process.argv.includes(flag));
   let showCanvas = false;
   let showWorkbench = false;
+  let webFullscreen = false;
+  let webFullscreenTop = 46;
   let setupVisible = !isSmoke;
   const savedUi = readVaultState(vault, 'ui.json', {});
   let chatPercent = Number.isInteger(savedUi.chatPercent) && savedUi.chatPercent >= 30 && savedUi.chatPercent <= 60
@@ -392,7 +394,8 @@ app.whenReady().then(async () => {
   });
   function changeTabs(state) {
     if (win.isDestroyed()) return;
-    win.webContents.send('tabs:changed', { ...state, showCanvas, showWorkbench });
+    if (!state.tabs.length) webFullscreen = false;
+    win.webContents.send('tabs:changed', { ...state, showCanvas, showWorkbench, webFullscreen });
     layout();
     if (!restoringTabs && vault) {
       const list = webTabs.snapshot();
@@ -402,6 +405,11 @@ app.whenReady().then(async () => {
   }
   const layout = () => {
     const [width, height] = win.getContentSize();
+    if (webFullscreen && webTabs.state().tabs.length > 0 && !setupVisible && !showCanvas && !showWorkbench) {
+      const top = Math.max(0, Math.min(300, Math.round(webFullscreenTop)));
+      webTabs.layout({ x: 0, y: top, width, height: Math.max(1, height - top) }, true);
+      return;
+    }
     const chatWidth = Math.floor(width * chatPercent / 100);
     const bounds = { x: chatWidth, y: 0, width: width - chatWidth, height };
     webTabs.layout(bounds, !setupVisible && !showCanvas && !showWorkbench);
@@ -622,6 +630,13 @@ app.whenReady().then(async () => {
     writeVaultState(vault, 'ui.json', { chatPercent });
     layout();
   });
+  setupHandler('tabs:fullscreen', (visible, top) => {
+    const allowed = visible === true && webTabs.state().tabs.length > 0;
+    webFullscreen = allowed;
+    if (allowed && Number.isFinite(top)) webFullscreenTop = Math.max(0, Math.min(300, Math.round(top)));
+    if (allowed) { showCanvas = false; showWorkbench = false; }
+    changeTabs(webTabs.state());
+  });
   const savedDialogue = readVaultState(vault, 'dialogue.json', []);
   const history = Array.isArray(savedDialogue) ? savedDialogue.slice(-4) : [];
   let current;
@@ -735,7 +750,27 @@ app.whenReady().then(async () => {
   }
 
   function cancelOnEscape(event, input) {
-    if (input.type !== 'keyDown' || input.key !== 'Escape') return;
+    if (input.type !== 'keyDown') return;
+    const key = String(input.key || '').toLowerCase();
+    if ((input.control || input.meta) && input.shift && (key === 'w' || input.code === 'KeyW')) {
+      // Аварийное закрытие активного сайта: Ctrl+Shift+W.
+      event.preventDefault();
+      const state = webTabs.state();
+      if (state.active !== undefined) {
+        webTabs.close(state.active);
+      } else if (webFullscreen) {
+        webFullscreen = false;
+        changeTabs(state);
+      }
+      return;
+    }
+    if (input.key !== 'Escape') return;
+    if (webFullscreen) {
+      event.preventDefault();
+      webFullscreen = false;
+      changeTabs(webTabs.state());
+      return;
+    }
     if (voiceInput.isBusy) {
       event.preventDefault();
       voiceInput.cancel();

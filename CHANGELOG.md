@@ -147,6 +147,11 @@ signed update path.
 
 ## [Unreleased]
 
+- v98: merge owner state-overlay UI customisations (fullscreen, progress bar,
+  text workbench, extended model list) into v96; refresh stale state UI from
+  vault-gate after unlock; add English labels.
+- v97 (не выпущен, отменён): autoheal stale state-overlay UI.
+
 - v97: one-shot boot unit moves a stale state-overlay copy of the AI Shell UI
   out of the way after vault unlock so the new root generation's UI loads.
 - v96: clear Chromium code caches at startup so a persistent vault Electron

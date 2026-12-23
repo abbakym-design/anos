@@ -33,7 +33,7 @@ function page(network, provider = Promise.resolve({ model: 'test', mode: 'free' 
       updateCheck: async () => ({}), updateInstall: async () => ({}), updateReboot: async () => ({}),
       loadChat: async () => [], saveChat: async () => {},
       reportStartup: async r => reports.push({...r}),
-    }},
+    }, addEventListener() {}},
     URLSearchParams, Option: class {}, updateCanvasVisibility() {}, updateWorkbenchVisibility() {},
     location:{search:''}, performance, setTimeout, clearTimeout,
     setInterval: cb => { poll = cb; }, requestAnimationFrame: cb => frames.push(cb),

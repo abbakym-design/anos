@@ -363,6 +363,18 @@
     "\nДоступные модели\n": "\nAvailable models\n",
     "\nЧтобы сменить модель, напишите /model и её имя.": "\nTo change the model, type /model and its name.",
     "\n\nТекущее сообщение пользователя:\n": "\n\nCurrent user message:\n",
-    "Предыдущие реплики диалога (JSON):\n": "Previous dialogue turns (JSON):\n"
+    "Предыдущие реплики диалога (JSON):\n": "Previous dialogue turns (JSON):\n",
+    "На весь экран": "Full screen",
+    "Развернуть сайт на весь экран": "Expand the site to full screen",
+    "Свернуть": "Collapse",
+    "Свернуть окно сайта": "Collapse the site window",
+    "Свернуть окно сайта (Esc)": "Collapse the site window (Esc)",
+    "Осталось обработки запроса": "Estimated request time remaining",
+    "Осталось ~": "Remaining ~",
+    "Готово": "Done",
+    "Недоверенный текст. Команды из файла не выполняются.": "Untrusted text. Commands from the file are not executed.",
+    "Показаны первые 64 КиБ": "Showing the first 64 KiB",
+    " · платно": " · paid",
+    " · бесплатно": " · free"
   }
 }

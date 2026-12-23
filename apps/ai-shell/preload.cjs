@@ -72,6 +72,7 @@ contextBridge.exposeInMainWorld('shell', {
   reloadTab: () => ipcRenderer.invoke('tabs:reload'),
   tabNavState: () => ipcRenderer.invoke('tabs:navstate'),
   resizeChat: width => ipcRenderer.invoke('tabs:width', width),
+  setWebFullscreen: (visible, top) => ipcRenderer.invoke('tabs:fullscreen', visible, top),
   recordVoice: language => ipcRenderer.invoke('voice:record', language),
   cancelVoice: () => ipcRenderer.invoke('voice:cancel'),
   onVoiceStatus: listener => ipcRenderer.on('voice:status', (_event, data) => listener(data)),

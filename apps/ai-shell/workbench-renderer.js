@@ -98,6 +98,9 @@ window.shell.onWorkbench(state => {
   wb('prepare').textContent = preparations[kind] || 'Подготовить выбранное';
   wb('output').hidden = !state.result;
   wb('pdf-note').hidden = !state.result?.untrustedDocument;
+  wb('text-note').hidden = state.result?.untrustedText !== true;
+  wb('text').hidden = typeof state.result?.text !== 'string';
+  wb('text').textContent = typeof state.result?.text === 'string' ? state.result.text : '';
   wb('publish').disabled = !!state.busy;
   wb('discard').disabled = !!state.busy;
   wb('uploaded').hidden = !state.uploaded.length;
@@ -112,6 +115,7 @@ window.shell.onWorkbench(state => {
   if (Number.isInteger(photos)) facts.push('Фото ' + photos, 'Точных копий ' + duplicates.length);
   if (Number.isInteger(clips)) facts.push('Клипов ' + clips, audio ? 'со звуком' : 'без звука');
   if (Number.isInteger(pages)) facts.push('Страниц ' + pages);
+  if (state.result.textTruncated) facts.push('Показаны первые 64 КиБ');
   wb('details').textContent = facts.join(' · ');
   wb('duplicates').replaceChildren(...(duplicates || []).map(copy => {
     const line = document.createElement('li');

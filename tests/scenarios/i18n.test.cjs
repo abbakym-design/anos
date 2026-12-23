@@ -28,3 +28,14 @@ test('the renderer loads locales and the gate asks the vault for the chosen lang
   assert.match(renderer, /closest\('#transcript'\)/);
   assert.match(gate, /window\.vault\.locale\(\)/);
 });
+
+test('owner v94 customisations merged after v96 have English labels', () => {
+  const en = read('en');
+  assert.equal(en.strings['На весь экран'], 'Full screen');
+  assert.equal(en.strings['Готово'], 'Done');
+  assert.equal(en.strings[' · платно'], ' · paid');
+  const renderer = readFileSync(join(__dirname, '../../apps/ai-shell/renderer.js'), 'utf8');
+  const provider = readFileSync(join(__dirname, '../../apps/ai-shell/provider.cjs'), 'utf8');
+  assert.match(renderer, /translateUiText\(fullscreen \? 'Свернуть'/);
+  assert.match(provider, /opencode\/deepseek-v4\.1-flash-fast/);
+});

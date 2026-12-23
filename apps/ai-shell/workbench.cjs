@@ -301,7 +301,11 @@ function createWorkbench(root, runtime, changed, vault) {
       const magic = extension === '.pdf' ? bytes.subarray(0, 5).toString() === '%PDF-' :
         extension === '.mp4' ? bytes.subarray(4, 8).toString() === 'ftyp' :
           ['.jpg', '.jpeg'].includes(extension) && bytes[0] === 255 && bytes[1] === 216;
-      if (!magic || !bytes.length || bytes.length > 16 * 1024 * 1024) {
+      let text;
+      if (extension === '.txt' && bytes.length && bytes.length <= 16 * 1024 * 1024 && !bytes.includes(0)) {
+        try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { text = undefined; }
+      }
+      if ((!magic && text === undefined) || !bytes.length || bytes.length > 16 * 1024 * 1024) {
         throw new Error('Файл недоступен или имеет неподдерживаемый формат.');
       }
       clearResult();
@@ -309,8 +313,14 @@ function createWorkbench(root, runtime, changed, vault) {
       try {
         writeFileSync(join(dir, 'result' + extension), bytes, { mode: 0o600, flag: 'wx' });
         const sha256 = createHash('sha256').update(bytes).digest('hex');
+        const details = { size: bytes.length, sha256, extension, files: 1, sourceLabel: label };
+        if (text !== undefined) {
+          details.untrustedText = true;
+          details.text = text.slice(0, 64 * 1024);
+          details.textTruncated = text.length > 64 * 1024;
+        }
         result = { dir, name: 'ANOS-' + source + '-' + randomUUID().slice(0, 12) + extension,
-          details: markPDF({ size: bytes.length, sha256, extension, files: 1, sourceLabel: label }) };
+          details: markPDF(details) };
         expiry = setTimeout(discard, 30 * 60 * 1000).unref();
         status = 'Файл готов на Верстаке.';
       } finally { if (!result) rmSync(dir, { recursive: true, force: true }); }

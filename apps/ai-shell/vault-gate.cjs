@@ -2,7 +2,8 @@
 
 const { app, BrowserWindow, ipcMain } = require('electron');
 const { connect } = require('node:net');
-const { mkdtempSync, readFileSync, rmSync, writeFileSync } = require('node:fs');
+const { execFile } = require('node:child_process');
+const { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } = require('node:fs');
 const { uptime, userInfo } = require('node:os');
 const { join } = require('node:path');
 const { pathToFileURL } = require('node:url');
@@ -12,6 +13,28 @@ const profile = mkdtempSync(join(process.env.RUNTIME_DIRECTORY, 'vault-gate-'));
 const page = pathToFileURL(join(__dirname, 'vault-gate.html')).href;
 app.setPath('userData', profile);
 app.setPath('sessionData', profile);
+
+const uiRefreshFiles = ['index.html', 'main.cjs', 'preload.cjs', 'provider.cjs', 'renderer.js', 'style.css', 'workbench-renderer.js', 'workbench.cjs'];
+const uiRefreshDir = join(process.env.RUNTIME_DIRECTORY || profile, 'ui-v98');
+let haveRootUi = false;
+// Before unlock the state overlay is not mounted: /opt is the fresh root (v98).
+// Snapshot its UI now, because after unlock an older state-overlay copy of
+// ai-shell may cover it.  Copied back through root after a successful unlock.
+try {
+  if (readFileSync(join(__dirname, 'index.html'), 'utf8').includes('ui-language')) {
+    mkdirSync(uiRefreshDir, { recursive: true, mode: 0o700 });
+    for (const name of uiRefreshFiles) copyFileSync(join(__dirname, name), join(uiRefreshDir, name));
+    haveRootUi = true;
+  }
+} catch {}
+function refreshStateUi() {
+  return new Promise(resolve => {
+    try {
+      const command = "cp -f '" + uiRefreshDir.replace(/'/g, "'\\''") + "'/* /opt/anos/apps/ai-shell/ && sync";
+      execFile('/usr/local/bin/anos-root', ['--timeout', '10', command], { timeout: 12000 }, () => resolve());
+    } catch { resolve(); }
+  });
+}
 
 function request(payload) {
   return new Promise((resolve, reject) => {
@@ -109,7 +132,12 @@ app.whenReady().then(async () => {
     busy = true;
     try {
       const result = await request(payload);
-      if (result.state === 'open') app.exit(0);
+      if (result.state === 'open') {
+        if (haveRootUi && !readFileSync(join(__dirname, 'index.html'), 'utf8').includes('ui-language')) {
+          await refreshStateUi();
+        }
+        app.exit(0);
+      }
       return result;
     } catch {
       return { error: 'The vault service is not responding. Please try again.' };

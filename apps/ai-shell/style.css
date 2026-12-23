@@ -137,3 +137,15 @@ dialog h2 { margin: 0 0 16px; }
 #usb-files { padding-left: 18px; }
 #usb-files li { margin-bottom: 6px; }
 #usb-files button { text-align: left; overflow-wrap: anywhere; }
+
+#request-progress { display: flex; align-items: center; gap: 10px; margin: 2px 0 4px; }
+#request-progress-track { flex: 1 1 auto; height: 8px; min-width: 100px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+#request-progress-fill { width: 0%; height: 100%; border-radius: inherit; background: #2563eb; transition: width .2s linear; }
+#request-progress-text { flex: 0 0 auto; min-width: 8.5em; text-align: right; color: #475569; font-size: .9rem; }
+
+body.web-fullscreen .chat { width: 100%; height: auto; padding: 8px 14px; gap: 0; }
+body.web-fullscreen .chat > :not(#web-toolbar) { display: none !important; }
+body.web-fullscreen #web-toolbar { display: block; }
+body.web-fullscreen #web-toolbar .split-control { display: none; }
+
+#wb-text { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 50vh; overflow: auto; margin: 8px 0 8px; padding: 10px; border-radius: 7px; background: #f1f5f9; font-size: .9rem; }

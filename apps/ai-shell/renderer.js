@@ -79,6 +79,10 @@ const form = document.querySelector('form');
 const prompt = document.querySelector('#prompt');
 const stop = document.querySelector('#stop');
 const status = document.querySelector('#status');
+const requestProgress = document.querySelector('#request-progress');
+const requestProgressTrack = document.querySelector('#request-progress-track');
+const requestProgressFill = document.querySelector('#request-progress-fill');
+const requestProgressText = document.querySelector('#request-progress-text');
 const voiceRecord = document.querySelector('#voice-record');
 const voiceCancel = document.querySelector('#voice-cancel');
 const voiceLanguage = document.querySelector('#voice-language');
@@ -100,6 +104,82 @@ function rememberMessage(role, text) {
 let nextRequestID = 0;
 let currentReply;
 let voiceBusy = false;
+
+const timingStorageKey = 'anos.requestTimings.v1';
+const defaultEstimateMs = 25000;
+let progressTimer;
+
+function readRequestTimings() {
+  try {
+    const value = JSON.parse(localStorage.getItem(timingStorageKey) || '{}');
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveRequestTimings(value) {
+  try { localStorage.setItem(timingStorageKey, JSON.stringify(value)); } catch {}
+}
+
+function estimateRequestMs(model) {
+  const timings = readRequestTimings();
+  const own = timings[model];
+  if (own && Number.isFinite(own.avg) && own.avg > 0) return own.avg;
+  const averages = Object.values(timings).map(entry => entry && entry.avg)
+    .filter(value => Number.isFinite(value) && value > 0);
+  if (averages.length) return averages.reduce((sum, value) => sum + value, 0) / averages.length;
+  return defaultEstimateMs;
+}
+
+function rememberRequestTime(model, elapsedMs) {
+  if (!model || !Number.isFinite(elapsedMs) || elapsedMs <= 0) return;
+  const timings = readRequestTimings();
+  const previous = timings[model];
+  const previousAvg = previous && Number.isFinite(previous.avg) && previous.avg > 0 ? previous.avg : 0;
+  const avg = previousAvg ? previousAvg * 0.5 + elapsedMs * 0.5 : elapsedMs;
+  timings[model] = { avg: Math.round(avg), samples: Math.min((previous?.samples || 0) + 1, 50) };
+  saveRequestTimings(timings);
+}
+
+function renderRequestProgress(percent, width) {
+  const left = Math.max(0, Math.min(100, Math.round(percent)));
+  requestProgressFill.style.width = Math.max(0, Math.min(100, width)).toFixed(1) + '%';
+  requestProgressTrack.setAttribute('aria-valuenow', String(left));
+  requestProgressText.textContent = 'Осталось ~' + left + '%';
+}
+
+function stopRequestProgress(completed) {
+  if (progressTimer) { clearInterval(progressTimer); progressTimer = undefined; }
+  if (!completed) {
+    requestProgress.hidden = true;
+    return;
+  }
+  requestProgressFill.style.width = '100%';
+  requestProgressTrack.setAttribute('aria-valuenow', '100');
+  requestProgressText.textContent = 'Готово';
+  setTimeout(() => {
+    if (!sending) requestProgress.hidden = true;
+  }, 600);
+}
+
+function startRequestProgress(model) {
+  stopRequestProgress(false);
+  const estimate = estimateRequestMs(model);
+  const started = performance.now();
+  requestProgress.hidden = false;
+  renderRequestProgress(100, 0);
+  const tick = () => {
+    const fraction = (performance.now() - started) / estimate;
+    if (fraction <= 1) {
+      renderRequestProgress(Math.max(0, 100 - fraction * 100), Math.min(99.5, fraction * 100));
+    } else {
+      renderRequestProgress(0, 99.5);
+    }
+  };
+  tick();
+  progressTimer = setInterval(tick, 200);
+}
 
 function updateVoiceControls() {
   voiceRecord.disabled = voiceBusy || sending || form.hidden;
@@ -209,8 +289,13 @@ form.addEventListener('submit', async event => {
   const reply = { id: ++nextRequestID, model: activeModel };
   currentReply = reply;
   status.textContent = activeModel ? 'Ожидание ответа · ' + activeModel : 'Ожидание OpenCode…';
+  const requestStarted = performance.now();
+  startRequestProgress(reply.model);
+  let requestCompleted = false;
   try {
     const result = await window.shell.submit(text, reply.id);
+    if (result.usage) rememberRequestTime(result.model || reply.model, performance.now() - requestStarted);
+    requestCompleted = true;
     if (result.text) {
       reply.body ??= append('assistant', '', false);
       reply.body.textContent = result.text;
@@ -230,6 +315,7 @@ form.addEventListener('submit', async event => {
     updateSend();
     stop.disabled = true;
     prompt.focus();
+    stopRequestProgress(requestCompleted);
   }
 });
 
@@ -244,6 +330,7 @@ const webNav = byId('web-nav');
 const backButton = byId('web-back');
 const forwardButton = byId('web-forward');
 const reloadButton = byId('web-reload');
+const fullscreenButton = byId('web-fullscreen');
 const chatWidth = byId('chat-width');
 const youtubeControl = byId('youtube-control');
 const canvasToggle = byId('canvas-toggle');
@@ -311,6 +398,7 @@ function displaySetup(visible) {
   form.hidden = visible;
   transcript.hidden = visible;
   status.hidden = visible;
+  if (visible) stopRequestProgress(false);
   usageInfo.hidden = visible || !usageVisible;
   settings.setAttribute('aria-expanded', String(visible));
   updateLayout();
@@ -331,6 +419,13 @@ function updateLayout() {
   workbenchToggle.setAttribute('aria-expanded', String(workbenchVisible));
   updateCanvasVisibility(canvasVisible);
   updateWorkbenchVisibility(workbenchVisible);
+  const fullscreen = setup.hidden && tabState.webFullscreen === true &&
+    tabState.tabs.length > 0 && !canvasVisible && !workbenchVisible;
+  document.body.classList.toggle('web-fullscreen', fullscreen);
+  fullscreenButton.textContent = translateUiText(fullscreen ? 'Свернуть' : 'На весь экран');
+  fullscreenButton.title = translateUiText(fullscreen ? 'Свернуть окно сайта (Esc)' : 'Развернуть сайт на весь экран');
+  fullscreenButton.setAttribute('aria-label', translateUiText(fullscreen ? 'Свернуть окно сайта' : 'Развернуть сайт на весь экран'));
+  fullscreenButton.setAttribute('aria-pressed', String(fullscreen));
   const controllable = typeof tabState.youtubeControl === 'boolean' && !canvasVisible && !workbenchVisible;
   youtubeControl.hidden = !controllable;
   youtubeControl.textContent = tabState.youtubeControl ? 'Передать управление мне' : 'Разрешить управление YouTube';
@@ -372,6 +467,18 @@ window.shell.onTabs(state => {
   updateLayout();
 });
 backButton.addEventListener('click', () => window.shell.goBackTab());
+fullscreenButton.addEventListener('click', () => {
+  const next = !(tabState.webFullscreen === true);
+  tabState.webFullscreen = next;
+  updateLayout();
+  const top = next ? Math.ceil(toolbar.getBoundingClientRect().bottom) : 0;
+  window.shell.setWebFullscreen(next, top).catch(() => {});
+});
+window.addEventListener('resize', () => {
+  if (document.body.classList.contains('web-fullscreen')) {
+    window.shell.setWebFullscreen(true, Math.ceil(toolbar.getBoundingClientRect().bottom)).catch(() => {});
+  }
+});
 forwardButton.addEventListener('click', () => window.shell.goForwardTab());
 reloadButton.addEventListener('click', () => window.shell.reloadTab());
 chatWidth.addEventListener('input', () => {
