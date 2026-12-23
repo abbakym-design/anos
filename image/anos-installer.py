@@ -528,6 +528,8 @@ def all_disks():
     for disk in data.get("blockdevices", []):
         if disk.get("type") != "disk":
             continue
+        if (disk.get("name") or "").startswith(("zram", "loop", "ram")):
+            continue
         descendants = list(_walk_blockdevices([disk]))
         if any((dev.get("name") or "") in live for dev, _ in descendants):
             continue

@@ -32,3 +32,16 @@
 - `lab/publish-update-github.sh` после stable-публикации автоматически
   запускает publish-installer (если Linux UEFI tools доступны).
 - Первый опубликованный installer: `anos-installer-v101.img.zst`.
+
+## QEMU end-to-end Quick install (v101)
+
+На VDS запущен `anos-installer-v101.img` + пустой 12 GiB диск. Пройдено:
+Quick install → выбор диска (/dev/vdb) → ERASE → PIN 1234567890 дважды →
+полный OpenCode key skip. Установщик создал GPT: ESP 512 MiB `ANOSESP`,
+ANOS ext4; слот `e0203a0a…` с 5 файлами; `boot.cfg` (active_root = SHA v101);
+UEFI entry «ANOS»; `ANOS/session-vault/vault.luks`. Текст «Installation
+complete». Затем таргет загружен без installer: появился английский PIN-гейт
+v101, после PIN — English AI Shell. Схема совпадает с штатной.
+
+Попутно: список дисков показывал zram0 (mounted) — добавлен фильтр
+zram/loop/ram в `all_disks` (войдёт в следующий релиз).
