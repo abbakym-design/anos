@@ -24,3 +24,10 @@
 - Осталось проверить на S5: установка v95; селектор Interface language
   (default English → Russian); импорт VPN и OpenCode-ключа с USB через
   новый список. После проверки закрыть цель.
+
+## QEMU visual check v95
+
+- confirm-after-pin screenshot v95: default interface is English —
+  Workbench / Journal / Connection, "AI Shell" hints, Send/Stop/Canvas/Usage,
+  English update/pin strings; default language file is absent → en.
+- S5 после выпуска пока не в сети (ping fail); ожидаем установку v95.
