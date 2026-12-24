@@ -6,7 +6,7 @@ Python suites; latest successful self-hosted update-smoke workflow for HEAD;
 for stable also requires the canary channel manifest to equal this one.
 Use: python3 lab/update_gate.py VERSION [--channel canary|stable]
 """
-import argparse, glob, json, subprocess, sys
+import argparse, glob, json, hashlib, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -40,9 +40,12 @@ def main():
     except Exception:
         ref = (ROOT/'.git/HEAD').read_text().strip()
         head = (ROOT/'.git'/ref.split(' ',1)[1]).read_text().strip() if ref.startswith('ref: ') else ref
-    runs = api('https://api.github.com/repos/%s/actions/workflows/anos-update-smoke.yml/runs?branch=main&status=success&per_page=5' % REPO)
-    good = [r for r in runs.get('workflow_runs',[]) if r.get('head_sha') == head]
-    if not good: sys.exit('GATE FAIL: no successful anos-update-smoke run at HEAD %s' % head[:12])
+    manifest_sha = hashlib.sha256(mf.read_bytes()).hexdigest()
+    runs = api('https://api.github.com/repos/%s/actions/workflows/anos-update-smoke.yml/runs?branch=main&status=success&per_page=10' % REPO)
+    good = [r for r in runs.get('workflow_runs',[])
+            if r.get('head_sha') == head and manifest_sha in (r.get('display_title') or '')]
+    if not good:
+        sys.exit('GATE FAIL: no successful actual-package smoke for %s at HEAD %s' % (manifest_sha, head[:12]))
     if a.channel == 'stable':
         curl = ('https://github.com/%s/releases/download/%s/manifest.json' %
                 (REPO, TAGS['canary']))

@@ -115,8 +115,16 @@ self-hosted workflow `anos-update-smoke` на текущем HEAD**. Для stab
 Без успешного gate скрипт публикации завершается ошибкой.
 
 `anos-update-smoke` запускается только вручную (`workflow_dispatch`) на
-runner `anos-vds` и проверяет сборку → test-подпись → QEMU/KVM
-confirm/rollback с тестовым ключом.  Production-ключ на VDS не попадает.
+runner `anos-vds`. Базовый прогон проверяет сборку → test-подпись →
+QEMU/KVM confirm/rollback с тестовым ключом.
+
+Для фактического пакета перед gate: `python3 lab/dispatch-smoke.py VERSION
+[VDS_PACKAGE_PATH]` передаёт в workflow `version`, `manifest_sha256` и
+`package_dir`. Actual-package шаг строит target из production-подписанной v91,
+ставит именно этот пакет production-подписью и подтверждает его в QEMU.
+`update_gate.py` теперь требует успешный workflow-run на HEAD, в
+`display_title` которого стоит sha256 manifest.json этого пакета. Production
+private-ключ на VDS не попадает.
 
 ### Подтверждение и доступность сети (v94)
 

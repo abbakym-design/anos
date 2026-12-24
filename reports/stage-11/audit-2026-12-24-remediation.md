@@ -5,7 +5,7 @@
 | P0: по Enter выбирается Quick | исправлено | нет значения по умолчанию; вопрос повторяется до 1/2 |
 | P0: индекс int(answer)-1 | исправлено | `menu_item()` с диапазоном 1..N во всех 4 меню; тесты |
 | P0: docs обещают partition-only | исправлено | README/docs/INSTALL: Quick стирает диск, Advanced — раздел |
-| P1: gate/smoke не привязан к пакету | открыто | требуется передача версии/хеша пакета в QEMU-прогон |
+| P1: gate/smoke не привязан к пакету | исправлено | actual-package QEMU smoke + workflow inputs version/manifest_sha; gate требует display_title с sha |
 | P1: публикация удаляет ассеты заранее | открыто | нужен versioned staging + последующее переключение канала |
 | P1: сбой snapshot state не блокирует | исправлено | снимок обязателен; ошибка отменяет install; тест |
 | P1: any-version для старых клиентов | docs исправлено | docs/UPDATES: v100+ fallback; v99 — one-off full source |

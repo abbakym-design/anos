@@ -1,7 +1,21 @@
 name: ANOS update smoke (VDS)
+run-name: "ANOS smoke v${{ inputs.package_version }} ${{ inputs.package_manifest_sha }}"
 
 on:
   workflow_dispatch:
+    inputs:
+      package_version:
+        description: "Release version to test (optional)"
+        required: false
+        default: ""
+      package_manifest_sha:
+        description: "Expected sha256 of manifest.json"
+        required: false
+        default: ""
+      package_dir:
+        description: "VDS path to signed package directory (optional)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -18,6 +32,11 @@ jobs:
       - name: Build + test-key QEMU confirm/rollback smoke
         run: |
           sudo -n python3 /home/pavel/anos-ci/repo/lab/ci/qemu_smoke_v92.py
+      - name: Actual candidate package QEMU smoke
+        if: ${{ inputs.package_dir != '' }}
+        run: |
+          sudo -n python3 /home/pavel/anos-ci/repo/lab/ci/qemu_smoke_actual.py "${{ inputs.package_dir }}" "${{ inputs.package_manifest_sha }}" "${{ inputs.package_version }}"
+
       - name: Publish harness logs
         if: always()
         uses: actions/upload-artifact@v4
