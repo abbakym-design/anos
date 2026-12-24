@@ -48,7 +48,12 @@ if [ "$imm_ok" = 0 ]; then
     echo "immutable:$f -> $out"
     test "$out" = 201
   done
-  curl -fsSL --max-time 60 "https://github.com/$REPO/releases/download/$IMMTAG/manifest.json" -o /tmp/gh-imm-manifest
+  for i in 1 2 3 4 5 6; do
+    code=$(curl -sS -L --max-time 60 -o /tmp/gh-imm-manifest -w '%{http_code}' "https://github.com/$REPO/releases/download/$IMMTAG/manifest.json")
+    echo "immutable url try $i: $code"
+    [ "$code" = 200 ] && break
+    sleep 10
+  done
   cmp -s /tmp/gh-imm-manifest "$PKG/manifest.json"
   echo "Staged immutable release $IMMTAG verified"
 else
