@@ -13,3 +13,14 @@
 | P2: README/язык/сводка | частично | README/docs INSTALL: English default; сводную таблицу обновить позже |
 
 Проверки после P0 и P1: Node 41/41, Python discovery 37/37, installer tests 7/7.
+
+## Actual-package smoke validated (24.12)
+
+Workflow run 51555622197 on HEAD 4764ac6, display_title содержит
+manifest sha v102 `fda537f3…`. Он создал production-v91 target, поставил
+настоящий production-подписанный v102 через full `arm` и подтвердил его
+в QEMU (PIN → active v102). `update_gate.py 102 --channel canary` и
+`--channel stable` после этого — PASS.
+
+Остаётся P1: безопасная публикация через versioned staging и переключение
+канала без предварительного удаления ассетов.
