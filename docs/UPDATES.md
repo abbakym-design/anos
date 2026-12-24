@@ -94,7 +94,18 @@ candidate to `anos.conf`; `cancel` (or a consumed one-shot after a failed
 boot) leaves the default on the previous generation.  The real S5 cycle
 (v88→v89 confirm, v90 rollback and confirm) exercised this state machine.
 
-In the AI Shell v90+ the «Первый запуск» → «Обновление ANOS» block shows the active version and offers «Проверить обновления», «Установить vN» and «Перезагрузить». The UI calls `anos-update` through the existing `anos-root` broker. Publishing a release: `lab/publish-update-github.sh <version>` replaces the assets in the rolling `anos-updates` release (signed manifest, signature, kernel, initrd, delta when present, and `root.ext4.zst`). Every stable also builds and publishes a bootable installer as the rolling `anos-installer` release (compressed image plus `SHA256SUMS.txt`).
+In the AI Shell v90+ the «Первый запуск» → «Обновление ANOS» block shows the active version and offers «Проверить обновления», «Установить vN» and «Перезагрузить». The UI calls `anos-update` through the existing `anos-root` broker.
+
+### Safe publishing (v103)
+
+`lab/publish-update-github.sh <version>` now: (1) uploads the complete signed package to an
+immutable `anos-update-vN` GitHub release and verifies its manifest; (2) updates the rolling
+`anos-updates[-canary]` assets for older clients; (3) last switches `channel.json` to point to the
+immutable release (`base`, `manifest_sha256`). New clients read `channel.json` first and fall back
+to the legacy manifest when it is absent. A failure before the pointer switch leaves the old
+pointer intact. Overwriting legacy assets is still best-effort for pre-v103 clients, but the
+new channel is never partly updated. Every stable also builds and publishes a bootable installer
+as the rolling `anos-installer` release (compressed image plus `SHA256SUMS.txt`).
 
 ## Каналы и обязательный gate (21.12.2026)
 
