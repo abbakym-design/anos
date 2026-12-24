@@ -24,8 +24,8 @@ jobs:
       - name: Python syntax check
         run: python3 -m compileall -q image services tests
 
-      - name: Firmware slot tests
-        run: |
-          python3 tests/scenarios/test_firmware_delta.py
-          python3 tests/scenarios/test_firmware_confirm.py
-          python3 tests/scenarios/test_installer_disk_tools.py
+      - name: Install Python test dependency
+        run: python3 -m pip install pypdf
+
+      - name: Python scenario tests
+        run: python3 -B -m unittest discover -s tests/scenarios

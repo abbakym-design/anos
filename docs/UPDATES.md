@@ -109,7 +109,7 @@ In the AI Shell v90+ the «Первый запуск» → «Обновлени�
 
 Оба вызова запускают `lab/update_gate.py`: проверка production-подписи
 `manifest.json` и payload (`firmware-package verify`), совпадение версии,
-Node-сценарии, compileall, пять Python-тестов обновления и **зелёный
+Node-сценарии, compileall, полный Python discovery (`unittest discover -s tests/scenarios`) и **зелёный
 self-hosted workflow `anos-update-smoke` на текущем HEAD**. Для stable
 дополнительно требуется, чтобы manifest canary совпадал с кандидатом.
 Без успешного gate скрипт публикации завершается ошибкой.

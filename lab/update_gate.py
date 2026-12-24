@@ -34,8 +34,7 @@ def main():
                     str(pkg), str(pub)], check=True)
     subprocess.run(['node','--test'] + sorted(glob.glob(str(ROOT/'tests/scenarios/*.test.cjs'))), check=True)
     subprocess.run([sys.executable,'-m','compileall','-q',str(ROOT/'image'),str(ROOT/'services'),str(ROOT/'tests')], check=True)
-    for t in ('test_firmware_delta.py','test_firmware_confirm.py','test_installer_disk_tools.py','test_state_guard.py','test_update_fallback.py'):
-        subprocess.run([sys.executable, str(ROOT/'tests/scenarios'/t)], check=True)
+    subprocess.run([sys.executable, '-B', '-m', 'unittest', 'discover', '-s', str(ROOT/'tests/scenarios')], check=True, cwd=str(ROOT))
     try:
         head = subprocess.check_output(['git','-C',str(ROOT),'rev-parse','HEAD'], text=True).strip()
     except Exception:

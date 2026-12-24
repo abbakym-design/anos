@@ -29,6 +29,7 @@ mod.FIRMWARE = str(firmware)
 mod.PUBLIC_KEY = root / 'public.pem'
 mod.STATUS = root / 'status.json'
 mod._remote_manifest = lambda source: (b'{}', b'x', {'version': 10})
+mod._state_snapshot = lambda version: str(root / 'snapshot.tar.gz')
 root_data = b'new root bytes'
 zst_src = root / 'root.ext4'
 zst_src.write_bytes(root_data)
@@ -49,3 +50,13 @@ mod.cmd_install('http://example.invalid')
 calls = log.read_text().splitlines()
 assert calls[:2] == ['arm-delta', 'arm'], calls
 print('update fallback test: OK, calls =', calls)
+
+# A failed state snapshot must abort before any download/arm.
+mod._state_snapshot = lambda version: (_ for _ in ()).throw(RuntimeError('no space'))
+try:
+    mod.cmd_install('http://example.invalid')
+except SystemExit as error:
+    assert 'снимок state' in str(error), error
+else:
+    raise AssertionError('update continued without a state snapshot')
+print('update snapshot-required test: OK')

@@ -215,6 +215,20 @@ def cmd_check(quiet=False, source_url=None):
     return 0
 
 
+def _state_snapshot(version):
+    """Save the state layer before changing the system; failure aborts update."""
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    result = subprocess.run(
+        ["/usr/bin/python3", "-B", "/opt/anos/bin/anos-state.py", "snapshot",
+         "pre-update-v%d-%s" % (version, stamp)],
+        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        text=True, timeout=180, check=False,
+    )
+    if result.returncode:
+        raise RuntimeError(result.stderr.strip()[-500:] or "state snapshot failed")
+    return result.stdout.strip()
+
+
 def cmd_install(source_url=None):
     source = _resolve(source_url)
     if source is None:
@@ -229,23 +243,14 @@ def cmd_install(source_url=None):
     if manifest["version"] <= active_version:
         print("ANOS: обновлений нет (v%d)." % active_version)
         return 0
-    # Safety copy of the state layer before every update.  The automatic state
-    # guard separately backs up conflicting app files; this snapshot covers the
-    # whole `/etc /usr /var /home /opt` state for an explicit rollback.
+    # Safety copy of the state layer before every update. The automatic state
+    # guard separately backs up conflicting app files; this snapshot covers
+    # the whole `/etc /usr /var /home /opt` state for an explicit rollback.
     try:
-        stamp = time.strftime("%Y%m%d-%H%M%S")
-        snapshot = subprocess.run(
-            ["/usr/bin/python3", "-B", "/opt/anos/bin/anos-state.py", "snapshot",
-             "pre-update-v%d-%s" % (manifest["version"], stamp)],
-            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-            text=True, timeout=180, check=False,
-        )
-        if snapshot.returncode == 0:
-            print("ANOS: снимок state перед обновлением: " + snapshot.stdout.strip())
-        else:
-            print("ANOS: снимок state не сделан: " + snapshot.stderr.strip()[-500:])
-    except (OSError, subprocess.SubprocessError) as error:
-        print("ANOS: снимок state не сделан: %s" % error)
+        snapshot_path = _state_snapshot(manifest["version"])
+        print("ANOS: снимок state перед обновлением: " + snapshot_path)
+    except (OSError, subprocess.SubprocessError, RuntimeError) as error:
+        raise SystemExit("anos-update: не удалось сохранить снимок state — обновление отменено: %s" % error)
     with tempfile.TemporaryDirectory(prefix=".anos-update-", dir=str(CARRIER)) as work:
         package = Path(work)
         (package / "manifest.json").write_bytes(raw)
