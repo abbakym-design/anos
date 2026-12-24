@@ -3,14 +3,14 @@
 ANOS currently ships as a UEFI x86-64 installer image built from the
 stage-11 tree.  The wizard is a text console and is written in English.
 The installed system locale is C.UTF-8 (English). Chat and voice input work
-in Russian and English; the current AI Shell interface text is Russian.
+in Russian and English. The AI Shell interface defaults to English; Russian
+can be selected in the setup screen (and survives updates).
 
-> **Warning:** the installer formats exactly the partition you select.
-> Other partitions (including a Windows partition) are left untouched, but
-> there is no backup.  The installer can add Windows Boot Manager to the
-> systemd-boot menu (copying EFI/Microsoft to the ANOS ESP); booting Windows
-> from that menu entry is a pre-release path.  Test in a virtual machine
-> first.  This is a pre-release.
+> **Back up all data first.** Quick install (1) erases the entire chosen disk,
+> including Windows and every data partition. It requires at least 11 GiB.
+> Check the model, size and path before typing ERASE. For dual boot choose
+> Advanced (2). The steps below describe Advanced. Formatting a dedicated
+> ESP also erases that partition. Test in a VM first.
 
 ## Prepare the installer and the target
 
@@ -26,17 +26,24 @@ in Russian and English; the current AI Shell interface text is Russian.
 
 ## Wizard steps
 
-1. `Select partition number` — choose the ANOS partition (not your Windows
-   or data partition).
-2. `Type YES to continue` — the selected partition is formatted with
-   `mkfs.ext4`; all other partitions are unchanged.
-3. `Enter PIN (10–32 digits)` — repeat it.  Remember it: the PIN opens the
+1. Choose a mode. There is **no default**: type `1` for Quick install or `2`
+   for Advanced.
+2. **Quick install (1)** asks for a whole disk, prints a warning, requires you
+   to type `ERASE`, then creates a GPT disk with a 512 MiB ESP and an ANOS
+   ext4 partition. Everything on the chosen disk is destroyed.
+3. **Advanced (2)** lists partitions. `Select partition number` chooses the
+   ANOS partition (not your Windows or data partition). `D` opens Disk tools
+   and `E` prepares a dedicated ESP.
+4. `Type YES to continue` (Advanced) — the selected partition is formatted
+   with `mkfs.ext4`; all other partitions are unchanged.
+5. `Enter PIN (10–32 digits)` — repeat it. Remember it: the PIN opens the
    session vault and is not stored anywhere in clear text.
-4. `OpenCode key (empty to skip)` — optional.  If given, it is stored in
-   the encrypted vault only.
-5. The wizard copies the signed ANOS slot, creates the LUKS2 vault and, when
-   an ESP exists, writes `EFI/ANOS/BOOTX64.EFI` plus the loader entry.
-6. `Installation complete. Remove the USB stick and reboot.`
+6. `OpenCode key (empty to skip)` — optional. If given, it is stored in the
+   encrypted vault only.
+7. The wizard copies the signed ANOS slot, creates the LUKS2 vault and writes
+   `EFI/ANOS/BOOTX64.EFI` plus the loader entry (and writes an ANOS NVRAM
+   entry when UEFI is available).
+8. `Installation complete. Remove the USB stick and reboot.`
 
 
 ### Making space without Windows: Disk tools
@@ -67,10 +74,11 @@ and its data.  This path was verified on the Acer Aspire S5 (Intel IMSM RAID0).
 
 ## First boot
 
-Boot the target disk in UEFI mode.  After a while the **«Сейф сессий»**
-(Session vault) PIN gate appears.  Enter the PIN from the installer.  On a
-correct PIN the gate opens and the AI Shell starts with the first-run
-settings page (network, Hiddify/VPN, OpenCode key).
+Boot the target disk in UEFI mode. After a while the **Session Vault**
+PIN gate appears (this gate is always English). Enter the PIN from the
+installer. On a correct PIN the gate opens and the AI Shell starts with
+the first-run settings page (network, Hiddify/VPN, OpenCode key). The main
+interface defaults to English; Russian can be chosen there.
 
 If the firmware does not pick up `EFI/BOOT/BOOTX64.EFI` from the ESP
 automatically, add a UEFI boot entry for it in the firmware boot menu.

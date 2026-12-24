@@ -15,7 +15,8 @@ encrypted session state and a small Electron-based `AI Shell`.
 
 - **AI Shell** (`apps/ai-shell`) — chat, a live canvas, documents/workbench,
   web tabs, voice input and provider settings. Chat and voice input work in
-  Russian and English; the interface text is currently Russian.
+  Russian and English. The interface defaults to English; Russian can be
+  chosen in the setup screen and survives updates.
 - **Session vault** — a LUKS2 container opened by a 10–32 digit PIN.  The
   unlocked era state lives on an encrypted partition of the ANOS carrier.
   `anos-vault` brokers PIN enrolment, locking and state application.
@@ -26,9 +27,12 @@ encrypted session state and a small Electron-based `AI Shell`.
   roll back after a reboot.  User state stays in the vault.  From v90 there
   is an «Обновление ANOS» block in the first-run screen; the public channel
   is the GitHub release `anos-updates` (see [docs/UPDATES.md](docs/UPDATES.md)).
-- **UEFI installer** — a text wizard for x86-64 UEFI systems.  It formats only
-  the selected partition, asks for a PIN and an optional OpenCode key, writes
-  systemd-boot to the ESP and creates the encrypted vault.
+- **UEFI installer** — a text wizard for x86-64 UEFI systems. The menu
+  explicitly asks `1 = Quick install` (erases the entire selected disk) or
+  `2 = Advanced` (a chosen partition). The wizard asks for a PIN and an
+  optional OpenCode key, writes systemd-boot to the ESP and creates the
+  encrypted vault. A ready image is in the rolling GitHub release
+  `anos-installer`.
 - **Cloud state** — signed/versioned state snapshots for configuration and
   binaries (reviewed through stage 11).
 
@@ -52,7 +56,7 @@ run as root.  It needs `dracut`, e2fsprogs, `zstd` and `openssl`; the exact
 steps are in [docs/BUILD.md](docs/BUILD.md) and [image/README.md](image/README.md).
 Build outputs go to `image/out/` and are not committed.
 
-The test suite runs on Node 22 and Python 3:
+The test suite runs on Node 22+ and Python 3:
 
 ```sh
 node --test tests/scenarios/*.test.cjs

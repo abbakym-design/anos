@@ -1,0 +1,137 @@
+--- a/image/anos-installer.py
++++ b/image/anos-installer.py
+@@ -2,8 +2,7 @@
+ """ANOS UEFI USB installer — English text wizard.
+ 
+ Started only when the kernel command line contains `anos.installer=1`.
+-The user chooses a target partition (other partitions, including Windows, stay
+-untouched), confirms formatting, enters a PIN and an optional OpenCode key.
++The user chooses a whole disk (Quick) or a partition (Advanced), confirms formatting, enters a PIN and an optional OpenCode key.
+ The installer writes an ext4 ANOS carrier and a systemd-boot UEFI entry.
+ """
+ 
+@@ -326,6 +325,15 @@
+     return None
+ 
+ 
++def menu_item(items, answer):
++    if not answer.isascii() or not answer.isdecimal():
++        raise ValueError("Invalid selection")
++    number = int(answer)
++    if not 1 <= number <= len(items):
++        raise ValueError("Selection out of range")
++    return items[number - 1]
++
++
+ def disk_tools(items):
+     """Guided live shrink of an unmounted NTFS partition (e.g. Windows C:)."""
+     say()
+@@ -342,7 +350,7 @@
+         if not answer:
+             return
+         try:
+-            chosen = ntfs[int(answer) - 1]
++            chosen = menu_item(ntfs, answer)
+             break
+         except (ValueError, IndexError):
+             say("Invalid selection.")
+@@ -454,7 +462,7 @@
+         if not answer:
+             return
+         try:
+-            chosen = items[int(answer) - 1]
++            chosen = menu_item(items, answer)
+             break
+         except (ValueError, IndexError):
+             say("Invalid selection.")
+@@ -508,7 +516,7 @@
+             prepare_anos_esp(items)
+             continue
+         try:
+-            return items[int(answer) - 1]
++            return menu_item(items, answer)
+         except (ValueError, IndexError):
+             say("Invalid selection.")
+ 
+@@ -559,7 +567,7 @@
+         if not answer:
+             return None
+         try:
+-            return items[int(answer) - 1]
++            return menu_item(items, answer)
+         except (ValueError, IndexError):
+             say("Invalid selection.")
+ 
+@@ -889,7 +897,11 @@
+     say("ANOS installer — English wizard")
+     say("UEFI x86-64 computer; the screen is a text console.")
+     assemble_raids()
+-    mode = ask("Install mode: 1 = Quick install (whole disk, erases it), 2 = Advanced (select partition)", "1")
++    while True:
++        mode = ask("Install mode: 1 = Quick install (whole disk, erases it), 2 = Advanced (select partition)")
++        if mode in ("1", "2"):
++            break
++        say("Choose 1 or 2.")
+     if mode.strip() == "1":
+         return quick_install()
+     diagnosed = False
+--- a/tests/scenarios/test_installer_disk_tools.py
++++ b/tests/scenarios/test_installer_disk_tools.py
+@@ -6,6 +6,24 @@
+ spec = importlib.util.spec_from_file_location("anos_installer", ROOT / "image" / "anos-installer.py")
+ installer = importlib.util.module_from_spec(spec)
+ spec.loader.exec_module(installer)
++
++
++class SelectionTests(unittest.TestCase):
++    def test_only_listed_numbers(self):
++        for invalid in ("0", "-1", "-2", "4", "", "x", "1_0", "+1"):
++            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
++                installer.menu_item(["A", "B", "C"], invalid)
++        self.assertEqual(installer.menu_item(["A", "B", "C"], "1"), "A")
++        self.assertEqual(installer.menu_item(["A", "B", "C"], "3"), "C")
++
++    def test_explicit_mode(self):
++        from unittest.mock import patch
++        with patch.object(installer, "assemble_raids"), patch.object(installer, "say"), \
++                patch.object(installer, "ask", side_effect=["", "9", "1"]) as ask, \
++                patch.object(installer, "targets", side_effect=AssertionError), \
++                patch.object(installer, "quick_install", return_value=0):
++            self.assertEqual(installer.main(), 0)
++            self.assertEqual(ask.call_count, 3)
+ 
+ 
+ class ShrinkPlanTests(unittest.TestCase):
+--- a/README.md
++++ b/README.md
+@@ -26,8 +26,8 @@
+   roll back after a reboot.  User state stays in the vault.  From v90 there
+   is an «Обновление ANOS» block in the first-run screen; the public channel
+   is the GitHub release `anos-updates` (see [docs/UPDATES.md](docs/UPDATES.md)).
+-- **UEFI installer** — a text wizard for x86-64 UEFI systems.  It formats only
+-  the selected partition, asks for a PIN and an optional OpenCode key, writes
++- **UEFI installer** — a text wizard for x86-64 UEFI systems.  Quick install erases the entire selected disk.
++  Use Advanced for a separate partition. The wizard asks for a PIN and an optional OpenCode key, writes
+   systemd-boot to the ESP and creates the encrypted vault.
+ - **Cloud state** — signed/versioned state snapshots for configuration and
+   binaries (reviewed through stage 11).
+--- a/docs/INSTALL.md
++++ b/docs/INSTALL.md
+@@ -5,12 +5,11 @@
+ The installed system locale is C.UTF-8 (English). Chat and voice input work
+ in Russian and English; the current AI Shell interface text is Russian.
+ 
+-> **Warning:** the installer formats exactly the partition you select.
+-> Other partitions (including a Windows partition) are left untouched, but
+-> there is no backup.  The installer can add Windows Boot Manager to the
+-> systemd-boot menu (copying EFI/Microsoft to the ANOS ESP); booting Windows
+-> from that menu entry is a pre-release path.  Test in a virtual machine
+-> first.  This is a pre-release.
++> **Back up all data first.** Quick install (1) erases the entire chosen disk,
++> including Windows and every data partition. It requires at least 11 GiB.
++> Check the model, size and path before typing ERASE. For dual boot choose
++> Advanced (2). The steps below describe Advanced. Formatting a dedicated
++> ESP also erases that partition. Test in a VM first.
+ 
+ ## Prepare the installer and the target
+ 

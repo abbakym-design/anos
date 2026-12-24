@@ -2,8 +2,7 @@
 """ANOS UEFI USB installer — English text wizard.
 
 Started only when the kernel command line contains `anos.installer=1`.
-The user chooses a target partition (other partitions, including Windows, stay
-untouched), confirms formatting, enters a PIN and an optional OpenCode key.
+The user chooses a whole disk (Quick) or a partition (Advanced), confirms formatting, enters a PIN and an optional OpenCode key.
 The installer writes an ext4 ANOS carrier and a systemd-boot UEFI entry.
 """
 
@@ -326,6 +325,15 @@ def _disk_parent(item):
     return None
 
 
+def menu_item(items, answer):
+    if not answer.isascii() or not answer.isdecimal():
+        raise ValueError("Invalid selection")
+    number = int(answer)
+    if not 1 <= number <= len(items):
+        raise ValueError("Selection out of range")
+    return items[number - 1]
+
+
 def disk_tools(items):
     """Guided live shrink of an unmounted NTFS partition (e.g. Windows C:)."""
     say()
@@ -342,7 +350,7 @@ def disk_tools(items):
         if not answer:
             return
         try:
-            chosen = ntfs[int(answer) - 1]
+            chosen = menu_item(ntfs, answer)
             break
         except (ValueError, IndexError):
             say("Invalid selection.")
@@ -454,7 +462,7 @@ def prepare_anos_esp(items):
         if not answer:
             return
         try:
-            chosen = items[int(answer) - 1]
+            chosen = menu_item(items, answer)
             break
         except (ValueError, IndexError):
             say("Invalid selection.")
@@ -508,7 +516,7 @@ def choose_target(items):
             prepare_anos_esp(items)
             continue
         try:
-            return items[int(answer) - 1]
+            return menu_item(items, answer)
         except (ValueError, IndexError):
             say("Invalid selection.")
 
@@ -559,7 +567,7 @@ def choose_quick_disk():
         if not answer:
             return None
         try:
-            return items[int(answer) - 1]
+            return menu_item(items, answer)
         except (ValueError, IndexError):
             say("Invalid selection.")
 
@@ -889,7 +897,11 @@ def main():
     say("ANOS installer — English wizard")
     say("UEFI x86-64 computer; the screen is a text console.")
     assemble_raids()
-    mode = ask("Install mode: 1 = Quick install (whole disk, erases it), 2 = Advanced (select partition)", "1")
+    while True:
+        mode = ask("Install mode: 1 = Quick install (whole disk, erases it), 2 = Advanced (select partition)")
+        if mode in ("1", "2"):
+            break
+        say("Choose 1 or 2.")
     if mode.strip() == "1":
         return quick_install()
     diagnosed = False

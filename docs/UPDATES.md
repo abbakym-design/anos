@@ -31,15 +31,20 @@ the ESP (never one shared initrd: its verity descriptor differs per root).
 anos-update status              # current state / available update
 anos-update check               # verify manifest + signature
 anos-update check --quiet       # used by the timer and vault broker
-anos-update install <version>   # download and arm an A/B candidate
+anos-update install           # download and arm an A/B candidate
+anos-update install --source URL  # one-off source override
 anos-update cancel             # cancel a pending candidate
 ```
 
-`check` writes `/run/anos-update-status.json`.  It compares the signed
-manifest version with the active generation and refuses invalid or
-unsigned manifests.  `install` downloads `vmlinuz`, `initrd.img` and
-`root.delta.gz` (or the full `root.ext4`) and arms the candidate through
-`firmware-package arm-delta`.
+`check` writes `/run/anos-update-status.json`. It compares the signed
+manifest version with the active generation and refuses invalid or unsigned
+manifests. `install` downloads `vmlinuz`, `initrd.img`, and first tries
+`root.delta.gz` through `firmware-package arm-delta`. A block delta only
+matches one exact previous root: if it is absent or does not fit, v100+
+falls back to the compressed complete root `root.ext4.zst`, unpacks it and
+arms it through the normal `firmware-package arm` (the SHA256 is still
+checked against the signed manifest). A legacy source may instead provide
+an uncompressed `root.ext4`; that path also works in older clients.
 
 ## Flow
 
@@ -53,6 +58,16 @@ unsigned manifests.  `install` downloads `vmlinuz`, `initrd.img` and
    confirmed, the previous generation can be selected again (rollback).
 5. The vault and the state layer are applied after unlocking, independent
    of which A/B generation is active.
+
+### Version compatibility
+
+The automatic `root.ext4.zst` fallback exists since **v100**. A device on
+v100 or newer can therefore skip releases directly to the latest stable.
+Devices on v99 and older do not understand zstd fallback: v99 can be moved
+to v100 only through the one-off full `root.ext4` source override (for
+example `anos-update install --source URL` as used on the lab device), after
+which ordinary updates work. This limitation is why the channel must not
+claim fully automatic skips from pre-v100 versions.
 
 The mechanism was verified against a synthetic v53 → v54 carrier and an
 unsigned/signed manifest test; see `reports/stage-11/update-mechanism.md`.
@@ -79,7 +94,7 @@ candidate to `anos.conf`; `cancel` (or a consumed one-shot after a failed
 boot) leaves the default on the previous generation.  The real S5 cycle
 (v88→v89 confirm, v90 rollback and confirm) exercised this state machine.
 
-In the AI Shell v90+ the «Первый запуск» → «Обновление ANOS» block shows the active version and offers «Проверить обновления», «Установить vN» and «Перезагрузить». The UI calls `anos-update` through the existing `anos-root` broker. Publishing a release: `lab/publish-update-github.sh <version>` replaces the five assets in the rolling `anos-updates` gate.
+In the AI Shell v90+ the «Первый запуск» → «Обновление ANOS» block shows the active version and offers «Проверить обновления», «Установить vN» and «Перезагрузить». The UI calls `anos-update` through the existing `anos-root` broker. Publishing a release: `lab/publish-update-github.sh <version>` replaces the assets in the rolling `anos-updates` release (signed manifest, signature, kernel, initrd, delta when present, and `root.ext4.zst`). Every stable also builds and publishes a bootable installer as the rolling `anos-installer` release (compressed image plus `SHA256SUMS.txt`).
 
 ## Каналы и обязательный gate (21.12.2026)
 
@@ -94,7 +109,7 @@ In the AI Shell v90+ the «Первый запуск» → «Обновлени�
 
 Оба вызова запускают `lab/update_gate.py`: проверка production-подписи
 `manifest.json` и payload (`firmware-package verify`), совпадение версии,
-Node-сценарии, compileall, три Python-теста обновления и **зелёный
+Node-сценарии, compileall, пять Python-тестов обновления и **зелёный
 self-hosted workflow `anos-update-smoke` на текущем HEAD**. Для stable
 дополнительно требуется, чтобы manifest canary совпадал с кандидатом.
 Без успешного gate скрипт публикации завершается ошибкой.

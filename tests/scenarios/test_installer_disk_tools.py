@@ -8,6 +8,24 @@ installer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(installer)
 
 
+class SelectionTests(unittest.TestCase):
+    def test_only_listed_numbers(self):
+        for invalid in ("0", "-1", "-2", "4", "", "x", "1_0", "+1"):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                installer.menu_item(["A", "B", "C"], invalid)
+        self.assertEqual(installer.menu_item(["A", "B", "C"], "1"), "A")
+        self.assertEqual(installer.menu_item(["A", "B", "C"], "3"), "C")
+
+    def test_explicit_mode(self):
+        from unittest.mock import patch
+        with patch.object(installer, "assemble_raids"), patch.object(installer, "say"), \
+                patch.object(installer, "ask", side_effect=["", "9", "1"]) as ask, \
+                patch.object(installer, "targets", side_effect=AssertionError), \
+                patch.object(installer, "quick_install", return_value=0):
+            self.assertEqual(installer.main(), 0)
+            self.assertEqual(ask.call_count, 3)
+
+
 class ShrinkPlanTests(unittest.TestCase):
     def test_plan_is_aligned_and_frees_at_least_requested(self):
         start = 2048
