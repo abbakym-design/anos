@@ -11,6 +11,19 @@ encrypted session state and a small Electron-based `AI Shell`.
 > [reports/stage-11/status.md](reports/stage-11/status.md).
 > Latest release: [v0.1.0-alpha.3](https://github.com/abbakym-design/anos/releases/tag/v0.1.0-alpha.3).
 
+### Current state (24.12.2026)
+
+| Component | Current |
+|---|---|
+| Stable A/B firmware | **v103** (`anos-updates`) |
+| Canary channel | v103 |
+| Bootable UEFI installer | `anos-installer-v103.img.zst` (936 MB, `anos-installer` release) |
+| Source milestone | v0.1.0-alpha.3 |
+| Interface language | English by default; Russian selectable. PIN gate is English |
+| Confirmed on Acer S5 | v100 (later releases not yet re-confirmed on device) |
+| QEMU checks | actual production-signed v103 confirm; Quick install v101 end-to-end |
+| Audit fixes | P0/P1/P2 remediation in `reports/stage-11/audit-2026-12-24-remediation.md` |
+
 ## What is in the box
 
 - **AI Shell** (`apps/ai-shell`) — chat, a live canvas, documents/workbench,
