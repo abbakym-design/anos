@@ -8,6 +8,7 @@
 """
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -169,12 +170,35 @@ def _verify_signature(raw, signature):
         return result.returncode == 0
 
 
+def _channel_pointer(source):
+    """Switch `source` to an immutable versioned release if channel.json exists."""
+    try:
+        raw = _fetch(source, "channel.json")
+    except (OSError, urllib.error.URLError):
+        return None
+    try:
+        value = json.loads(raw.decode("utf-8"))
+        base = value["base"]
+        expected = value["manifest_sha256"]
+        if (value.get("format") != 1 or not isinstance(base, str)
+                or not base.startswith(("https://", "http://"))
+                or not isinstance(expected, str) or not re.fullmatch(r"[a-f0-9]{64}", expected)):
+            raise ValueError("bad channel.json")
+    except (ValueError, KeyError, TypeError, UnicodeDecodeError):
+        raise SystemExit("anos-update: некорректный channel.json")
+    source["url"] = base
+    return expected
+
+
 def _remote_manifest(source):
+    channel_sha = _channel_pointer(source)
     try:
         raw = _fetch(source, "manifest.json")
         signature = _fetch(source, "manifest.sig")
     except (OSError, urllib.error.URLError, ValueError) as error:
         raise SystemExit("anos-update: не удалось получить manifest: %s" % error)
+    if channel_sha is not None and hashlib.sha256(raw).hexdigest() != channel_sha:
+        raise SystemExit("anos-update: manifest не совпадает с channel.json — отклонено")
     if not _verify_signature(raw, signature):
         raise SystemExit("anos-update: подпись manifest недействительна — отклонено")
     try:
