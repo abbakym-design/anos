@@ -9,8 +9,7 @@ v102→v103) не совпадал с v100, а fallback в v100 не сраба�
 `firmware-package` (20.12), которые перекрывали новые файлы root v100
 (13618 Б). Поэтому v100 фактически запускала updater без fallback.
 
-Обнаружено через SSH root после включения sshd. sudo-нe доступно? — root shell
-на S5; `/opt` overlay: `upperdir=/run/anos-firmware/ANOS/state/layers/opt/upper`.
+Обнаружено через SSH root (доступ включён через чат S5); `/opt` overlay: `upperdir=/run/anos-firmware/ANOS/state/layers/opt/upper`.
 
 ## Разблокировка S5
 
