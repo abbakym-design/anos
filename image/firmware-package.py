@@ -441,6 +441,25 @@ def systemd_boot_sync(active, candidate=None, active_root=None, candidate_root=N
         if not carrier or not active_root:
             return
 
+        # ESP is small (512 MiB). Earlier versions kept every generation's
+        # kernel+initrd here forever (~50 MiB each), so a long-lived device
+        # eventually failed to arm a new candidate. Keep only the active
+        # generation and the candidate being staged; always restage the
+        # candidate so a partial copy from an interrupted arm cannot persist.
+        generations = esp / "ANOS"
+        keep = {active}
+        if candidate:
+            keep.add(candidate)
+        if generations.is_dir():
+            for child in generations.iterdir():
+                if (child.is_dir() and re.fullmatch(r"[a-f0-9]{64}", child.name)
+                        and child.name not in keep):
+                    shutil.rmtree(child)
+        if candidate and candidate != active:
+            candidate_dir = generations / candidate
+            if candidate_dir.exists():
+                shutil.rmtree(candidate_dir)
+
         def stage_boot_files(generation):
             """Copy per-generation kernel/initrd to the ESP.
 

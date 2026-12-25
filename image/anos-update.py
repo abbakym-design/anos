@@ -290,7 +290,8 @@ def cmd_install(source_url=None):
         result = None
         if delta_ok:
             result = subprocess.run(
-                [FIRMWARE, "arm-delta", str(CARRIER), str(package), str(PUBLIC_KEY)], text=True)
+                [FIRMWARE, "arm-delta", str(CARRIER), str(package), str(PUBLIC_KEY)],
+                text=True, stderr=subprocess.PIPE)
         if result is None or result.returncode:
             # A block delta is relative to one exact previous root.  A device
             # that skipped releases must still be able to update: fall back to
@@ -310,9 +311,12 @@ def cmd_install(source_url=None):
             except (OSError, subprocess.CalledProcessError) as error:
                 raise SystemExit("anos-update: не удалось распаковать полный образ: %s" % error)
             result = subprocess.run(
-                [FIRMWARE, "arm", str(CARRIER), str(package), str(PUBLIC_KEY)], text=True)
+                [FIRMWARE, "arm", str(CARRIER), str(package), str(PUBLIC_KEY)],
+                text=True, stderr=subprocess.PIPE)
         if result.returncode:
-            raise SystemExit("anos-update: firmware-package вернул %d" % result.returncode)
+            detail = (result.stderr or "").strip().splitlines()
+            raise SystemExit("anos-update: firmware-package вернул %d%s" % (
+                result.returncode, (": " + detail[-1]) if detail else ""))
     print("Кандидат v%d подготовлен. Перезагрузите устройство и введите PIN; "
           "после успешного запуска слот подтвердится, иначе вернётся v%d."
           % (manifest["version"], active_version))
