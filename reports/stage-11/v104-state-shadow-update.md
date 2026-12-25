@@ -38,5 +38,8 @@ v102→v103) не совпадал с v100, а fallback в v100 не сраба�
 - actual-package smoke 51749239699 (manifest sha `6d868fe6…`) → gate PASS →
   canary/stable, immutable `anos-update-v104`, installer v104.
 - На S5 v103 при `anos-update check` увидел v104; install взял дельту
-  v103→v104; candidate `6d868fe6…` вооружён. На момент записи S5 на PIN-экране,
-  ждём подтверждения владельца.
+  v103→v104; candidate `6d868fe6…` вооружён. После PIN S5 подтвердила v104:
+  `activeVersion: 104`, candidate null, `Confirmed ANOS firmware 6d868fe6…`.
+- ESP после v104: вместо 13 поколений (581 МБ, 605 МБ занято) — один
+  active‑каталог v104 (49 МБ); с учётом старых общих vmlinuz/initrd занято
+  122 МБ, свободно 901 МБ. State‑upper `/opt/anos/bin` пуст.
