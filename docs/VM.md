@@ -47,9 +47,16 @@ qemu-system-x86_64 -enable-kvm -machine q35 -cpu host -m 4096 -smp 2 \
 ```
 
 On macOS use `-accel hvf` instead of `-enable-kvm` on Intel; on Apple Silicon
-the x86-64 image runs under slow emulation. Adjust the OVMF file paths to your
-QEMU installation (`$(brew --prefix qemu)/share/qemu/edk2-*.fd` is typical).
-Both `OVMF_CODE_4M.fd`/`OVMF_VARS_4M.fd` and the non-4M files work.
+the x86-64 image runs under slow TCG emulation. Adjust the OVMF file paths to
+your QEMU installation. Homebrew QEMU 11.2.0 shipped `edk2-x86_64-code.fd` but
+no matching x86_64 VARS file in our test; we used the standard
+`OVMF_CODE_4M.fd`/`OVMF_VARS_4M.fd` pair from the Ubuntu `ovmf` package with
+pflash. Use a CODE+VARS pair from the same OVMF build. Both 4M and non-4M files
+work.
+
+Verified on macOS arm64 (25.12.2026, Homebrew QEMU 11.2.0, TCG): downloaded the
+two parts, verified their SHA256, joined the qcow2, booted with that OVMF 4M
+pair, entered PIN `1234567890`, and reached the English AI Shell.
 
 Wait for the English **Session Vault** screen, enter `1234567890`, and the AI
 Shell starts. The text login prompt on the serial console is not needed.
