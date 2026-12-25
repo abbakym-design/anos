@@ -20,7 +20,7 @@ encrypted session state and a small Electron-based `AI Shell`.
 | Bootable UEFI installer | `anos-installer-v105.img.zst` (936 MB, `anos-installer` release) |
 | Source milestone | v0.1.0-alpha.3 |
 | Interface language | English by default; Russian selectable. PIN gate is English |
-| Confirmed on Acer S5 | v104 (25.12.2026); v105 update pending |
+| Confirmed on Acer S5 | v105 (25.12.2026; slot 6d063ee1…) |
 | QEMU checks | actual v104 confirm; v105 Advanced free-space QEMU end-to-end; Quick install v101 |
 | Audit fixes | P0/P1/P2 remediation in `reports/stage-11/audit-2026-12-24-remediation.md` |
 

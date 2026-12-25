@@ -51,3 +51,9 @@ Target 16 GiB GPT: p1 `WINESP` 256 MiB vfat, p2 `Windows` 4 GiB ext4
 `tests/scenarios/test_installer_disk_tools.py`: парсер parted-free,
 выравнивание, отказ <11 GiB, обнаружение md-массива. Полный discovery:
 45 Python; Node 41.
+
+## Подтверждение S5 (25.12)
+
+S5 обновлена с v104 на v105 через `anos-update` (дельта v104→v105), после PIN
+слот подтверждён: `activeVersion: 105`, candidate null,
+`Confirmed ANOS firmware 6d063ee1…`.
