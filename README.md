@@ -11,7 +11,7 @@ encrypted session state and a small Electron-based `AI Shell`.
 > [reports/stage-11/status.md](reports/stage-11/status.md).
 > Latest release: [v0.1.0-alpha.3](https://github.com/abbakym-design/anos/releases/tag/v0.1.0-alpha.3).
 
-### Current state (24.12.2026)
+### Current state (25.12.2026)
 
 | Component | Current |
 |---|---|

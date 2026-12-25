@@ -58,5 +58,5 @@ unchanged. The disk is 12 GiB virtual (usually about 2.4 GiB on disk as a
 compressed qcow2).
 
 This image was verified with a fresh OVMF variable store: ESP fallback → v105
-PIN gate → PIN → English AI Shell. The same image is also used by the earlier
-Advanced free-space QEMU test, but contains no Windows partitions.
+PIN gate → PIN → English AI Shell. It contains no Windows partitions (the
+Advanced free-space test used a separate Windows-like target).
