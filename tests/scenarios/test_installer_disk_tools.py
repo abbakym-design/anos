@@ -79,5 +79,58 @@ class ShrinkPlanTests(unittest.TestCase):
 
 
 
+class FreeSpaceTests(unittest.TestCase):
+    SAMPLE = ("BYT;\n/dev/sda:100s:disk:512:512:gpt:Model:;\n"
+              "1:34s:2047s:2014s:free;\n"
+              "1:2048s:20000s:17953s:ext4:ANOS:;\n"
+              "2:20001s:24000000s:23980000s:free;\n")
+
+    def test_parse_parted_free_only_returns_free(self):
+        regions = installer.parse_parted_free(self.SAMPLE)
+        self.assertEqual(len(regions), 2)
+        self.assertEqual(regions[0], {"start": 34, "end": 2047, "size": 2014 * 512})
+
+    def test_plan_aligns_and_creates_esp_carrier(self):
+        start = 2048
+        end = start + (11 * 1024 ** 3 // 512) - 1
+        plan = installer.plan_free_space(start, end)
+        self.assertIsNotNone(plan)
+        self.assertEqual(plan["esp_start"] % 2048, 0)
+        self.assertEqual(plan["esp_size"], 512 * 1024 ** 2)
+        self.assertGreaterEqual(plan["carrier_size"], installer.MIN_INSTALL_BYTES)
+        self.assertEqual(plan["esp_end"] + 1, plan["carrier_start"])
+
+    def test_plan_rejects_sub_11gib(self):
+        end = 2048 + (11 * 1024 ** 3 // 512) - 2
+        self.assertIsNone(installer.plan_free_space(2048, end))
+
+    def test_free_spaces_sees_md_array(self):
+        old_lsblk, old_run = installer.lsblk, installer.subprocess.run
+        fake = {"blockdevices": [{
+            "name": "sda", "path": "/dev/sda", "type": "disk", "model": "Disk",
+            "size": 100 * 1024 ** 3, "children": [
+                {"name": "md126", "path": "/dev/md126", "type": "raid0",
+                 "size": 100 * 1024 ** 3, "children": [
+                     {"name": "md126p1", "path": "/dev/md126p1", "type": "part",
+                      "start": 2048, "size": 1024 ** 3, "fstype": "ext4"}]}]}]}
+
+        class Result:
+            returncode = 0
+            stderr = ""
+
+        def fake_run(argv, *args, **kw):
+            Result.stdout = self.SAMPLE
+            return Result()
+
+        installer.lsblk = lambda: fake
+        installer.subprocess.run = fake_run
+        try:
+            regions = installer.free_spaces()
+        finally:
+            installer.lsblk, installer.subprocess.run = old_lsblk, old_run
+        self.assertTrue(regions)
+        self.assertEqual(regions[0]["path"], "/dev/md126")
+
+
 if __name__ == "__main__":
     unittest.main()

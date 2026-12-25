@@ -24,6 +24,10 @@ LIVE_SLOTS = Path("/run/anos-firmware/ANOS/slots")
 PUBLIC_KEY = "/etc/anos/firmware-release.pem"
 PIN_RE = re.compile(r"[0-9]{10,32}")
 MIN_INSTALL_BYTES = 10 * 1024 ** 3
+ESP_BYTES = 512 * 1024 ** 2
+FREE_MIN_BYTES = 11 * 1024 ** 3
+SECTOR_BYTES = 512
+ALIGN_SECTORS = 2048
 BOOTLOADER = "/usr/lib/systemd/boot/efi/systemd-bootx64.efi"
 
 
@@ -47,7 +51,7 @@ def ask(prompt, default=None):
 
 def lsblk():
     return json.loads(out("lsblk", "-J", "-b", "-o",
-                         "NAME,PATH,TYPE,SIZE,FSTYPE,LABEL,MOUNTPOINTS,MODEL,TRAN,PTTYPE"))
+                         "NAME,PATH,TYPE,SIZE,START,FSTYPE,LABEL,MOUNTPOINTS,MODEL,TRAN,PTTYPE"))
 
 
 def assemble_raids():
@@ -265,6 +269,213 @@ def targets():
 
 def gib(value):
     return "%.1f GiB" % (value / 1024 ** 3)
+
+
+def parse_parted_free(text):
+    """Return free intervals from `parted -m ... unit s print free`.
+
+    Each returned start/end is an inclusive 512-byte sector range.
+    """
+    regions = []
+    for line in text.splitlines():
+        fields = line.rstrip(";").split(":")
+        if len(fields) < 5 or fields[4].strip() != "free":
+            continue
+        try:
+            start = int(fields[1].rstrip("s"))
+            end = int(fields[2].rstrip("s"))
+            size = int(fields[3].rstrip("s")) * SECTOR_BYTES
+        except ValueError:
+            continue
+        regions.append({"start": start, "end": end, "size": size})
+    return regions
+
+
+def plan_free_space(start, end):
+    """Plan a 512 MiB dedicated ESP + a >=10 GiB carrier in one free range.
+
+    Returns inclusive sector bounds aligned to 1 MiB, or None if too small.
+    """
+    aligned = ((int(start) + ALIGN_SECTORS - 1) // ALIGN_SECTORS) * ALIGN_SECTORS
+    end = int(end)
+    if (end - aligned + 1) * SECTOR_BYTES < FREE_MIN_BYTES:
+        return None
+    esp_sectors = ESP_BYTES // SECTOR_BYTES
+    carrier_start = aligned + esp_sectors
+    carrier_sectors = end - carrier_start + 1
+    if carrier_sectors * SECTOR_BYTES < MIN_INSTALL_BYTES:
+        return None
+    if (carrier_start + carrier_sectors - 1) * SECTOR_BYTES > (end + 1) * SECTOR_BYTES:
+        return None
+    return {
+        "start": aligned, "end": end,
+        "esp_start": aligned, "esp_end": carrier_start - 1,
+        "carrier_start": carrier_start, "carrier_end": end,
+        "esp_size": ESP_BYTES, "carrier_size": carrier_sectors * SECTOR_BYTES,
+    }
+
+
+def _live_devices():
+    live = set()
+    try:
+        for line in Path("/proc/mounts").read_text().splitlines():
+            fields = line.split()
+            if len(fields) >= 2 and fields[1] in ("/", "/run/anos-firmware"):
+                live.add(Path(fields[0]).resolve().name)
+    except OSError:
+        pass
+    return live
+
+
+def free_spaces():
+    """List unused ranges big enough for ANOS on all non-live disks/arrays."""
+    try:
+        data = lsblk()
+    except (OSError, subprocess.CalledProcessError, ValueError):
+        return []
+    live = _live_devices()
+    candidates = {}
+    for top in data.get("blockdevices", []):
+        descendants = list(_walk_blockdevices([top]))
+        if any((dev.get("name") or "") in live for dev, _ in descendants):
+            continue
+        for dev, parent in descendants:
+            path = dev.get("path") or ("/dev/" + dev.get("name", ""))
+            if not path or (dev.get("name") or "").startswith(("zram", "loop", "ram")):
+                continue
+            has_parts = any((child.get("type") == "part")
+                            for child in dev.get("children") or [])
+            if dev is not top and not has_parts:
+                continue
+            if dev is top and dev.get("type") == "disk" and not has_parts:
+                # Entirely unpartitioned disks belong to Quick install.
+                continue
+            if dev.get("type") == "part":
+                continue
+            candidates.setdefault(path, {"model": top.get("model") or dev.get("model") or ""})
+    regions = []
+    for path, info in candidates.items():
+        result = subprocess.run(
+            ["/usr/sbin/parted", "-m", "-s", path, "unit", "s", "print", "free"],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        if result.returncode:
+            continue
+        for region in parse_parted_free(result.stdout):
+            plan = plan_free_space(region["start"], region["end"])
+            if plan:
+                regions.append(dict(region, path=path, model=info.get("model") or "",
+                                    plan=plan))
+    return regions
+
+
+def choose_free_space():
+    regions = free_spaces()
+    say("Free (unallocated) space — an ANOS ESP and carrier will be added there.")
+    if not regions:
+        say("No unallocated region of at least 11 GiB was found. In Windows"
+            " Disk Management leave 12 GiB unpartitioned (do not create a volume).")
+        return None
+    for i, region in enumerate(regions, 1):
+        say("  %d) %s  %s  %s" % (i, region["path"], gib(region["size"]),
+                                  region.get("model") or "-"))
+    while True:
+        answer = ask("Select free-space number (empty = back)", "")
+        if not answer:
+            return None
+        try:
+            return menu_item(regions, answer)
+        except (ValueError, IndexError):
+            say("Invalid selection.")
+
+
+def _parted_number(diskpath, start):
+    result = subprocess.run(
+        ["/usr/sbin/parted", "-m", "-s", diskpath, "unit", "s", "print"],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    if result.returncode:
+        return None
+    for line in result.stdout.splitlines():
+        fields = line.rstrip(";").split(":")
+        if len(fields) < 5 or fields[4].strip() == "free":
+            continue
+        if fields[1].strip() == ("%ds" % start):
+            try:
+                return int(fields[0])
+            except ValueError:
+                return None
+    return None
+
+
+def create_free_space(region):
+    """Create the dedicated ESP and carrier in a chosen unused range."""
+    diskpath = region["path"]
+    plan = region["plan"]
+    say("Creating ANOS ESP (512 MiB) and ANOS partition in the free space on %s ..."
+        % diskpath)
+    first = subprocess.run(
+        ["/usr/sbin/parted", "-s", diskpath, "unit", "s", "mkpart", "ANOS ESP",
+         "fat32", "%ds" % plan["esp_start"], "%ds" % plan["esp_end"]],
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    say((first.stdout or "").rstrip()[-500:])
+    if first.returncode:
+        say("Could not create the ANOS ESP. Nothing else was changed.")
+        return None
+    number = _parted_number(diskpath, plan["esp_start"])
+    if number is not None:
+        flagged = subprocess.run(
+            ["/usr/sbin/parted", "-s", diskpath, "set", str(number), "esp", "on"],
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        if flagged.returncode:
+            say("The ESP was created, but its GPT esp flag could not be set: %s"
+                % ((flagged.stdout or "").strip()[-300:] or "parted failed"))
+            return None
+    else:
+        say("The ESP was created, but its partition number could not be determined.")
+        return None
+    second = subprocess.run(
+        ["/usr/sbin/parted", "-s", diskpath, "unit", "s", "mkpart", "ANOS",
+         "ext4", "%ds" % plan["carrier_start"], "%ds" % plan["carrier_end"]],
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    say((second.stdout or "").rstrip()[-500:])
+    if second.returncode:
+        say("ESP was created but the ANOS partition failed. Check the free space"
+            " and retry; existing partitions are unchanged.")
+        return None
+    for command in (["/usr/sbin/partprobe", diskpath], ["/usr/bin/partx", "-u", diskpath]):
+        subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.run(["udevadm", "settle", "--timeout=20"], timeout=25,
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(1)
+    data = lsblk()
+    disk = next((dev for top in data.get("blockdevices", [])
+                 for dev, _parent in _walk_blockdevices([top])
+                 if dev.get("path") == diskpath), None)
+    parts = ([p for p, _ in _walk_blockdevices([disk]) if p.get("type") == "part"]
+             if disk else [])
+    esp = next((p for p in parts if p.get("start") == plan["esp_start"]), None)
+    carrier = next((p for p in parts if p.get("start") == plan["carrier_start"]), None)
+    if not esp or not carrier:
+        say("Partitioning was created, but new partitions were not visible after reread.")
+        return None
+    try:
+        run("/usr/sbin/mkfs.vfat", "-F", "32", "-n", "ANOSESP", esp["path"])
+    except (OSError, subprocess.CalledProcessError) as error:
+        say("The ESP partition exists, but mkfs.vfat failed: %s" % error)
+        return None
+    say("New ANOS ESP: %s; ANOS carrier: %s" % (esp["path"], carrier["path"]))
+    result = dict(carrier)
+    result["model"] = region.get("model") or ""
+    result["fstype"] = "ext4"
+    return result
+
+
+def confirm_free_space(region):
+    say()
+    say("WARNING: free space on %s will be used for ANOS. Existing partitions are NOT changed."
+        % region["path"])
+    say("ANOS ESP 512 MiB + ANOS carrier %s will be created in unallocated space."
+        % gib(region["plan"]["carrier_size"]))
+    return ask("Type CREATE to continue").upper() == "CREATE"
 
 
 def shrink_plan(start, count, free_gib):
@@ -509,11 +720,17 @@ def choose_target(items):
     if not items:
         say("No usable partition found.")
     while True:
-        answer = ask("Select partition number (D = disk tools, E = prepare ANOS ESP)", "1" if items else "D")
+        answer = ask("Select partition number (F = use free space, D = disk tools, E = prepare ANOS ESP)",
+                     "1" if items else "D")
         if answer.strip().upper() in ("D", "TOOLS", "DISKTOOLS"):
             return None
         if answer.strip().upper() in ("E", "ESP"):
             prepare_anos_esp(items)
+            continue
+        if answer.strip().upper() in ("F", "FREE", "FREESPACE", "FREE SPACE"):
+            region = choose_free_space()
+            if region is not None:
+                return dict(region, kind="free-space")
             continue
         try:
             return menu_item(items, answer)
@@ -915,7 +1132,14 @@ def main():
             disk_tools(items)
             continue
         break
-    if not confirm(selected):
+    if selected.get("kind") == "free-space":
+        if not confirm_free_space(selected):
+            say("Cancelled. Nothing changed.")
+            return 1
+        selected = create_free_space(selected)
+        if selected is None:
+            return 1
+    elif not confirm(selected):
         say("Cancelled.")
         return 1
     pin = read_pin()
