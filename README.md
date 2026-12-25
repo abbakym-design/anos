@@ -22,6 +22,7 @@ encrypted session state and a small Electron-based `AI Shell`.
 | Interface language | English by default; Russian selectable. PIN gate is English |
 | Confirmed on Acer S5 | v105 (25.12.2026; slot 6d063ee1…) |
 | QEMU checks | actual v104 confirm; v105 Advanced free-space QEMU end-to-end; Quick install v101 |
+| Evaluation VM image | `anos-vm` release: v105 qcow2 (split parts, PIN 1234567890); docs/VM.md |
 | Audit fixes | P0/P1/P2 remediation in `reports/stage-11/audit-2026-12-24-remediation.md` |
 
 ## What is in the box
@@ -40,6 +41,9 @@ encrypted session state and a small Electron-based `AI Shell`.
   roll back after a reboot.  User state stays in the vault.  From v90 there
   is an «Обновление ANOS» block in the first-run screen; the public channel
   is the GitHub release `anos-updates` (see [docs/UPDATES.md](docs/UPDATES.md)).
+- **Evaluation VM image** — a preinstalled QEMU/OVMF qcow2 in the
+  rolling GitHub release `anos-vm`, with public PIN `1234567890` and no secrets.
+  See [docs/VM.md](docs/VM.md).
 - **UEFI installer** — a text wizard for x86-64 UEFI systems. The menu
   explicitly asks `1 = Quick install` (erases the entire selected disk) or
   `2 = Advanced` (a chosen partition). The wizard asks for a PIN and an
