@@ -413,7 +413,7 @@ def create_free_space(region):
     say("Creating ANOS ESP (512 MiB) and ANOS partition in the free space on %s ..."
         % diskpath)
     first = subprocess.run(
-        ["/usr/sbin/parted", "-s", diskpath, "unit", "s", "mkpart", "ANOS ESP",
+        ["/usr/sbin/parted", "-s", diskpath, "unit", "s", "mkpart", "ANOS_ESP",
          "fat32", "%ds" % plan["esp_start"], "%ds" % plan["esp_end"]],
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     say((first.stdout or "").rstrip()[-500:])
