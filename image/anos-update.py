@@ -310,6 +310,12 @@ def cmd_install(source_url=None):
                      str(package / "root.ext4.zst")], check=True)
             except (OSError, subprocess.CalledProcessError) as error:
                 raise SystemExit("anos-update: не удалось распаковать полный образ: %s" % error)
+            # Staging needs another full-size root.  The compressed copy is no
+            # longer needed and its ~0.8 GB is what makes 6 GB carrier fit.
+            try:
+                (package / "root.ext4.zst").unlink()
+            except OSError:
+                pass
             result = subprocess.run(
                 [FIRMWARE, "arm", str(CARRIER), str(package), str(PUBLIC_KEY)],
                 text=True, stderr=subprocess.PIPE)
