@@ -64,6 +64,28 @@ def layer_paths(name):
     return os.path.join(base, "upper"), os.path.join(base, "work")
 
 
+def sync_directory(path):
+    fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def prune_system_shadow():
+    """Do not let an old state-upper copy shadow system scripts in /opt/anos/bin.
+
+    These files are part of the signed root, never user data.  A stale copy
+    from an earlier root made v100 run the v99 updater and lose the full-root
+    fallback.  Remove it before the overlay is mounted so dentry caches see
+    the new generation from the first lookup.
+    """
+    path = os.path.join(STATE, "layers", "opt", "upper", "anos", "bin")
+    if os.path.isdir(path) and not os.path.islink(path):
+        shutil.rmtree(path)
+        sync_directory(os.path.dirname(path))
+
+
 def layer_status():
     types = mount_types()
     out = {}
@@ -151,6 +173,8 @@ def apply():
     os.chmod(STATE, 0o700)
     run(["modprobe", "overlay"], check=False)
     types = mount_types()
+    if "overlay" not in types.get("/opt", set()):
+        prune_system_shadow()
     for name in LAYERS:
         target = "/" + name
         if "overlay" in types.get(target, set()):
