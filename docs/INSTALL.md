@@ -32,8 +32,10 @@ can be selected in the setup screen (and survives updates).
    to type `ERASE`, then creates a GPT disk with a 512 MiB ESP and an ANOS
    ext4 partition. Everything on the chosen disk is destroyed.
 3. **Advanced (2)** lists partitions. `Select partition number` chooses the
-   ANOS partition (not your Windows or data partition). `D` opens Disk tools
-   and `E` prepares a dedicated ESP.
+   ANOS partition (not your Windows or data partition). `F` finds unallocated
+   space of at least 11 GiB and creates a 512 MiB `ANOS_ESP` plus an ANOS
+   carrier there without touching existing partitions. `D` opens Disk tools
+   and `E` prepares a dedicated ESP from an existing partition.
 4. `Type YES to continue` (Advanced) — the selected partition is formatted
    with `mkfs.ext4`; all other partitions are unchanged.
 5. `Enter PIN (10–32 digits)` — repeat it. Remember it: the PIN opens the
