@@ -1,15 +1,36 @@
-# Этап 11 — статус 18.12.2026
+# Этап 11 — статус 26.12.2026
 
-| П. | Что | Статус |
-|---|---|---|
-| 2 | Облачные изменения v5–v9 | принято кумулятивно; в исходниках и тестах (35/35) |
-| 1 | Убрать «Пробную вкладку» | удалено из кода (catalog-removal.md); применено в облаке: manifest v13, state-0013, «Пробной вкладки» нет |
-| 3 | Обновление базового образа | v70 QEMU: install → arm v71 → PIN → chat-ready → confirm → автоудаление слота → arm v72 → confirm; откат (v66) подтверждён; unit-тесты 4/4 |
-| 4 | UEFI-установщик | v70 QEMU/OVMF: English-мастер, 10 GiB minimum, BootOrder ANOS first, GPT/systemd-boot, PIN-гейт → AI Shell; системная locale C.UTF-8. Не проверены: реальный Aspire S5, Windows-раздел, Secure Boot |
-| 5 | GitHub | публичный https://github.com/abbakym-design/anos; Apache-2.0; docs/CI; релизы v0.1.0-alpha.1 и v0.1.0-alpha.2 (текущий, с sha256 installer-v70); CI зелёный |
+## Актуальное состояние
 
-Ожидает владельца: подключить/включить реальный Aspire S5 для финального теста установщика, Windows и Secure Boot.
-GitHub PAT; ответ, тот же ли Acer S5 или второй экземпляр.
+- Stable A/B firmware: **v105** (`anos-updates`), S5 подтвердила 25.12:
+  `activeVersion: 105`, slot `6d063ee1…`; canary также v105.
+- UEFI installer: `anos-installer-v105.img.zst` в release `anos-installer`.
+  Quick install и Advanced free-space (`F`) готовы.
+- Evaluation VM: release `anos-vm`, v105 qcow2 (2,39 GiB) двумя частями;
+  публичный PIN `1234567890`; загрузка с чистым OVMF проверена на VDS и на
+  macOS arm64 (Homebrew QEMU 11.2, TCG) до English AI Shell.
+- QEMU-проверки: actual-package smoke v105; Advanced free-space с
+  Windows-подобными разделами (WINESP + Windows + 12 GiB unallocated → ANOS_ESP +
+  ANOS, загрузка → PIN → AI Shell); Quick install v101 end-to-end.
+- Аудит 24.12 (P0/P1/P2) закрыт: валидация меню установщика, явный режим,
+  actual-package gate по manifest SHА, обязательный state snapshot, immutable
+  release + `channel.json`, полный Python discovery, README current-state.
+  Подробно: `audit-2026-12-24-remediation.md`.
+- Надёжность: удалён stale `/opt/anos/bin` из state overlay, очищаются старые
+  ESP-поколения, fallback удаляет zst после распаковки. После v104 это
+  подтверждено на S5.
+- Тесты на 25.12: 45 Python / 41 Node; gate и CI зелёные.
+
+### Открыто
+
+- Реальный Windows/NTFS (и BCD/Windows Boot Manager) и Secure Boot на
+  физической машине не проверялись; Advanced free-space проверен в QEMU на
+  симулированных Windows-подобных разделах.
+- Матрица приёмки: AC-1 холодный старт без сети, AC-3 своя фотоколлекция,
+  AC-4 платёж в учебной среде, AC-9 физическая печать, AC-15 минимальное
+  оборудование.
+- `docs/VM.md` проверена на VDS и Mac; для Mac использована OVMF 4M pflash-пара
+  (Homebrew QEMU не дал x86_64 VARS).
 
 18.12: диагноз kiosk exit 124 — Acer DRM-by-path; v56 (generic kiosk unit) собран (gen aee9e3f5…). QEMU v56 carrier: vault sock loops connection-reset (new-state); проверка на цели после install — далее.
 
@@ -120,3 +141,11 @@ systemd-boot → vault → complete. gen 297992ff…, root 1492f85c….
 владельца из state-слоя с v96: English по умолчанию, Interface language,
 встроенный USB-импорт; fullscreen, прогресс-бар, .txt-Верстак и расширенный
 каталог моделей сохранены. Владелец: «Все заработало!».
+
+24.12: аудит 24.12 прочитан, P0 (меню/режим/docs) исправлен; v102 (snapshot
+mandatory, actual smoke + gate по manifest SHA, CI discovery).
+24.12: v103 — безопасная публикация: immutable `anos-update-vN`, проверка,
+legacy rolling и последним `channel.json`; S5 обновлена через дельту v100→v103.
+25.12: v104 — state-shadow updater (старый `/opt/anos/bin` перекрывал новый),
+очистка ESP, zstd cleanup; v105 — Advanced free-space, S5 подтвердила v105,
+VM-образ `anos-vm` опубликован и проверен на VDS и macOS.
